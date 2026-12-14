@@ -457,9 +457,9 @@ function renderAll(){
   document.getElementById('infoMO').innerHTML='Total Medical Officer: <b>'+mo.length+'</b>';
   document.getElementById('infoSemua').innerHTML='Total: '+'<b>'+data.length+'</b>';
   document.getElementById('infoHari').innerHTML='Today ('+hStr+') + Tomorrow ('+eStr+'): <b>'+hari.length+'</b>';
-  document.getElementById('listDarah').innerHTML=buatTable(darah,false);
+  document.getElementById('listDarah').innerHTML=buatTable(darah,true);
   document.getElementById('listFup').innerHTML=buatTable(fupTapis,true);
-  document.getElementById('listMO').innerHTML=buatTable(mo,false);
+  document.getElementById('listMO').innerHTML=buatTable(mo,true);
   document.getElementById('listSemua').innerHTML=buatTable([...data].sort((a,b)=>a.iso.localeCompare(b.iso)),true);
   document.getElementById('listHari').innerHTML=buatTable(hari,true);
 }
