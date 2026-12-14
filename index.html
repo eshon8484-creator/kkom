@@ -133,8 +133,22 @@ let data=[]; let tapisFup='';
 let LIMIT_HARI = 15;
 function catShow(c){let m={'Pesakit NCD':'NCD Patient','Pemasangan CBD':'CBD Insertion','Penukaran NG Tube':'NG Tube Change','Lain-lain':'Others','Dressing':'Dressing'};return m[c]||c}
 const SHEET_ID='1zNDJ4N71hNv1dES2pW5IeUUHUK1tubINg0nl7MV8JDs';
-function gvizOne(id,gid){return new Promise(res=>{let cb='gv_'+Date.now()+'_'+Math.floor(Math.random()*99999);window[cb]=function(j){try{delete window[cb]}catch(e){}res(j)};let s=document.createElement('script');s.src='https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=out:json&headers=1'+(gid!=null?'&gid='+gid:'')+'&callback='+cb;s.onerror=function(){res(null)};document.body.appendChild(s);setTimeout(()=>{if(window[cb]){delete window[cb];res(null)}},9000);});}
-function gvizToRows(j){if(!j||!j.table)return[];let cols=(j.table.cols||[]).map(c=>c.label||'');let out=[];if(cols.length)out.push(cols);(j.table.rows||[]).forEach(r=>{out.push((r.c||[]).map(c=>c?(c.f!=null?c.f:c.v):''))});return out;}
+const APPS_URL='https://script.google.com/macros/s/AKfycbyZ2uSSeZxb5IOyLFwFpwisjp_sAZKQERWh6NVxcUpH5lYPRzeXTbqZWTIwksOtqpPf/exec';
+function hantarKeSheet(obj){
+  if(!APPS_URL) return;
+  try{
+    fetch(APPS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(obj)}).catch(()=>{});
+  }catch(e){}
+}
+function parseCSVteks(teks){
+  let rows=[]; let row=[]; let cur=''; let dalamQuote=false;
+  for(let i=0;i<teks.length;i++){let ch=teks[i];
+    if(dalamQuote){ if(ch==='"'){ if(teks[i+1]==='"'){cur+='"';i++;} else dalamQuote=false; } else cur+=ch; }
+    else { if(ch==='"') dalamQuote=true; else if(ch===','){row.push(cur);cur='';} else if(ch==='\n'){row.push(cur);rows.push(row);row=[];cur='';} else if(ch!=='\r'){cur+=ch;} }
+  }
+  if(cur!==''||row.length){row.push(cur);rows.push(row);}
+  return rows;
+}
 function parseRowsBaru(rows){
   let keluar=[]; if(!rows||rows.length<1) return keluar;
   let header=(rows[0]||[]).map(x=>String(x||'').toUpperCase().trim());
@@ -171,15 +185,20 @@ async function syncGoogle(manual){
   let msg='⏳ Syncing Google Sheet...';
   if(st)st.innerHTML=msg; if(side)side.textContent=msg;
   try{
-    let j=await gvizOne(SHEET_ID,0); let rows=gvizToRows(j); let semua=parseRowsBaru(rows);
+    let url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/export?format=csv&gid=0&cache='+Date.now();
+    let res=await fetch(url); if(!res.ok) throw new Error('Sheet tidak dapat dibaca - pastikan Share Anyone can view');
+    let teks=await res.text();
+    let rows=parseCSVteks(teks);
+    let semua=parseRowsBaru(rows);
     let r1=tambahData(semua);
     save(); kira(); cari(); renderAll(); kemaskiniRingkasanTarikh();
     let now=new Date().toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'});
     let done='✅ Done! Pulled: '+semua.length+' (new '+r1.tambah+', replaced '+r1.ganti+') • Total: '+data.length+' • '+now;
+    if(semua.length===0) done+='<br><span style="color:red">⚠️ Sheet dibaca tapi 0 baris - cek header TARIKH / NAMA di baris 1.</span><br>Header yang dibaca: '+(rows[0]||[]).join(' | ');
     if(st)st.innerHTML='<div class="ok">'+done+'</div>'; if(side)side.textContent='Last sync: '+now+' • Total: '+data.length;
     localStorage.setItem('kkom_last_sync',now);
   }catch(e){
-    let err='❌ Sync failed: '+e.message+' - make sure Sheet is Share Anyone can view';
+    let err='❌ Sync failed: '+e.message;
     if(st)st.innerHTML='<div class="warn">'+err+'</div>'; if(side)side.textContent=err;
   }
   syncJalan=false;
@@ -223,7 +242,7 @@ function tekaKategori(diag,catat){let s=((diag||'')+' '+(catat||'')).toUpperCase
 function samaTemujanji(a,b){let samaOrang = a.nama===b.nama && (a.kp&&b.kp ? a.kp===b.kp : true);return samaOrang && a.jenis===b.jenis && (a.kategori||'')===(b.kategori||'')}
 function load(){try{let s=JSON.parse(localStorage.getItem('kkom_baru_v1'));if(s&&s.length){data=s.filter(d=>!namaRosak(d.nama));data.forEach(d=>{if(d.jenis==='F/UP'&&!d.kategori) d.kategori=tekaKategori(d.diagnosis,d.catat); if(d.jenis==='Darah') d.kategori='';});save(); kira(); cari(); renderAll()}}catch(e){}}
 function fmtKP(v){if(v==null||v==='')return'';let s=String(v).replace(/[^0-9]/g,'');if(s.length===12)return s.slice(0,6)+'-'+s.slice(6,8)+'-'+s.slice(8);return String(v).trim()}
-function fmtTarikh(v){if(!v)return'';if(v instanceof Date)return String(v.getDate()).padStart(2,'0')+'/'+String(v.getMonth()+1).padStart(2,'0')+'/'+v.getFullYear();if(typeof v==='number'&&v>40000&&v<60000){let d=new Date(Math.round((v-25569)*86400*1000));return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}if(typeof v==='string'&&v.includes('-')&&v.split('-').length===3&&v.startsWith('20')){let a=v.split('-');return a[2].slice(0,2)+'/'+a[1]+'/'+a[0]}return String(v).trim()}
+function fmtTarikh(v){if(!v)return'';if(v instanceof Date)return String(v.getDate()).padStart(2,'0')+'/'+String(v.getMonth()+1).padStart(2,'0')+'/'+v.getFullYear();if(typeof v==='number'&&v>40000&&v<60000){let d=new Date(Math.round((v-25569)*86400*1000));return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}let s=String(v).trim();if(s.startsWith('Date(')){let m=s.match(/Date\((\d+),(\d+),(\d+)/);if(m) return String(m[3]).padStart(2,'0')+'/'+String(Number(m[2])+1).padStart(2,'0')+'/'+m[1];}if(typeof v==='string'&&v.includes('-')&&v.split('-').length===3&&v.startsWith('20')){let a=v.split('-');return a[2].slice(0,2)+'/'+a[1]+'/'+a[0]}if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)){let a=s.split('/');return a[0].padStart(2,'0')+'/'+a[1].padStart(2,'0')+'/'+a[2];}return s}
 function isoDariPaparan(p){if(!p)return'';let a=p.split('/');if(a.length!==3)return'';return a[2]+'-'+a[1]+'-'+a[0]}
 function paparanDariIso(iso){if(!iso)return'';let a=iso.split('-');if(a.length!==3)return iso;return a[2]+'/'+a[1]+'/'+a[0]}
 function hariLagi(iso){let beza=bezaHari(iso);if(beza===0) return '<span class="pill hari-ini">Today</span>';if(beza===1) return '<span class="pill esok">Tomorrow • 1 day</span>';if(beza>1 && beza<=7) return '<span class="pill dekat">'+beza+' days left</span>';if(beza>7) return '<span class="pill jauh">'+beza+' days left</span>';return '<span class="pill lepas">Past '+Math.abs(beza)+' days</span>'}
@@ -273,7 +292,8 @@ function simpanBaru(){
   let lama=data.filter(d=>samaTemujanji(d,baru)&&d.iso!==iso);let teksLama='';
   if(lama.length){teksLama=' Old date '+lama.map(x=>x.tarikh).join(', ')+' deleted & replaced.';data=data.filter(d=>!(samaTemujanji(d,baru)&&d.iso!==iso))}
   data.push(baru); data.sort((a,b)=>a.iso.localeCompare(b.iso));save(); kira(); cari(); renderAll();
-  document.getElementById('msgTambah').innerHTML='<div class="ok">✅ Saved: '+'<b>'+nama+'</b> - '+paparanDariIso(iso)+' ('+(jenis==='F/UP'?'Follow-up - '+catShow(kat)+' - '+diag:'Blood Taking - '+diag)+') - '+'No. of Days : '+teksHari(iso)+'.'+teksLama+' Current total: '+'<b>'+data.length+'</b></div>';
+  hantarKeSheet({tarikh:baru.tarikh,nama:baru.nama,kp:baru.kp,tel:baru.tel,masa:baru.masa,jenis:baru.jenis,kategori:baru.kategori,diagnosis:baru.diagnosis,spesimen:baru.spesimen,alamat:baru.alamat});
+  document.getElementById('msgTambah').innerHTML='<div class="ok">✅ Saved: '+'<b>'+nama+'</b> - '+paparanDariIso(iso)+' ('+(jenis==='F/UP'?'Follow-up - '+catShow(kat)+' - '+diag:'Blood Taking - '+diag)+') - '+'No. of Days : '+teksHari(iso)+'.'+teksLama+' Current total: '+'<b>'+data.length+'</b><br>📤 Sedang hantar ke Google Sheet...</div>';
   let tarikhSimpan=iso;
   ['nNama','nKp','nTel','nAlamat','nDiagLain','nDarahLain'].forEach(id=>{let e=document.getElementById(id); if(e) e.value=''});document.querySelectorAll('input[type=checkbox][name=diagChk],input[type=checkbox][name=darahChk]').forEach(c=>c.checked=false);document.getElementById('nMasa').value='';document.getElementById('nTarikh').value=tarikhSimpan;document.getElementById('boxHariBorang').classList.remove('tunjuk');kiraHariBorang();
 }
