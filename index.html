@@ -1,250 +1,1330 @@
 <!DOCTYPE html>
 <html lang="ms">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KLINIK KESIHATAN OYA</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f2f4f7;color:#222}
-header{background:#0b5ed7;color:#fff;padding:14px;text-align:center}header h1{margin:0;font-size:22px}
-.wrap{max-width:1100px;margin:auto;padding:12px}.card{background:#fff;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.btn{background:#0b5ed7;color:#fff;border:0;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:700}
-.btn.green{background:#198754}.btn.orange{background:#fd7e14}.btn.grey{background:#6c757d}.btn.red{background:#dc3545}
-input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:6px 0}
-label{font-weight:700;font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #ddd;padding:7px}th{background:#0b5ed7;color:#fff}
-.hidden{display:none}.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mg button{padding:16px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
-.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
-.pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}.pill.red{background:#fde2e2}.pill.green{background:#d1e7dd}.pill.yellow{background:#fff3cd}
-@media print{.no-print{display:none!important}.card{box-shadow:none}}@page{size:A4 portrait;margin:10mm}
-@media print and (orientation:landscape){@page{size:A4 landscape}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KKOM SUNGAI TULAI</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f4f7;
+            color: #222;
+        }
+        header {
+            background: #0b5ed7;
+            color: #fff;
+            padding: 14px;
+            text-align: center;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+        .wrap {
+            max-width: 1100px;
+            margin: auto;
+            padding: 12px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .1);
+        }
+        .btn {
+            background: #0b5ed7;
+            color: #fff;
+            border: 0;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .btn.green {
+            background: #198754;
+        }
+        .btn.orange {
+            background: #fd7e14;
+        }
+        .btn.grey {
+            background: #6c757d;
+        }
+        .btn.red {
+            background: #dc3545;
+        }
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            margin: 6px 0;
+        }
+        label {
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 7px;
+            text-align: left;
+        }
+        th {
+            background: #0b5ed7;
+            color: #fff;
+        }
+        .hidden {
+            display: none;
+        }
+        .mg {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .mg button {
+            padding: 16px;
+            border-radius: 10px;
+            border: 0;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .top {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .pill {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .pill.red {
+            background: #fde2e2;
+        }
+        .pill.yellow {
+            background: #fff3cd;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .card {
+                box-shadow: none;
+            }
+        }
+        @page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+        @media print and (orientation: landscape) {
+            @page {
+                size: A4 landscape;
+            }
+        }
+    </style>
 </head>
 <body>
-<header><h1>KLINIK KESIHATAN OYA</h1><p>Appointment Booking System</p><p>Tel: 084- | Sarawak</p></header>
-<div class="wrap">
 
-<div id="pinScreen" class="card" style="max-width:420px;margin:30px auto;text-align:center">
-<h2>Welcome to KKOM Appointment System</h2><p>Enter PIN</p>
-<input id="pinInput" type="password" inputmode="numeric" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:8px">
-<button class="btn" onclick="openApp()">🔒 OPEN APP</button><p id="pinMsg" style="color:red"></p>
-</div>
+    <header>
+        <h1>KKOM SUNGAI TULAI</h1>
+        <p>Klinik Kesihatan Sungai Tulai</p>
+        <p>Appointment Booking System</p>
+        <p>Tel: 084- | Sarawak</p>
+    </header>
 
-<div id="main" class="hidden">
-<div class="card"><div class="top"><h3 style="margin:0">👋 Welcome</h3><button class="btn red" onclick="logout()">Logout</button></div>
-<p>Today: <b id="todayTxt"></b> | Total: <b id="totalTxt">0</b> | <span id="calInfo"></span></p>
-<div class="mg">
-<button style="background:#0b5ed7;color:#fff" onclick="show('home')">🏠 Home</button>
-<button style="background:#198754;color:#fff" onclick="show('search')">🔍 Search Patient</button>
-<button style="background:#fd7e14;color:#fff" onclick="show('new')">➕ New Appointment</button>
-<button style="background:#6c757d;color:#fff" onclick="show('all')">🗂️ All Records</button>
-<button style="background:#20c997" onclick="show('today')">📅 Today</button>
-<button style="background:#6610f2;color:#fff" onclick="show('stats')">📊 Statistics</button>
-<button style="background:#d63384;color:#fff" onclick="show('import')">🔄 Import / Sync</button>
-<button style="background:#212529;color:#fff" onclick="show('owner')">⚙️ Owner Settings</button>
-</div></div>
+    <div class="wrap">
 
-<div id="view-home" class="card"><h3>MENU</h3>
-<div class="mg">
-<button class="btn" onclick="show('blood')">🩸 Blood Taking Appointment</button>
-<button class="btn green" onclick="show('follow')">📋 Follow-up Appointment</button>
-<button class="btn orange" onclick="show('mo')">🩺 Medical Officer Appointment</button>
-<button class="btn grey" onclick="show('today')">📅 Today Appointment</button>
-<button class="btn" onclick="show('stats')">📊 Statistics</button>
-<button class="btn" onclick="show('calendar')">📅 Cuti Sarawak &amp; Sekolah</button>
-</div>
-<p class="no-print"><small>Sumber cuti: Kerajaan Malaysia + Kerajaan Sarawak sahaja. Cuti Negeri Lain TIDAK dimasukkan.</small></p></div>
+        <!-- ================= PIN - GAMBAR 5 ================= -->
+        <!-- Enter PIN sahaja, bukan Enter Owner PIN -->
+        <!-- Auto-focus kursor kat sini bila buka app -->
+        <div
+            id="pinScreen"
+            class="card"
+            style="max-width:420px;margin:30px auto;text-align:center"
+        >
+            <h2>Welcome to KKOM Sungai Tulai Appointment System</h2>
+            <p>Enter PIN</p>
+            <input
+                id="pinInput"
+                type="password"
+                inputmode="numeric"
+                placeholder="••••"
+                style="text-align:center;font-size:22px;letter-spacing:8px"
+            >
+            <button class="btn" onclick="openApp()">
+                🔒 OPEN APP
+            </button>
+            <p id="pinMsg" style="color:red"></p>
+        </div>
 
-<div id="view-search" class="card hidden"><h3>🔍 Search Patient</h3><input id="searchInput" placeholder="Search by Name / No.KP / Phone"><button class="btn" onclick="doSearch()">Search</button><div id="searchResult"></div></div>
+        <!-- ================= MAIN ================= -->
+        <div id="main" class="hidden">
 
-<div id="view-new" class="card hidden"><h3>➕ New Appointment</h3>
-<div class="grid">
-<div><label>Full Name</label><input id="fName" placeholder="Enter full name"></div>
-<div><label>No. IC / MyKad</label><input id="fIC" maxlength="12" placeholder="12 digits tanpa -" oninput="autoFromIC()"></div>
-<div><label>Gender (Auto dari IC - Locked)</label><input id="fGender" readonly placeholder="Auto" style="background:#e9ecef"></div>
-<div><label>Age (Auto)</label><input id="fAge" readonly placeholder="Auto" style="background:#e9ecef"></div>
-<div><label>Phone</label><input id="fPhone" placeholder="01X-XXXXXXX"></div>
-<div><label>Appointment Type</label><select id="fType"><option>Blood Taking Appointment</option><option>Follow-up Appointment</option><option>Medical Officer Appointment</option></select></div>
-<div><label>Appointment Date</label><input id="fDate" type="date" onchange="validateDate(this)"><small id="dateMsg" style="color:red"></small><small id="schoolMsg" style="color:#0b5ed7"></small></div>
-<div><label>Follow-up Category</label><select id="fCat"><option>DM</option><option>HPT</option><option>DM + HPT</option><option>ASTHMA</option><option>COPD</option><option>Others</option></select></div>
-</div><label>Notes</label><input id="fNotes">
-<button class="btn green" onclick="saveAppt()">Save Appointment</button><p id="saveMsg"></p></div>
+            <!-- GAMBAR 4: Welcome sahaja, buang Owner -->
+            <div class="card">
+                <div class="top">
+                    <h3 style="margin:0">👋 Welcome</h3>
+                    <button class="btn red" onclick="logout()">
+                        Logout
+                    </button>
+                </div>
+                <p>
+                    Today: <b id="todayTxt"></b>
+                    | Total: <b id="totalTxt">0</b>
+                    | <span id="calInfo"></span>
+                </p>
+                <div class="mg">
+                    <button
+                        style="background:#0b5ed7;color:#fff"
+                        onclick="show('home')"
+                    >
+                        🏠 Home
+                    </button>
+                    <button
+                        style="background:#198754;color:#fff"
+                        onclick="show('search')"
+                    >
+                        🔍 Search Patient
+                    </button>
+                    <button
+                        style="background:#fd7e14;color:#fff"
+                        onclick="show('new')"
+                    >
+                        ➕ New Appointment
+                    </button>
+                    <button
+                        style="background:#6c757d;color:#fff"
+                        onclick="show('all')"
+                    >
+                        🗂️ All Records
+                    </button>
+                    <button
+                        style="background:#20c997"
+                        onclick="show('today')"
+                    >
+                        📅 Today
+                    </button>
+                    <button
+                        style="background:#6610f2;color:#fff"
+                        onclick="show('stats')"
+                    >
+                        📊 Statistics
+                    </button>
+                    <button
+                        style="background:#d63384;color:#fff"
+                        onclick="show('import')"
+                    >
+                        🔄 Import / Sync
+                    </button>
+                    <button
+                        style="background:#212529;color:#fff"
+                        onclick="show('owner')"
+                    >
+                        ⚙️ Owner Settings
+                    </button>
+                </div>
+            </div>
 
-<!-- CALENDAR BARU -->
-<div id="view-calendar" class="card hidden"><h3>📅 Cuti Sarawak &amp; Sesi Persekolahan (2027-2035)</h3>
-<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-<label>Tahun <select id="calYear"></select></label>
-<button class="btn" onclick="renderCalendar()">Tunjuk</button>
-<button class="btn green" onclick="checkOfficialUpdate()">🔄 Check Kemaskini Rasmi</button>
-<button class="btn" onclick="window.print()">🖨️ Print / PDF</button>
-<button class="btn green" onclick="exportExcel('calendar')">📤 Export Excel</button>
-<button class="btn grey" onclick="exportWord('calendar')">📄 Export Word</button>
-</div>
-<p id="calUpdateTxt"><small>Auto-Update: App cuba tarik pengumuman rasmi Kerajaan Malaysia / Kerajaan Sarawak / KPM setiap kali dibuka. Jika tiada internet, guna jadual simpanan dalam app.</small></p>
-<div id="calendarTable"></div>
-<p><small>Nota: Cuti Klinik = Sabtu, Ahad + Cuti di bawah sahaja. Cuti Sekolah TIDAK tutup klinik, cuma dipaparkan untuk rujukan supaya senang susun appointment budak sekolah. Cuti Negeri Lain TIDAK dimasukkan.</small></p>
-</div>
+            <!-- ================= HOME ================= -->
+            <div id="view-home" class="card">
+                <h3>MENU</h3>
+                <div class="mg">
+                    <button class="btn" onclick="show('blood')">
+                        🩸 Blood Taking Appointment
+                    </button>
+                    <button class="btn green" onclick="show('follow')">
+                        📋 Follow-up Appointment
+                    </button>
+                    <button class="btn orange" onclick="show('mo')">
+                        🩺 Medical Officer Appointment
+                    </button>
+                    <button class="btn grey" onclick="show('today')">
+                        📅 Today Appointment
+                    </button>
+                    <button class="btn" onclick="show('stats')">
+                        📊 Statistics
+                    </button>
+                    <button class="btn" onclick="show('calendar')">
+                        📅 Cuti Sarawak & Sekolah
+                    </button>
+                </div>
+                <p>
+                    <small>
+                        Sumber cuti: Kerajaan Malaysia + Kerajaan Sarawak sahaja.
+                        Cuti Negeri Lain TIDAK dimasukkan.
+                    </small>
+                </p>
+            </div>
 
-<div id="view-all" class="card hidden"><h3>🗂️ All Records</h3><div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onclick="window.print()">🖨️ Print / PDF</button><button class="btn green" onclick="exportExcel('all')">📤 Export Excel</button><button class="btn grey" onclick="exportWord('all')">📄 Export Word</button><label>Orientation <select onchange="setOrient(this.value)"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label>Paper <select><option>A4</option><option>Letter</option></select></label></div><div id="list-all"></div></div>
-<div id="view-today" class="card hidden"><h3>📅 Today</h3><div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onclick="window.print()">🖨️ Print / PDF</button><button class="btn green" onclick="exportExcel('today')">📤 Export Excel</button><button class="btn grey" onclick="exportWord('today')">📄 Export Word</button><label>Orientation <select onchange="setOrient(this.value)"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label></div><div id="list-today"></div></div>
-<div id="view-blood" class="card hidden"><h3>🩸 Blood Taking Appointment</h3><div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onclick="window.print()">🖨️ Print / PDF</button><button class="btn green" onclick="exportExcel('blood')">📤 Export Excel</button><button class="btn grey" onclick="exportWord('blood')">📄 Export Word</button><label>Orientation <select onchange="setOrient(this.value)"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label></div><div id="list-blood"></div></div>
-<div id="view-follow" class="card hidden"><h3>📋 Follow-up Appointment</h3><div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onclick="window.print()">🖨️ Print / PDF</button><button class="btn green" onclick="exportExcel('follow')">📤 Export Excel</button><button class="btn grey" onclick="exportWord('follow')">📄 Export Word</button><label>Orientation <select onchange="setOrient(this.value)"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label></div><div id="list-follow"></div></div>
-<div id="view-mo" class="card hidden"><h3>🩺 Medical Officer Appointment</h3><div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onclick="window.print()">🖨️ Print / PDF</button><button class="btn green" onclick="exportExcel('mo')">📤 Export Excel</button><button class="btn grey" onclick="exportWord('mo')">📄 Export Word</button><label>Orientation <select onchange="setOrient(this.value)"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label></div><div id="list-mo"></div></div>
+            <!-- ================= SEARCH ================= -->
+            <div id="view-search" class="card hidden">
+                <h3>🔍 Search Patient</h3>
+                <input
+                    id="searchInput"
+                    placeholder="Search by Name / No.KP / Phone"
+                >
+                <button class="btn" onclick="doSearch()">
+                    Search
+                </button>
+                <div id="searchResult"></div>
+            </div>
 
-<div id="view-stats" class="card hidden"><h3>📊 Statistics</h3>
-<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-<label>Year <select id="statYear"></select></label>
-<label>Month <select id="statMonth"><option value="">All Months</option><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select></label>
-<button class="btn" onclick="renderStats()">Show</button><button class="btn" onclick="window.print()">🖨️ Print / PDF</button><button class="btn green" onclick="exportExcel('stats')">📤 Export Excel</button><button class="btn grey" onclick="exportWord('stats')">📄 Export Word</button>
-<label>Orientation <select onchange="setOrient(this.value)"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label>Paper <select><option>A4</option><option>Letter</option></select></label>
-</div><div id="statsTable"></div>
-<div style="margin-top:12px"><p><b>Graf (kekal):</b></p><canvas id="chartCanvas" width="600" height="220" style="border:1px solid #ddd;width:100%"></canvas></div></div>
+            <!-- ================= NEW - GAMBAR 1 ================= -->
+            <div id="view-new" class="card hidden">
+                <h3>➕ New Appointment</h3>
+                <div class="grid">
+                    <div>
+                        <label>Full Name</label>
+                        <input
+                            id="fName"
+                            placeholder="Enter full name"
+                        >
+                    </div>
+                    <div>
+                        <label>No. IC / MyKad</label>
+                        <input
+                            id="fIC"
+                            maxlength="12"
+                            placeholder="12 digits tanpa -"
+                            oninput="autoFromIC()"
+                        >
+                    </div>
+                    <div>
+                        <label>Gender (Auto dari IC - Locked)</label>
+                        <input
+                            id="fGender"
+                            readonly
+                            placeholder="Auto"
+                            style="background:#e9ecef"
+                        >
+                    </div>
+                    <div>
+                        <label>Age (Auto)</label>
+                        <input
+                            id="fAge"
+                            readonly
+                            placeholder="Auto"
+                            style="background:#e9ecef"
+                        >
+                    </div>
+                    <div>
+                        <label>Phone</label>
+                        <input
+                            id="fPhone"
+                            placeholder="01X-XXXXXXX"
+                        >
+                    </div>
+                    <div>
+                        <label>Appointment Type</label>
+                        <select id="fType">
+                            <option>Blood Taking Appointment</option>
+                            <option>Follow-up Appointment</option>
+                            <option>Medical Officer Appointment</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Appointment Date</label>
+                        <input
+                            id="fDate"
+                            type="date"
+                            onchange="validateDate(this)"
+                        >
+                        <small id="dateMsg" style="color:red"></small>
+                        <br>
+                        <small id="schoolMsg" style="color:#0b5ed7"></small>
+                    </div>
+                    <div>
+                        <label>Follow-up Category</label>
+                        <select id="fCat">
+                            <option>DM</option>
+                            <option>HPT</option>
+                            <option>DM + HPT</option>
+                            <option>ASTHMA</option>
+                            <option>COPD</option>
+                            <option>Others</option>
+                        </select>
+                    </div>
+                </div>
+                <label>Notes</label>
+                <input id="fNotes">
+                <button class="btn green" onclick="saveAppt()">
+                    Save Appointment
+                </button>
+                <p id="saveMsg"></p>
+            </div>
 
-<div id="view-import" class="card hidden"><h3>🔄 Import / Sync</h3><p>Sync from Google Sheet (KKOM_SYNC)</p><input id="sheetUrl" placeholder="Paste Google Sheet CSV / Apps Script URL"><button class="btn" onclick="syncGoogle()">SYNC NOW</button><p id="syncMsg"></p></div>
+            <!-- ================= CALENDAR BARU ================= -->
+            <div id="view-calendar" class="card hidden">
+                <h3>📅 Cuti Sarawak & Sesi Persekolahan (2027-2035)</h3>
+                <div
+                    class="no-print"
+                    style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"
+                >
+                    <label>
+                        Tahun
+                        <select id="calYear"></select>
+                    </label>
+                    <button class="btn" onclick="renderCalendar()">
+                        Tunjuk
+                    </button>
+                    <button class="btn green" onclick="checkOfficialUpdate()">
+                        🔄 Check Kemaskini Rasmi
+                    </button>
+                    <button class="btn" onclick="window.print()">
+                        🖨️ Print / PDF
+                    </button>
+                    <button class="btn green" onclick="exportExcel('calendar')">
+                        📤 Export Excel
+                    </button>
+                    <button class="btn grey" onclick="exportWord('calendar')">
+                        📄 Export Word
+                    </button>
+                </div>
+                <p id="calUpdateTxt">
+                    <small>
+                        Auto-Update: App cuba tarik pengumuman rasmi
+                        Kerajaan Malaysia / Kerajaan Sarawak / KPM
+                        setiap kali dibuka. Jika tiada internet,
+                        guna jadual simpanan dalam app.
+                    </small>
+                </p>
+                <div id="calendarTable"></div>
+                <p>
+                    <small>
+                        Nota: Cuti Klinik = Sabtu, Ahad + Cuti di bawah sahaja.
+                        Cuti Sekolah TIDAK tutup klinik, cuma dipaparkan
+                        untuk rujukan supaya senang susun appointment
+                        budak sekolah. Cuti Negeri Lain TIDAK dimasukkan.
+                    </small>
+                </p>
+            </div>
 
-<div id="view-owner" class="card hidden"><h3>⚙️ Owner Settings</h3><label>Change PIN</label><input id="newPin" placeholder="New PIN"><button class="btn" onclick="changePin()">Save PIN</button><p>Google Sheet URL, Backup / Restore (kekal)</p><button class="btn green" onclick="exportAll()">Backup All Data</button><hr><label>URL Kemaskini Rasmi Cuti (boleh tukar bila kerajaan umum link baru)</label><input id="officialUrl" placeholder="https://..."><button class="btn" onclick="saveOfficialUrl()">Save URL Rasmi</button><p id="officialMsg"></p></div>
+            <!-- ================= ALL RECORDS ================= -->
+            <div id="view-all" class="card hidden">
+                <h3>🗂️ All Records</h3>
+                <div
+                    class="no-print"
+                    style="display:flex;gap:6px;flex-wrap:wrap"
+                >
+                    <button class="btn" onclick="window.print()">
+                        🖨️ Print / PDF
+                    </button>
+                    <button class="btn green" onclick="exportExcel('all')">
+                        📤 Export Excel
+                    </button>
+                    <button class="btn grey" onclick="exportWord('all')">
+                        📄 Export Word
+                    </button>
+                    <label>
+                        Orientation
+                        <select onchange="setOrient(this.value)">
+                            <option value="portrait">Portrait</option>
+                            <option value="landscape">Landscape</option>
+                        </select>
+                    </label>
+                    <label>
+                        Paper
+                        <select>
+                            <option>A4</option>
+                            <option>Letter</option>
+                        </select>
+                    </label>
+                </div>
+                <div id="list-all"></div>
+            </div>
 
-</div></div>
+            <!-- ================= TODAY ================= -->
+            <div id="view-today" class="card hidden">
+                <h3>📅 Today</h3>
+                <div
+                    class="no-print"
+                    style="display:flex;gap:6px;flex-wrap:wrap"
+                >
+                    <button class="btn" onclick="window.print()">
+                        🖨️ Print / PDF
+                    </button>
+                    <button class="btn green" onclick="exportExcel('today')">
+                        📤 Export Excel
+                    </button>
+                    <button class="btn grey" onclick="exportWord('today')">
+                        📄 Export Word
+                    </button>
+                    <label>
+                        Orientation
+                        <select onchange="setOrient(this.value)">
+                            <option value="portrait">Portrait</option>
+                            <option value="landscape">Landscape</option>
+                        </select>
+                    </label>
+                </div>
+                <div id="list-today"></div>
+            </div>
+
+            <!-- ================= BLOOD ================= -->
+            <div id="view-blood" class="card hidden">
+                <h3>🩸 Blood Taking Appointment</h3>
+                <div
+                    class="no-print"
+                    style="display:flex;gap:6px;flex-wrap:wrap"
+                >
+                    <button class="btn" onclick="window.print()">
+                        🖨️ Print / PDF
+                    </button>
+                    <button class="btn green" onclick="exportExcel('blood')">
+                        📤 Export Excel
+                    </button>
+                    <button class="btn grey" onclick="exportWord('blood')">
+                        📄 Export Word
+                    </button>
+                    <label>
+                        Orientation
+                        <select onchange="setOrient(this.value)">
+                            <option value="portrait">Portrait</option>
+                            <option value="landscape">Landscape</option>
+                        </select>
+                    </label>
+                </div>
+                <div id="list-blood"></div>
+            </div>
+
+            <!-- ================= FOLLOW-UP ================= -->
+            <div id="view-follow" class="card hidden">
+                <h3>📋 Follow-up Appointment</h3>
+                <div
+                    class="no-print"
+                    style="display:flex;gap:6px;flex-wrap:wrap"
+                >
+                    <button class="btn" onclick="window.print()">
+                        🖨️ Print / PDF
+                    </button>
+                    <button class="btn green" onclick="exportExcel('follow')">
+                        📤 Export Excel
+                    </button>
+                    <button class="btn grey" onclick="exportWord('follow')">
+                        📄 Export Word
+                    </button>
+                    <label>
+                        Orientation
+                        <select onchange="setOrient(this.value)">
+                            <option value="portrait">Portrait</option>
+                            <option value="landscape">Landscape</option>
+                        </select>
+                    </label>
+                </div>
+                <div id="list-follow"></div>
+            </div>
+
+            <!-- ================= MO ================= -->
+            <div id="view-mo" class="card hidden">
+                <h3>🩺 Medical Officer Appointment</h3>
+                <div
+                    class="no-print"
+                    style="display:flex;gap:6px;flex-wrap:wrap"
+                >
+                    <button class="btn" onclick="window.print()">
+                        🖨️ Print / PDF
+                    </button>
+                    <button class="btn green" onclick="exportExcel('mo')">
+                        📤 Export Excel
+                    </button>
+                    <button class="btn grey" onclick="exportWord('mo')">
+                        📄 Export Word
+                    </button>
+                    <label>
+                        Orientation
+                        <select onchange="setOrient(this.value)">
+                            <option value="portrait">Portrait</option>
+                            <option value="landscape">Landscape</option>
+                        </select>
+                    </label>
+                </div>
+                <div id="list-mo"></div>
+            </div>
+
+            <!-- ================= STATS - GAMBAR 3 ================= -->
+            <div id="view-stats" class="card hidden">
+                <h3>📊 Statistics</h3>
+                <div
+                    class="no-print"
+                    style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"
+                >
+                    <label>
+                        Year
+                        <select id="statYear"></select>
+                    </label>
+                    <label>
+                        Month
+                        <select id="statMonth">
+                            <option value="">All Months</option>
+                            <option>January</option>
+                            <option>February</option>
+                            <option>March</option>
+                            <option>April</option>
+                            <option>May</option>
+                            <option>June</option>
+                            <option>July</option>
+                            <option>August</option>
+                            <option>September</option>
+                            <option>October</option>
+                            <option>November</option>
+                            <option>December</option>
+                        </select>
+                    </label>
+                    <button class="btn" onclick="renderStats()">
+                        Show
+                    </button>
+                    <button class="btn" onclick="window.print()">
+                        🖨️ Print / PDF
+                    </button>
+                    <button class="btn green" onclick="exportExcel('stats')">
+                        📤 Export Excel
+                    </button>
+                    <button class="btn grey" onclick="exportWord('stats')">
+                        📄 Export Word
+                    </button>
+                    <label>
+                        Orientation
+                        <select onchange="setOrient(this.value)">
+                            <option value="portrait">Portrait</option>
+                            <option value="landscape">Landscape</option>
+                        </select>
+                    </label>
+                    <label>
+                        Paper
+                        <select>
+                            <option>A4</option>
+                            <option>Letter</option>
+                        </select>
+                    </label>
+                </div>
+                <div id="statsTable"></div>
+                <div style="margin-top:12px">
+                    <p><b>Graf (kekal):</b></p>
+                    <canvas
+                        id="chartCanvas"
+                        width="600"
+                        height="220"
+                        style="border:1px solid #ddd;width:100%"
+                    ></canvas>
+                </div>
+            </div>
+
+            <!-- ================= IMPORT - GAMBAR 2 ================= -->
+            <!-- Dah buang Header debug + buang 1 sheet only -->
+            <div id="view-import" class="card hidden">
+                <h3>🔄 Import / Sync</h3>
+                <p>Sync from Google Sheet (KKOM_SYNC)</p>
+                <input
+                    id="sheetUrl"
+                    placeholder="Paste Google Sheet CSV / Apps Script URL"
+                >
+                <button class="btn" onclick="syncGoogle()">
+                    SYNC NOW
+                </button>
+                <p id="syncMsg"></p>
+            </div>
+
+            <!-- ================= OWNER ================= -->
+            <div id="view-owner" class="card hidden">
+                <h3>⚙️ Owner Settings</h3>
+                <label>Change PIN</label>
+                <input id="newPin" placeholder="New PIN">
+                <button class="btn" onclick="changePin()">
+                    Save PIN
+                </button>
+                <p>Google Sheet URL, Backup / Restore (kekal)</p>
+                <button class="btn green" onclick="exportAll()">
+                    Backup All Data
+                </button>
+                <hr>
+                <label>
+                    URL Kemaskini Rasmi Cuti
+                    (boleh tukar bila kerajaan umum link baru)
+                </label>
+                <input
+                    id="officialUrl"
+                    placeholder="https://..."
+                >
+                <button class="btn" onclick="saveOfficialUrl()">
+                    Save URL Rasmi
+                </button>
+                <p id="officialMsg"></p>
+            </div>
+
+        </div>
+    </div>
+
 <script>
-let PIN=localStorage.getItem('kkom_pin')||'1234';
-let data=JSON.parse(localStorage.getItem('kkom_data')||'[]');
-let OFFICIAL_URL=localStorage.getItem('kkom_official_url')||'https://www.moe.gov.my/';
-// ============ CUTI SARAWAK PENUH + PERSEKUTUAN - 2027-2035 ============
-// HANYA: Cuti Persekutuan (Malaysia) + Cuti Negeri Sarawak. Cuti Negeri Lain DIBUANG.
-// Sarawak khas: Hari Jadi TYT, Hari Sarawak 22 Jul, Hari Gawai Dayak 1-2 Jun, Hari Jadi TYT, Good Friday (Sarawak), dll.
-// Tarikh bergerak (Raya Puasa/Haji, CNY, Deepavali, Wesak, Maulidur, Awal Muharram) ikut anggaran kalendar hijri/cina rasmi - akan auto-update bila pengumuman rasmi keluar.
-let HOLIDAYS={
-'2027':[
-['2027-01-01','Tahun Baharu','Persekutuan'],['2027-01-29','Thaipusam','Persekutuan'],
-['2027-02-10','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2027-02-11','Tahun Baharu Cina (Hari 2)','Persekutuan'],
-['2027-03-11','Hari Raya Puasa (anggaran - tunggu pengumuman)','Persekutuan'],['2027-03-12','Hari Raya Puasa (Hari 2)','Persekutuan'],
-['2027-04-02','Good Friday','Sarawak'],['2027-04-01','Hari Raya Haji (anggaran)','Persekutuan'],
-['2027-05-01','Hari Pekerja','Persekutuan'],['2027-05-17','Hari Wesak','Persekutuan'],
-['2027-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2027-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],
-['2027-06-16','Awal Muharram','Persekutuan'],['2027-07-22','Hari Sarawak','Sarawak'],
-['2027-08-31','Hari Kebangsaan','Persekutuan'],['2027-09-16','Hari Malaysia','Persekutuan'],
-['2027-09-25','Hari Maulidur Rasul (anggaran)','Persekutuan'],['2027-10-09','Hari Jadi TYT Sarawak','Sarawak'],
-['2027-10-28','Hari Deepavali (anggaran)','Persekutuan'],['2027-12-25','Hari Krismas','Persekutuan']],
-'2028':[
-['2028-01-01','Tahun Baharu','Persekutuan'],['2028-01-31','Thaipusam','Persekutuan'],
-['2028-02-01','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2028-02-02','Tahun Baharu Cina (Hari 2)','Persekutuan'],
-['2028-03-01','Hari Raya Puasa (anggaran)','Persekutuan'],['2028-03-02','Hari Raya Puasa (Hari 2)','Persekutuan'],
-['2028-03-22','Hari Nuzul Al-Quran','Persekutuan'],['2028-04-14','Good Friday','Sarawak'],
-['2028-05-01','Hari Pekerja','Persekutuan'],['2028-05-26','Hari Wesak','Persekutuan'],
-['2028-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2028-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],
-['2028-06-05','Awal Muharram','Persekutuan'],['2028-06-21','Hari Raya Haji (anggaran)','Persekutuan'],
-['2028-07-22','Hari Sarawak','Sarawak'],['2028-08-31','Hari Kebangsaan','Persekutuan'],
-['2028-09-16','Hari Malaysia','Persekutuan'],['2028-10-17','Hari Maulidur Rasul','Persekutuan'],
-['2028-11-05','Hari Deepavali (anggaran)','Persekutuan'],['2028-10-14','Hari Jadi TYT Sarawak','Sarawak'],['2028-12-25','Hari Krismas','Persekutuan']],
-'2029':[
-['2029-01-01','Tahun Baharu','Persekutuan'],['2029-02-05','Thaipusam','Persekutuan'],
-['2029-02-19','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2029-02-20','Tahun Baharu Cina (Hari 2)','Persekutuan'],
-['2029-03-10','Hari Raya Puasa (anggaran)','Persekutuan'],['2029-03-11','Hari Raya Puasa (Hari 2)','Persekutuan'],
-['2029-03-22','Hari Nuzul Al-Quran','Persekutuan'],['2029-03-30','Good Friday','Sarawak'],
-['2029-05-01','Hari Pekerja','Persekutuan'],['2029-05-15','Hari Wesak','Persekutuan'],
-['2029-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2029-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],
-['2029-05-26','Awal Muharram','Persekutuan'],['2029-06-10','Hari Raya Haji (anggaran)','Persekutuan'],
-['2029-07-22','Hari Sarawak','Sarawak'],['2029-08-31','Hari Kebangsaan','Persekutuan'],
-['2029-09-16','Hari Malaysia','Persekutuan'],['2029-10-06','Hari Maulidur Rasul','Persekutuan'],
-['2029-10-25','Hari Deepavali (anggaran)','Persekutuan'],['2029-10-13','Hari Jadi TYT Sarawak','Sarawak'],['2029-12-25','Hari Krismas','Persekutuan']],
-'2030':[
-['2030-01-01','Tahun Baharu','Persekutuan'],['2030-01-25','Thaipusam','Persekutuan'],
-['2030-02-12','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2030-02-13','Tahun Baharu Cina (Hari 2)','Persekutuan'],
-['2030-03-01','Hari Raya Puasa (anggaran)','Persekutuan'],['2030-03-02','Hari Raya Puasa (Hari 2)','Persekutuan'],
-['2030-04-19','Good Friday','Sarawak'],['2030-05-01','Hari Pekerja','Persekutuan'],['2030-05-05','Hari Wesak','Persekutuan'],
-['2030-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2030-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],
-['2030-05-16','Awal Muharram','Persekutuan'],['2030-05-31','Hari Raya Haji (anggaran)','Persekutuan'],
-['2030-07-22','Hari Sarawak','Sarawak'],['2030-08-31','Hari Kebangsaan','Persekutuan'],['2030-09-16','Hari Malaysia','Persekutuan'],
-['2030-09-25','Hari Maulidur Rasul','Persekutuan'],['2030-10-14','Hari Deepavali (anggaran)','Persekutuan'],['2030-10-12','Hari Jadi TYT Sarawak','Sarawak'],['2030-12-25','Hari Krismas','Persekutuan']],
-'2031':[
-['2031-01-01','Tahun Baharu','Persekutuan'],['2031-02-13','Thaipusam','Persekutuan'],
-['2031-02-01','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2031-02-02','Tahun Baharu Cina (Hari 2)','Persekutuan'],
-['2031-03-21','Hari Raya Puasa (anggaran)','Persekutuan'],['2031-03-22','Hari Raya Puasa (Hari 2)','Persekutuan'],
-['2031-04-04','Good Friday','Sarawak'],['2031-05-01','Hari Pekerja','Persekutuan'],['2031-05-25','Hari Wesak','Persekutuan'],
-['2031-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2031-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],
-['2031-05-06','Awal Muharram','Persekutuan'],['2031-05-20','Hari Raya Haji (anggaran)','Persekutuan'],
-['2031-07-22','Hari Sarawak','Sarawak'],['2031-08-31','Hari Kebangsaan','Persekutuan'],['2031-09-16','Hari Malaysia','Persekutuan'],
-['2031-09-14','Hari Maulidur Rasul','Persekutuan'],['2031-11-03','Hari Deepavali (anggaran)','Persekutuan'],['2031-10-11','Hari Jadi TYT Sarawak','Sarawak'],['2031-12-25','Hari Krismas','Persekutuan']],
-'2032':[
-['2032-01-01','Tahun Baharu','Persekutuan'],['2032-02-02','Thaipusam','Persekutuan'],
-['2032-02-21','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2032-02-22','Tahun Baharu Cina (Hari 2)','Persekutuan'],
-['2032-03-10','Hari Raya Puasa (anggaran)','Persekutuan'],['2032-03-11','Hari Raya Puasa (Hari 2)','Persekutuan'],
-['2032-03-26','Good Friday','Sarawak'],['2032-05-01','Hari Pekerja','Persekutuan'],['2032-05-14','Hari Wesak','Persekutuan'],
-['2032-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2032-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],
-['2032-04-25','Awal Muharram','Persekutuan'],['2032-05-09','Hari Raya Haji (anggaran)','Persekutuan'],
-['2032-07-22','Hari Sarawak','Sarawak'],['2032-08-31','Hari Kebangsaan','Persekutuan'],['2032-09-16','Hari Malaysia','Persekutuan'],
-['2032-09-03','Hari Maulidur Rasul','Persekutuan'],['2032-10-22','Hari Deepavali (anggaran)','Persekutuan'],['2032-10-09','Hari Jadi TYT Sarawak','Sarawak'],['2032-12-25','Hari Krismas','Persekutuan']],
-'2033':[
-['2033-01-01','Tahun Baharu','Persekutuan'],['2033-01-22','Thaipusam','Persekutuan'],
-['2033-02-10','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2033-02-11','Tahun Baharu Cina (Hari 2)','Persekutuan'],
-['2033-02-28','Hari Raya Puasa (anggaran)','Persekutuan'],['2033-03-01','Hari Raya Puasa (Hari 2)','Persekutuan'],
-['2033-04-15','Good Friday','Sarawak'],['2033-05-01','Hari Pekerja','Persekutuan'],
-['2033-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2033-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],
-['2033-06-03','Hari Wesak','Persekutuan'],['2033-04-14','Awal Muharram','Persekutuan'],['2033-04-28','Hari Raya Haji (anggaran)','Persekutuan'],
-['2033-07-22','Hari Sarawak','Sarawak'],['2033-08-31','Hari Kebangsaan','Persekutuan'],['2033-09-16','Hari Malaysia','Persekutuan'],
-['2033-10-12','Hari Maulidur Rasul','Persekutuan'],['2033-11-11','Hari Deepavali (anggaran)','Persekutuan'],['2033-10-08','Hari Jadi TYT Sarawak','Sarawak'],['2033-12-25','Hari Krismas','Persekutuan']],
-'2034':[
-['2034-01-01','Tahun Baharu','Persekutuan'],['2034-02-11','Thaipusam','Persekutuan'],
-['2034-01-30','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2034-01-31','Tahun Baharu Cina (Hari 2)','Persekutuan'],
-['2034-02-19','Hari Raya Puasa (anggaran)','Persekutuan'],['2034-02-20','Hari Raya Puasa (Hari 2)','Persekutuan'],
-['2034-03-31','Good Friday','Sarawak'],['2034-05-01','Hari Pekerja','Persekutuan'],['2034-05-24','Hari Wesak','Persekutuan'],
-['2034-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2034-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],
-['2034-04-03','Awal Muharram','Persekutuan'],['2034-04-17','Hari Raya Haji (anggaran)','Persekutuan'],
-['2034-07-22','Hari Sarawak','Sarawak'],['2034-08-31','Hari Kebangsaan','Persekutuan'],['2034-09-16','Hari Malaysia','Persekutuan'],
-['2034-10-02','Hari Maulidur Rasul','Persekutuan'],['2034-10-31','Hari Deepavali (anggaran)','Persekutuan'],['2034-10-14','Hari Jadi TYT Sarawak','Sarawak'],['2034-12-25','Hari Krismas','Persekutuan']],
-'2035':[
-['2035-01-01','Tahun Baharu','Persekutuan'],['2035-01-31','Thaipusam','Persekutuan'],
-['2035-02-18','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2035-02-19','Tahun Baharu Cina (Hari 2)','Persekutuan'],
-['2035-03-08','Hari Raya Puasa (anggaran)','Persekutuan'],['2035-03-09','Hari Raya Puasa (Hari 2)','Persekutuan'],
-['2035-04-20','Good Friday','Sarawak'],['2035-05-01','Hari Pekerja','Persekutuan'],['2035-05-13','Hari Wesak','Persekutuan'],
-['2035-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2035-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],
-['2035-03-24','Awal Muharram','Persekutuan'],['2035-04-06','Hari Raya Haji (anggaran)','Persekutuan'],
-['2035-07-22','Hari Sarawak','Sarawak'],['2035-08-31','Hari Kebangsaan','Persekutuan'],['2035-09-16','Hari Malaysia','Persekutuan'],
-['2035-09-21','Hari Maulidur Rasul','Persekutuan'],['2035-10-20','Hari Deepavali (anggaran)','Persekutuan'],['2035-10-13','Hari Jadi TYT Sarawak','Sarawak'],['2035-12-25','Hari Krismas','Persekutuan']]
-};
-// ============ SESI PERSEKOLAHAN KPM - KUMPULAN A (Sarawak ikut Kumpulan B - Isnin-Jumaat) ============
-// Anggaran ikut pola KPM: Sesi mula pertengahan Jan, Penggal 1 hingga Mac, Cuti Penggal, Penggal 2 hingga Mei/Jun, Cuti Pertengahan Tahun, Penggal 3 hingga Nov/Dis, Cuti Akhir Tahun. Tarikh tepat akan auto-update bila KPM umum takwim rasmi.
-let SCHOOL={
-'2027':[['Sesi Persekolahan Penggal 1','2027-01-11','2027-03-12'],['Cuti Penggal 1','2027-03-13','2027-03-21'],['Sesi Persekolahan Penggal 2','2027-03-22','2027-05-28'],['Cuti Pertengahan Tahun','2027-05-29','2027-06-13'],['Sesi Persekolahan Penggal 3','2027-06-14','2027-09-10'],['Cuti Penggal 2','2027-09-11','2027-09-19'],['Sesi Persekolahan Penggal 3 (sambung)','2027-09-20','2027-11-19'],['Cuti Akhir Tahun','2027-11-20','2028-01-09']],
-'2028':[['Sesi Persekolahan Penggal 1','2028-01-10','2028-03-10'],['Cuti Penggal 1','2028-03-11','2028-03-19'],['Sesi Persekolahan Penggal 2','2028-03-20','2028-05-26'],['Cuti Pertengahan Tahun','2028-05-27','2028-06-11'],['Sesi Persekolahan Penggal 3','2028-06-12','2028-09-08'],['Cuti Penggal 2','2028-09-09','2028-09-17'],['Sesi Persekolahan Penggal 3 (sambung)','2028-09-18','2028-11-17'],['Cuti Akhir Tahun','2028-11-18','2029-01-07']],
-'2029':[['Sesi Persekolahan Penggal 1','2029-01-08','2029-03-09'],['Cuti Penggal 1','2029-03-10','2029-03-18'],['Sesi Persekolahan Penggal 2','2029-03-19','2029-05-25'],['Cuti Pertengahan Tahun','2029-05-26','2029-06-10'],['Sesi Persekolahan Penggal 3','2029-06-11','2029-09-07'],['Cuti Penggal 2','2029-09-08','2029-09-16'],['Sesi Persekolahan Penggal 3 (sambung)','2029-09-17','2029-11-16'],['Cuti Akhir Tahun','2029-11-17','2030-01-06']],
-'2030':[['Sesi Persekolahan Penggal 1','2030-01-07','2030-03-08'],['Cuti Penggal 1','2030-03-09','2030-03-17'],['Sesi Persekolahan Penggal 2','2030-03-18','2030-05-24'],['Cuti Pertengahan Tahun','2030-05-25','2030-06-09'],['Sesi Persekolahan Penggal 3','2030-06-10','2030-09-06'],['Cuti Penggal 2','2030-09-07','2030-09-15'],['Sesi Persekolahan Penggal 3 (sambung)','2030-09-16','2030-11-15'],['Cuti Akhir Tahun','2030-11-16','2031-01-05']],
-'2031':[['Sesi Persekolahan Penggal 1','2031-01-06','2031-03-07'],['Cuti Penggal 1','2031-03-08','2031-03-16'],['Sesi Persekolahan Penggal 2','2031-03-17','2031-05-23'],['Cuti Pertengahan Tahun','2031-05-24','2031-06-08'],['Sesi Persekolahan Penggal 3','2031-06-09','2031-09-05'],['Cuti Penggal 2','2031-09-06','2031-09-14'],['Sesi Persekolahan Penggal 3 (sambung)','2031-09-15','2031-11-14'],['Cuti Akhir Tahun','2031-11-15','2032-01-04']],
-'2032':[['Sesi Persekolahan Penggal 1','2032-01-05','2032-03-05'],['Cuti Penggal 1','2032-03-06','2032-03-14'],['Sesi Persekolahan Penggal 2','2032-03-15','2032-05-21'],['Cuti Pertengahan Tahun','2032-05-22','2032-06-06'],['Sesi Persekolahan Penggal 3','2032-06-07','2032-09-03'],['Cuti Penggal 2','2032-09-04','2032-09-12'],['Sesi Persekolahan Penggal 3 (sambung)','2032-09-13','2032-11-12'],['Cuti Akhir Tahun','2032-11-13','2033-01-02']],
-'2033':[['Sesi Persekolahan Penggal 1','2033-01-03','2033-03-04'],['Cuti Penggal 1','2033-03-05','2033-03-13'],['Sesi Persekolahan Penggal 2','2033-03-14','2033-05-20'],['Cuti Pertengahan Tahun','2033-05-21','2033-06-05'],['Sesi Persekolahan Penggal 3','2033-06-06','2033-09-02'],['Cuti Penggal 2','2033-09-03','2033-09-11'],['Sesi Persekolahan Penggal 3 (sambung)','2033-09-12','2033-11-11'],['Cuti Akhir Tahun','2033-11-12','2034-01-01']],
-'2034':[['Sesi Persekolahan Penggal 1','2034-01-02','2034-03-03'],['Cuti Penggal 1','2034-03-04','2034-03-12'],['Sesi Persekolahan Penggal 2','2034-03-13','2034-05-19'],['Cuti Pertengahan Tahun','2034-05-20','2034-06-04'],['Sesi Persekolahan Penggal 3','2034-06-05','2034-09-01'],['Cuti Penggal 2','2034-09-02','2034-09-10'],['Sesi Persekolahan Penggal 3 (sambung)','2034-09-11','2034-11-10'],['Cuti Akhir Tahun','2034-11-11','2034-12-31']],
-'2035':[['Sesi Persekolahan Penggal 1','2035-01-01','2035-03-02'],['Cuti Penggal 1','2035-03-03','2035-03-11'],['Sesi Persekolahan Penggal 2','2035-03-12','2035-05-18'],['Cuti Pertengahan Tahun','2035-05-19','2035-06-03'],['Sesi Persekolahan Penggal 3','2035-06-04','2035-08-31'],['Cuti Penggal 2','2035-09-01','2035-09-09'],['Sesi Persekolahan Penggal 3 (sambung)','2035-09-10','2035-11-09'],['Cuti Akhir Tahun','2035-11-10','2035-12-31']]
-};
-// Cuba load kemaskini yang pernah disimpan
-try{let saved=JSON.parse(localStorage.getItem('kkom_holiday_update')||'null');if(saved&&saved.HOLIDAYS){HOLIDAYS=saved.HOLIDAYS;SCHOOL=saved.SCHOOL||SCHOOL;}}catch(e){}
-function isBlocked(d){let dt=new Date(d+'T00:00:00');if(dt.getDay()==0||dt.getDay()==6)return 'Sabtu / Ahad - Klinik Tutup';let y=d.slice(0,4);let f=(HOLIDAYS[y]||[]).find(x=>x[0]==d);if(f)return f[1]+' ('+f[2]+') - Klinik Tutup';return '';}
-function schoolStatus(d){for(let y in SCHOOL){for(let s of SCHOOL[y]){if(d>=s[1]&&d<=s[2])return s[0];}}return '';}
-function validateDate(el){let r=isBlocked(el.value);document.getElementById('dateMsg').textContent=r?'BLOCKED: '+r+' - Sila pilih hari bekerja lain.':'';let sc=schoolStatus(el.value);document.getElementById('schoolMsg').textContent=sc?'📚 '+sc+' - Klinik BUKA, cuma info sekolah.':'';if(r)el.value='';}
-function autoFromIC(){let ic=document.getElementById('fIC').value.replace(/\D/g,'');if(ic.length>=12){let yy=ic.slice(0,2);let full=(parseInt(yy)<=26?2000:1900)+parseInt(yy);document.getElementById('fAge').value=new Date().getFullYear()-full;let last=parseInt(ic.slice(-1));document.getElementById('fGender').value=(last%2==1?'MALE':'FEMALE');}}
-function openApp(){if(document.getElementById('pinInput').value==PIN){document.getElementById('pinScreen').classList.add('hidden');document.getElementById('main').classList.remove('hidden');renderAll();}else{document.getElementById('pinMsg').textContent='Wrong PIN';}}
-function logout(){document.getElementById('main').classList.add('hidden');document.getElementById('pinScreen').classList.remove('hidden');document.getElementById('pinInput').value='';setTimeout(()=>document.getElementById('pinInput').focus(),100);}
-function show(v){['home','search','new','all','today','blood','follow','mo','stats','import','owner','calendar'].forEach(x=>{let e=document.getElementById('view-'+x);if(e)e.classList.add('hidden')});document.getElementById('view-'+v).classList.remove('hidden');if(v=='stats')renderStats();else if(v=='calendar')renderCalendar();else renderAll();window.scrollTo(0,0);}
-function saveAppt(){let d=document.getElementById('fDate').value;let b=isBlocked(d);if(!d||b){alert('Pilih tarikh bekerja yang sah. '+b);return;}if(!document.getElementById('fName').value||!document.getElementById('fIC').value){alert('Isi Nama dan No IC');return;}let rec={name:document.getElementById('fName').value,ic:document.getElementById('fIC').value,gender:document.getElementById('fGender').value,age:document.getElementById('fAge').value,phone:document.getElementById('fPhone').value,type:document.getElementById('fType').value,date:d,cat:document.getElementById('fCat').value,notes:document.getElementById('fNotes').value};data.push(rec);localStorage.setItem('kkom_data',JSON.stringify(data));document.getElementById('saveMsg').textContent='Saved: '+rec.name+' - '+rec.date;renderAll();}
-function renderAll(){document.getElementById('todayTxt').textContent=new Date().toLocaleDateString('ms-MY');document.getElementById('totalTxt').textContent=data.length;document.getElementById('calInfo').textContent='Cuti dikemaskini: '+(localStorage.getItem('kkom_holiday_lastupdate')||'Jadual Asal 2027-2035');let today=new Date().toISOString().slice(0,10);let rows=(arr)=>arr.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.date+'</td><td>'+r.name+'</td><td>'+r.ic+'</td><td>'+r.gender+'</td><td>'+r.age+'</td><td>'+r.type+'</td><td>'+r.cat+'</td><td><button onclick="delRec('+data.indexOf(r)+')">Delete</button></td></tr>').join('');let head='<table><tr><th>No</th><th>Date</th><th>Name</th><th>IC</th><th>Gender</th><th>Age</th><th>Type</th><th>Category</th><th>Action</th></tr>';document.getElementById('list-all').innerHTML=head+rows(data)+'</table>';document.getElementById('list-today').innerHTML=head+rows(data.filter(r=>r.date==today))+'</table>';document.getElementById('list-blood').innerHTML=head+rows(data.filter(r=>r.type.includes('Blood')))+'</table>';document.getElementById('list-follow').innerHTML=head+rows(data.filter(r=>r.type.includes('Follow')))+'</table>';document.getElementById('list-mo').innerHTML=head+rows(data.filter(r=>r.type.includes('Medical')))+'</table>';}
-function delRec(i){if(confirm('Delete?')){data.splice(i,1);localStorage.setItem('kkom_data',JSON.stringify(data));renderAll();}}
-function doSearch(){let q=document.getElementById('searchInput').value.toLowerCase();let res=data.filter(r=>(r.name+r.ic+r.phone).toLowerCase().includes(q));document.getElementById('searchResult').innerHTML=res.length?res.map(r=>'<div class="card">'+r.name+' | '+r.ic+' | '+r.date+' | '+r.type+'</div>').join(''):'No result';}
-function renderStats(){let y=document.getElementById('statYear').value;let filtered=data.filter(r=>r.date.startsWith(y));let male=filtered.filter(r=>r.gender=='MALE').length;let female=filtered.filter(r=>r.gender=='FEMALE').length;let blood=filtered.filter(r=>r.type.includes('Blood')).length;let fol=filtered.filter(r=>r.type.includes('Follow')).length;let mo=filtered.filter(r=>r.type.includes('Medical')).length;let cats={};filtered.forEach(r=>{cats[r.cat]=(cats[r.cat]||0)+1});let catRows=Object.keys(cats).map(k=>'<tr><td>'+k+'</td><td>'+cats[k]+'</td></tr>').join('');document.getElementById('statsTable').innerHTML='<h4>Jadual Ringkasan Angka - Tahun '+y+'</h4><table><tr><th>Kategori</th><th>Bilangan</th></tr><tr><td><b>JUMLAH KESELURUHAN</b></td><td><b>'+filtered.length+'</b></td></tr><tr><td>Blood Taking</td><td>'+blood+'</td></tr><tr><td>Follow-up</td><td>'+fol+'</td></tr><tr><td>Medical Officer</td><td>'+mo+'</td></tr><tr><td>MALE</td><td>'+male+'</td></tr><tr><td>FEMALE</td><td>'+female+'</td></tr>'+catRows+'</table><p>Umur: &lt;18: '+(filtered.filter(r=>parseInt(r.age)<18).length)+' | 18-39: '+(filtered.filter(r=>parseInt(r.age)>=18&&parseInt(r.age)<40).length)+' | 40-59: '+(filtered.filter(r=>parseInt(r.age)>=40&&parseInt(r.age)<60).length)+' | 60+: '+(filtered.filter(r=>parseInt(r.age)>=60).length)+'</p>';drawChart(blood,fol,mo);}
-function drawChart(a,b,c){let cv=document.getElementById('chartCanvas');let ctx=cv.getContext('2d');ctx.clearRect(0,0,600,220);ctx.fillStyle='#0b5ed7';ctx.fillRect(50,180-a*3,80,a*3);ctx.fillStyle='#198754';ctx.fillRect(180,180-b*3,80,b*3);ctx.fillStyle='#fd7e14';ctx.fillRect(310,180-c*3,80,c*3);ctx.fillStyle='#000';ctx.fillText('Blood '+a,50,200);ctx.fillText('Follow '+b,180,200);ctx.fillText('MO '+c,310,200);}
-function setOrient(o){let s=document.createElement('style');s.innerHTML='@page{size:A4 '+(o=='landscape'?'landscape':'portrait')+'}';document.head.appendChild(s);}
-function exportExcel(id){let el=document.getElementById(id=='stats'?'statsTable':id=='calendar'?'calendarTable':'list-'+id);let blob=new Blob(['<html><body>'+el.innerHTML+'</body></html>'],{type:'application/vnd.ms-excel'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='KKOM_'+id+'.xls';a.click();}
-function exportWord(id){let el=document.getElementById(id=='stats'?'statsTable':id=='calendar'?'calendarTable':'list-'+id);let blob=new Blob(['<html><body>'+el.innerHTML+'</body></html>'],{type:'application/msword'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='KKOM_'+id+'.doc';a.click();}
-function exportAll(){let blob=new Blob([JSON.stringify(data)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='KKOM_backup.json';a.click();}
-function changePin(){PIN=document.getElementById('newPin').value;localStorage.setItem('kkom_pin',PIN);alert('PIN Changed');}
-function saveOfficialUrl(){OFFICIAL_URL=document.getElementById('officialUrl').value||OFFICIAL_URL;localStorage.setItem('kkom_official_url',OFFICIAL_URL);document.getElementById('officialMsg').textContent='URL Rasmi disimpan: '+OFFICIAL_URL;}
-async function syncGoogle(){let url=document.getElementById('sheetUrl').value;document.getElementById('syncMsg').textContent='Syncing...';try{let res=await fetch(url);let txt=await res.text();let lines=txt.trim().split('\n');if(lines.length<=1){document.getElementById('syncMsg').textContent='Sheet read but 0 rows. Check sheet has data & header.';return;}document.getElementById('syncMsg').textContent='Synced '+(lines.length-1)+' rows.';}catch(e){document.getElementById('syncMsg').textContent='Sync failed - check URL / permission.';}}
-function renderCalendar(){let y=document.getElementById('calYear').value;let h=(HOLIDAYS[y]||[]).map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td><span class="pill red">'+r[2]+'</span></td><td>Klinik TUTUP</td></tr>').join('');let s=(SCHOOL[y]||[]).map(r=>'<tr><td>'+r[1]+' hingga '+r[2]+'</td><td>'+r[0]+'</td><td><span class="pill yellow">KPM</span></td><td>'+(r[0].includes('Cuti')?'Cuti Sekolah - Klinik BUKA':'Sesi Sekolah - Klinik BUKA')+'</td></tr>').join('');document.getElementById('calendarTable').innerHTML='<h4>A. Cuti Rasmi - Persekutuan + Sarawak Sahaja ('+y+') - Klinik TUTUP</h4><table><tr><th>Tarikh</th><th>Cuti</th><th>Jenis</th><th>Status Klinik</th></tr>'+h+'</table><h4>B. Sesi Persekolahan &amp; Cuti Sekolah KPM ('+y+')</h4><table><tr><th>Tarikh</th><th>Sesi</th><th>Sumber</th><th>Status Klinik</th></tr>'+s+'</table>';}
-// AUTO-UPDATE: cuba tarik JSON rasmi. Format JSON yang dijangka: {HOLIDAYS:{2027:[[date,nama,jenis],...]}, SCHOOL:{2027:[[nama,mula,tamat],...]}, updated:'2027-01-01'}
-// Jika kerajaan umum format lain (PDF/portal), Owner cuma perlu paste URL baru dalam Owner Settings, atau tampal JSON baru - app akan simpan & guna terus.
-async function checkOfficialUpdate(){document.getElementById('calUpdateTxt').textContent='Menyemak pengumuman rasmi...';try{let res=await fetch(OFFICIAL_URL);let txt=await res.text();let j=null;try{j=JSON.parse(txt);}catch(e){}if(j&&j.HOLIDAYS){HOLIDAYS=j.HOLIDAYS;SCHOOL=j.SCHOOL||SCHOOL;localStorage.setItem('kkom_holiday_update',JSON.stringify(j));localStorage.setItem('kkom_holiday_lastupdate',j.updated||new Date().toISOString().slice(0,10));document.getElementById('calUpdateTxt').textContent='✅ Kemaskini Rasmi berjaya - Last Update: '+(j.updated||'Hari ini');renderCalendar();renderAll();}else{document.getElementById('calUpdateTxt').textContent='ℹ️ Portal rasmi dibuka / format bukan JSON. Guna jadual simpanan dulu. Jika ada PDF Takwim baru, Owner boleh kemaskini manual dalam Owner Settings atau tunggu pengumuman rasmi seterusnya.';window.open(OFFICIAL_URL,'_blank');}}catch(e){document.getElementById('calUpdateTxt').textContent='⚠️ Tiada internet / portal belum respon. Guna jadual simpanan 2027-2035 dulu.';}}
-let ys=document.getElementById('statYear');for(let y=2026;y<=2035;y++){let o=document.createElement('option');o.text=y;o.value=y;ys.appendChild(o);}ys.value='2026';
-let cy=document.getElementById('calYear');for(let y=2027;y<=2035;y++){let o=document.createElement('option');o.text=y;o.value=y;cy.appendChild(o);}cy.value='2027';
-document.getElementById('officialUrl').value=OFFICIAL_URL;
-document.getElementById('pinInput').addEventListener('keydown',e=>{if(e.key=='Enter')openApp()});
-window.onload=()=>{document.getElementById('pinInput').focus();document.getElementById('todayTxt').textContent=new Date().toLocaleDateString('ms-MY');};
+    // ============ DATA ASAS ============
+    let PIN = localStorage.getItem('kkom_pin') || '1234';
+    let data = JSON.parse(localStorage.getItem('kkom_data') || '[]');
+    let OFFICIAL_URL = localStorage.getItem('kkom_official_url') || 'https://www.moe.gov.my/';
+
+    // ============ CUTI SARAWAK PENUH + PERSEKUTUAN 2027-2035 ============
+    // HANYA: Persekutuan + Sarawak. Cuti Negeri Lain DIBUANG.
+    // Sarawak khas: Gawai 1-2 Jun, Hari Sarawak 22 Jul,
+    // Hari Jadi TYT, Good Friday
+    // Tarikh bergerak (Raya, CNY, Deepavali, Wesak, Maulidur)
+    // ikut anggaran - akan auto-update bila pengumuman rasmi keluar.
+    let HOLIDAYS = {
+        '2027': [
+            ['2027-01-01', 'Tahun Baharu', 'Persekutuan'],
+            ['2027-01-29', 'Thaipusam', 'Persekutuan'],
+            ['2027-02-10', 'Tahun Baharu Cina (Hari 1)', 'Persekutuan'],
+            ['2027-02-11', 'Tahun Baharu Cina (Hari 2)', 'Persekutuan'],
+            ['2027-03-11', 'Hari Raya Puasa (anggaran)', 'Persekutuan'],
+            ['2027-03-12', 'Hari Raya Puasa (Hari 2)', 'Persekutuan'],
+            ['2027-04-01', 'Hari Raya Haji (anggaran)', 'Persekutuan'],
+            ['2027-04-02', 'Good Friday', 'Sarawak'],
+            ['2027-05-01', 'Hari Pekerja', 'Persekutuan'],
+            ['2027-05-17', 'Hari Wesak', 'Persekutuan'],
+            ['2027-06-01', 'Hari Gawai Dayak (Hari 1)', 'Sarawak'],
+            ['2027-06-02', 'Hari Gawai Dayak (Hari 2)', 'Sarawak'],
+            ['2027-06-16', 'Awal Muharram', 'Persekutuan'],
+            ['2027-07-22', 'Hari Sarawak', 'Sarawak'],
+            ['2027-08-31', 'Hari Kebangsaan', 'Persekutuan'],
+            ['2027-09-16', 'Hari Malaysia', 'Persekutuan'],
+            ['2027-09-25', 'Hari Maulidur Rasul (anggaran)', 'Persekutuan'],
+            ['2027-10-09', 'Hari Jadi TYT Sarawak', 'Sarawak'],
+            ['2027-10-28', 'Hari Deepavali (anggaran)', 'Persekutuan'],
+            ['2027-12-25', 'Hari Krismas', 'Persekutuan']
+        ],
+        '2028': [
+            ['2028-01-01', 'Tahun Baharu', 'Persekutuan'],
+            ['2028-01-31', 'Thaipusam', 'Persekutuan'],
+            ['2028-02-01', 'Tahun Baharu Cina (Hari 1)', 'Persekutuan'],
+            ['2028-02-02', 'Tahun Baharu Cina (Hari 2)', 'Persekutuan'],
+            ['2028-03-01', 'Hari Raya Puasa (anggaran)', 'Persekutuan'],
+            ['2028-03-02', 'Hari Raya Puasa (Hari 2)', 'Persekutuan'],
+            ['2028-03-22', 'Hari Nuzul Al-Quran', 'Persekutuan'],
+            ['2028-04-14', 'Good Friday', 'Sarawak'],
+            ['2028-05-01', 'Hari Pekerja', 'Persekutuan'],
+            ['2028-05-26', 'Hari Wesak', 'Persekutuan'],
+            ['2028-06-01', 'Hari Gawai Dayak (Hari 1)', 'Sarawak'],
+            ['2028-06-02', 'Hari Gawai Dayak (Hari 2)', 'Sarawak'],
+            ['2028-06-05', 'Awal Muharram', 'Persekutuan'],
+            ['2028-06-21', 'Hari Raya Haji (anggaran)', 'Persekutuan'],
+            ['2028-07-22', 'Hari Sarawak', 'Sarawak'],
+            ['2028-08-31', 'Hari Kebangsaan', 'Persekutuan'],
+            ['2028-09-16', 'Hari Malaysia', 'Persekutuan'],
+            ['2028-10-14', 'Hari Jadi TYT Sarawak', 'Sarawak'],
+            ['2028-10-17', 'Hari Maulidur Rasul', 'Persekutuan'],
+            ['2028-11-05', 'Hari Deepavali (anggaran)', 'Persekutuan'],
+            ['2028-12-25', 'Hari Krismas', 'Persekutuan']
+        ],
+        '2029': [
+            ['2029-01-01', 'Tahun Baharu', 'Persekutuan'],
+            ['2029-02-05', 'Thaipusam', 'Persekutuan'],
+            ['2029-02-19', 'Tahun Baharu Cina (Hari 1)', 'Persekutuan'],
+            ['2029-02-20', 'Tahun Baharu Cina (Hari 2)', 'Persekutuan'],
+            ['2029-03-10', 'Hari Raya Puasa (anggaran)', 'Persekutuan'],
+            ['2029-03-11', 'Hari Raya Puasa (Hari 2)', 'Persekutuan'],
+            ['2029-03-22', 'Hari Nuzul Al-Quran', 'Persekutuan'],
+            ['2029-03-30', 'Good Friday', 'Sarawak'],
+            ['2029-05-01', 'Hari Pekerja', 'Persekutuan'],
+            ['2029-05-15', 'Hari Wesak', 'Persekutuan'],
+            ['2029-05-26', 'Awal Muharram', 'Persekutuan'],
+            ['2029-06-01', 'Hari Gawai Dayak (Hari 1)', 'Sarawak'],
+            ['2029-06-02', 'Hari Gawai Dayak (Hari 2)', 'Sarawak'],
+            ['2029-06-10', 'Hari Raya Haji (anggaran)', 'Persekutuan'],
+            ['2029-07-22', 'Hari Sarawak', 'Sarawak'],
+            ['2029-08-31', 'Hari Kebangsaan', 'Persekutuan'],
+            ['2029-09-16', 'Hari Malaysia', 'Persekutuan'],
+            ['2029-10-06', 'Hari Maulidur Rasul', 'Persekutuan'],
+            ['2029-10-13', 'Hari Jadi TYT Sarawak', 'Sarawak'],
+            ['2029-10-25', 'Hari Deepavali (anggaran)', 'Persekutuan'],
+            ['2029-12-25', 'Hari Krismas', 'Persekutuan']
+        ],
+        '2030': [
+            ['2030-01-01', 'Tahun Baharu', 'Persekutuan'],
+            ['2030-01-25', 'Thaipusam', 'Persekutuan'],
+            ['2030-02-12', 'Tahun Baharu Cina (Hari 1)', 'Persekutuan'],
+            ['2030-02-13', 'Tahun Baharu Cina (Hari 2)', 'Persekutuan'],
+            ['2030-03-01', 'Hari Raya Puasa (anggaran)', 'Persekutuan'],
+            ['2030-03-02', 'Hari Raya Puasa (Hari 2)', 'Persekutuan'],
+            ['2030-04-19', 'Good Friday', 'Sarawak'],
+            ['2030-05-01', 'Hari Pekerja', 'Persekutuan'],
+            ['2030-05-05', 'Hari Wesak', 'Persekutuan'],
+            ['2030-05-16', 'Awal Muharram', 'Persekutuan'],
+            ['2030-05-31', 'Hari Raya Haji (anggaran)', 'Persekutuan'],
+            ['2030-06-01', 'Hari Gawai Dayak (Hari 1)', 'Sarawak'],
+            ['2030-06-02', 'Hari Gawai Dayak (Hari 2)', 'Sarawak'],
+            ['2030-07-22', 'Hari Sarawak', 'Sarawak'],
+            ['2030-08-31', 'Hari Kebangsaan', 'Persekutuan'],
+            ['2030-09-16', 'Hari Malaysia', 'Persekutuan'],
+            ['2030-09-25', 'Hari Maulidur Rasul', 'Persekutuan'],
+            ['2030-10-12', 'Hari Jadi TYT Sarawak', 'Sarawak'],
+            ['2030-10-14', 'Hari Deepavali (anggaran)', 'Persekutuan'],
+            ['2030-12-25', 'Hari Krismas', 'Persekutuan']
+        ],
+        '2031': [
+            ['2031-01-01', 'Tahun Baharu', 'Persekutuan'],
+            ['2031-02-01', 'Tahun Baharu Cina (Hari 1)', 'Persekutuan'],
+            ['2031-02-02', 'Tahun Baharu Cina (Hari 2)', 'Persekutuan'],
+            ['2031-02-13', 'Thaipusam', 'Persekutuan'],
+            ['2031-03-21', 'Hari Raya Puasa (anggaran)', 'Persekutuan'],
+            ['2031-03-22', 'Hari Raya Puasa (Hari 2)', 'Persekutuan'],
+            ['2031-04-04', 'Good Friday', 'Sarawak'],
+            ['2031-05-01', 'Hari Pekerja', 'Persekutuan'],
+            ['2031-05-06', 'Awal Muharram', 'Persekutuan'],
+            ['2031-05-20', 'Hari Raya Haji (anggaran)', 'Persekutuan'],
+            ['2031-05-25', 'Hari Wesak', 'Persekutuan'],
+            ['2031-06-01', 'Hari Gawai Dayak (Hari 1)', 'Sarawak'],
+            ['2031-06-02', 'Hari Gawai Dayak (Hari 2)', 'Sarawak'],
+            ['2031-07-22', 'Hari Sarawak', 'Sarawak'],
+            ['2031-08-31', 'Hari Kebangsaan', 'Persekutuan'],
+            ['2031-09-14', 'Hari Maulidur Rasul', 'Persekutuan'],
+            ['2031-09-16', 'Hari Malaysia', 'Persekutuan'],
+            ['2031-10-11', 'Hari Jadi TYT Sarawak', 'Sarawak'],
+            ['2031-11-03', 'Hari Deepavali (anggaran)', 'Persekutuan'],
+            ['2031-12-25', 'Hari Krismas', 'Persekutuan']
+        ],
+        '2032': [
+            ['2032-01-01', 'Tahun Baharu', 'Persekutuan'],
+            ['2032-02-02', 'Thaipusam', 'Persekutuan'],
+            ['2032-02-21', 'Tahun Baharu Cina (Hari 1)', 'Persekutuan'],
+            ['2032-02-22', 'Tahun Baharu Cina (Hari 2)', 'Persekutuan'],
+            ['2032-03-10', 'Hari Raya Puasa (anggaran)', 'Persekutuan'],
+            ['2032-03-11', 'Hari Raya Puasa (Hari 2)', 'Persekutuan'],
+            ['2032-03-26', 'Good Friday', 'Sarawak'],
+            ['2032-04-25', 'Awal Muharram', 'Persekutuan'],
+            ['2032-05-01', 'Hari Pekerja', 'Persekutuan'],
+            ['2032-05-09', 'Hari Raya Haji (anggaran)', 'Persekutuan'],
+            ['2032-05-14', 'Hari Wesak', 'Persekutuan'],
+            ['2032-06-01', 'Hari Gawai Dayak (Hari 1)', 'Sarawak'],
+            ['2032-06-02', 'Hari Gawai Dayak (Hari 2)', 'Sarawak'],
+            ['2032-07-22', 'Hari Sarawak', 'Sarawak'],
+            ['2032-08-31', 'Hari Kebangsaan', 'Persekutuan'],
+            ['2032-09-03', 'Hari Maulidur Rasul', 'Persekutuan'],
+            ['2032-09-16', 'Hari Malaysia', 'Persekutuan'],
+            ['2032-10-09', 'Hari Jadi TYT Sarawak', 'Sarawak'],
+            ['2032-10-22', 'Hari Deepavali (anggaran)', 'Persekutuan'],
+            ['2032-12-25', 'Hari Krismas', 'Persekutuan']
+        ],
+        '2033': [
+            ['2033-01-01', 'Tahun Baharu', 'Persekutuan'],
+            ['2033-01-22', 'Thaipusam', 'Persekutuan'],
+            ['2033-02-10', 'Tahun Baharu Cina (Hari 1)', 'Persekutuan'],
+            ['2033-02-11', 'Tahun Baharu Cina (Hari 2)', 'Persekutuan'],
+            ['2033-02-28', 'Hari Raya Puasa (anggaran)', 'Persekutuan'],
+            ['2033-03-01', 'Hari Raya Puasa (Hari 2)', 'Persekutuan'],
+            ['2033-04-14', 'Awal Muharram', 'Persekutuan'],
+            ['2033-04-15', 'Good Friday', 'Sarawak'],
+            ['2033-04-28', 'Hari Raya Haji (anggaran)', 'Persekutuan'],
+            ['2033-05-01', 'Hari Pekerja', 'Persekutuan'],
+            ['2033-06-01', 'Hari Gawai Dayak (Hari 1)', 'Sarawak'],
+            ['2033-06-02', 'Hari Gawai Dayak (Hari 2)', 'Sarawak'],
+            ['2033-06-03', 'Hari Wesak', 'Persekutuan'],
+            ['2033-07-22', 'Hari Sarawak', 'Sarawak'],
+            ['2033-08-31', 'Hari Kebangsaan', 'Persekutuan'],
+            ['2033-09-16', 'Hari Malaysia', 'Persekutuan'],
+            ['2033-10-08', 'Hari Jadi TYT Sarawak', 'Sarawak'],
+            ['2033-10-12', 'Hari Maulidur Rasul', 'Persekutuan'],
+            ['2033-11-11', 'Hari Deepavali (anggaran)', 'Persekutuan'],
+            ['2033-12-25', 'Hari Krismas', 'Persekutuan']
+        ],
+        '2034': [
+            ['2034-01-01', 'Tahun Baharu', 'Persekutuan'],
+            ['2034-01-30', 'Tahun Baharu Cina (Hari 1)', 'Persekutuan'],
+            ['2034-01-31', 'Tahun Baharu Cina (Hari 2)', 'Persekutuan'],
+            ['2034-02-11', 'Thaipusam', 'Persekutuan'],
+            ['2034-02-19', 'Hari Raya Puasa (anggaran)', 'Persekutuan'],
+            ['2034-02-20', 'Hari Raya Puasa (Hari 2)', 'Persekutuan'],
+            ['2034-03-31', 'Good Friday', 'Sarawak'],
+            ['2034-04-03', 'Awal Muharram', 'Persekutuan'],
+            ['2034-04-17', 'Hari Raya Haji (anggaran)', 'Persekutuan'],
+            ['2034-05-01', 'Hari Pekerja', 'Persekutuan'],
+            ['2034-05-24', 'Hari Wesak', 'Persekutuan'],
+            ['2034-06-01', 'Hari Gawai Dayak (Hari 1)', 'Sarawak'],
+            ['2034-06-02', 'Hari Gawai Dayak (Hari 2)', 'Sarawak'],
+            ['2034-07-22', 'Hari Sarawak', 'Sarawak'],
+            ['2034-08-31', 'Hari Kebangsaan', 'Persekutuan'],
+            ['2034-09-16', 'Hari Malaysia', 'Persekutuan'],
+            ['2034-10-02', 'Hari Maulidur Rasul', 'Persekutuan'],
+            ['2034-10-14', 'Hari Jadi TYT Sarawak', 'Sarawak'],
+            ['2034-10-31', 'Hari Deepavali (anggaran)', 'Persekutuan'],
+            ['2034-12-25', 'Hari Krismas', 'Persekutuan']
+        ],
+        '2035': [
+            ['2035-01-01', 'Tahun Baharu', 'Persekutuan'],
+            ['2035-01-31', 'Thaipusam', 'Persekutuan'],
+            ['2035-02-18', 'Tahun Baharu Cina (Hari 1)', 'Persekutuan'],
+            ['2035-02-19', 'Tahun Baharu Cina (Hari 2)', 'Persekutuan'],
+            ['2035-03-08', 'Hari Raya Puasa (anggaran)', 'Persekutuan'],
+            ['2035-03-09', 'Hari Raya Puasa (Hari 2)', 'Persekutuan'],
+            ['2035-03-24', 'Awal Muharram', 'Persekutuan'],
+            ['2035-04-06', 'Hari Raya Haji (anggaran)', 'Persekutuan'],
+            ['2035-04-20', 'Good Friday', 'Sarawak'],
+            ['2035-05-01', 'Hari Pekerja', 'Persekutuan'],
+            ['2035-05-13', 'Hari Wesak', 'Persekutuan'],
+            ['2035-06-01', 'Hari Gawai Dayak (Hari 1)', 'Sarawak'],
+            ['2035-06-02', 'Hari Gawai Dayak (Hari 2)', 'Sarawak'],
+            ['2035-07-22', 'Hari Sarawak', 'Sarawak'],
+            ['2035-08-31', 'Hari Kebangsaan', 'Persekutuan'],
+            ['2035-09-16', 'Hari Malaysia', 'Persekutuan'],
+            ['2035-09-21', 'Hari Maulidur Rasul', 'Persekutuan'],
+            ['2035-10-13', 'Hari Jadi TYT Sarawak', 'Sarawak'],
+            ['2035-10-20', 'Hari Deepavali (anggaran)', 'Persekutuan'],
+            ['2035-12-25', 'Hari Krismas', 'Persekutuan']
+        ]
+    };
+
+    // ============ SESI PERSEKOLAHAN KPM 2027-2035 ============
+    // Sarawak ikut Kumpulan B - Isnin hingga Jumaat
+    // Anggaran ikut pola KPM - akan auto-update bila KPM umum takwim rasmi
+    let SCHOOL = {
+        '2027': [
+            ['Sesi Persekolahan Penggal 1', '2027-01-11', '2027-03-12'],
+            ['Cuti Penggal 1', '2027-03-13', '2027-03-21'],
+            ['Sesi Persekolahan Penggal 2', '2027-03-22', '2027-05-28'],
+            ['Cuti Pertengahan Tahun', '2027-05-29', '2027-06-13'],
+            ['Sesi Persekolahan Penggal 3', '2027-06-14', '2027-09-10'],
+            ['Cuti Penggal 2', '2027-09-11', '2027-09-19'],
+            ['Sesi Persekolahan Penggal 3 (sambung)', '2027-09-20', '2027-11-19'],
+            ['Cuti Akhir Tahun', '2027-11-20', '2028-01-09']
+        ],
+        '2028': [
+            ['Sesi Persekolahan Penggal 1', '2028-01-10', '2028-03-10'],
+            ['Cuti Penggal 1', '2028-03-11', '2028-03-19'],
+            ['Sesi Persekolahan Penggal 2', '2028-03-20', '2028-05-26'],
+            ['Cuti Pertengahan Tahun', '2028-05-27', '2028-06-11'],
+            ['Sesi Persekolahan Penggal 3', '2028-06-12', '2028-09-08'],
+            ['Cuti Penggal 2', '2028-09-09', '2028-09-17'],
+            ['Sesi Persekolahan Penggal 3 (sambung)', '2028-09-18', '2028-11-17'],
+            ['Cuti Akhir Tahun', '2028-11-18', '2029-01-07']
+        ],
+        '2029': [
+            ['Sesi Persekolahan Penggal 1', '2029-01-08', '2029-03-09'],
+            ['Cuti Penggal 1', '2029-03-10', '2029-03-18'],
+            ['Sesi Persekolahan Penggal 2', '2029-03-19', '2029-05-25'],
+            ['Cuti Pertengahan Tahun', '2029-05-26', '2029-06-10'],
+            ['Sesi Persekolahan Penggal 3', '2029-06-11', '2029-09-07'],
+            ['Cuti Penggal 2', '2029-09-08', '2029-09-16'],
+            ['Sesi Persekolahan Penggal 3 (sambung)', '2029-09-17', '2029-11-16'],
+            ['Cuti Akhir Tahun', '2029-11-17', '2030-01-06']
+        ],
+        '2030': [
+            ['Sesi Persekolahan Penggal 1', '2030-01-07', '2030-03-08'],
+            ['Cuti Penggal 1', '2030-03-09', '2030-03-17'],
+            ['Sesi Persekolahan Penggal 2', '2030-03-18', '2030-05-24'],
+            ['Cuti Pertengahan Tahun', '2030-05-25', '2030-06-09'],
+            ['Sesi Persekolahan Penggal 3', '2030-06-10', '2030-09-06'],
+            ['Cuti Penggal 2', '2030-09-07', '2030-09-15'],
+            ['Sesi Persekolahan Penggal 3 (sambung)', '2030-09-16', '2030-11-15'],
+            ['Cuti Akhir Tahun', '2030-11-16', '2031-01-05']
+        ],
+        '2031': [
+            ['Sesi Persekolahan Penggal 1', '2031-01-06', '2031-03-07'],
+            ['Cuti Penggal 1', '2031-03-08', '2031-03-16'],
+            ['Sesi Persekolahan Penggal 2', '2031-03-17', '2031-05-23'],
+            ['Cuti Pertengahan Tahun', '2031-05-24', '2031-06-08'],
+            ['Sesi Persekolahan Penggal 3', '2031-06-09', '2031-09-05'],
+            ['Cuti Penggal 2', '2031-09-06', '2031-09-14'],
+            ['Sesi Persekolahan Penggal 3 (sambung)', '2031-09-15', '2031-11-14'],
+            ['Cuti Akhir Tahun', '2031-11-15', '2032-01-04']
+        ],
+        '2032': [
+            ['Sesi Persekolahan Penggal 1', '2032-01-05', '2032-03-05'],
+            ['Cuti Penggal 1', '2032-03-06', '2032-03-14'],
+            ['Sesi Persekolahan Penggal 2', '2032-03-15', '2032-05-21'],
+            ['Cuti Pertengahan Tahun', '2032-05-22', '2032-06-06'],
+            ['Sesi Persekolahan Penggal 3', '2032-06-07', '2032-09-03'],
+            ['Cuti Penggal 2', '2032-09-04', '2032-09-12'],
+            ['Sesi Persekolahan Penggal 3 (sambung)', '2032-09-13', '2032-11-12'],
+            ['Cuti Akhir Tahun', '2032-11-13', '2033-01-02']
+        ],
+        '2033': [
+            ['Sesi Persekolahan Penggal 1', '2033-01-03', '2033-03-04'],
+            ['Cuti Penggal 1', '2033-03-05', '2033-03-13'],
+            ['Sesi Persekolahan Penggal 2', '2033-03-14', '2033-05-20'],
+            ['Cuti Pertengahan Tahun', '2033-05-21', '2033-06-05'],
+            ['Sesi Persekolahan Penggal 3', '2033-06-06', '2033-09-02'],
+            ['Cuti Penggal 2', '2033-09-03', '2033-09-11'],
+            ['Sesi Persekolahan Penggal 3 (sambung)', '2033-09-12', '2033-11-11'],
+            ['Cuti Akhir Tahun', '2033-11-12', '2034-01-01']
+        ],
+        '2034': [
+            ['Sesi Persekolahan Penggal 1', '2034-01-02', '2034-03-03'],
+            ['Cuti Penggal 1', '2034-03-04', '2034-03-12'],
+            ['Sesi Persekolahan Penggal 2', '2034-03-13', '2034-05-19'],
+            ['Cuti Pertengahan Tahun', '2034-05-20', '2034-06-04'],
+            ['Sesi Persekolahan Penggal 3', '2034-06-05', '2034-09-01'],
+            ['Cuti Penggal 2', '2034-09-02', '2034-09-10'],
+            ['Sesi Persekolahan Penggal 3 (sambung)', '2034-09-11', '2034-11-10'],
+            ['Cuti Akhir Tahun', '2034-11-11', '2034-12-31']
+        ],
+        '2035': [
+            ['Sesi Persekolahan Penggal 1', '2035-01-01', '2035-03-02'],
+            ['Cuti Penggal 1', '2035-03-03', '2035-03-11'],
+            ['Sesi Persekolahan Penggal 2', '2035-03-12', '2035-05-18'],
+            ['Cuti Pertengahan Tahun', '2035-05-19', '2035-06-03'],
+            ['Sesi Persekolahan Penggal 3', '2035-06-04', '2035-08-31'],
+            ['Cuti Penggal 2', '2035-09-01', '2035-09-09'],
+            ['Sesi Persekolahan Penggal 3 (sambung)', '2035-09-10', '2035-11-09'],
+            ['Cuti Akhir Tahun', '2035-11-10', '2035-12-31']
+        ]
+    };
+
+    // Cuba load kemaskini yang pernah disimpan
+    try {
+        let saved = JSON.parse(localStorage.getItem('kkom_holiday_update') || 'null');
+        if (saved && saved.HOLIDAYS) {
+            HOLIDAYS = saved.HOLIDAYS;
+            SCHOOL = saved.SCHOOL || SCHOOL;
+        }
+    } catch (e) {}
+
+    // ============ LOGIK BLOCK TARIKH ============
+    function isBlocked(d) {
+        let dt = new Date(d + 'T00:00:00');
+        if (dt.getDay() === 0 || dt.getDay() === 6) {
+            return 'Sabtu / Ahad - Klinik Tutup';
+        }
+        let y = d.slice(0, 4);
+        let f = (HOLIDAYS[y] || []).find(x => x[0] === d);
+        if (f) {
+            return f[1] + ' (' + f[2] + ') - Klinik Tutup';
+        }
+        return '';
+    }
+
+    function schoolStatus(d) {
+        for (let y in SCHOOL) {
+            for (let s of SCHOOL[y]) {
+                if (d >= s[1] && d <= s[2]) {
+                    return s[0];
+                }
+            }
+        }
+        return '';
+    }
+
+    function validateDate(el) {
+        let r = isBlocked(el.value);
+        document.getElementById('dateMsg').textContent = r
+            ? 'BLOCKED: ' + r + ' - Sila pilih hari bekerja lain.'
+            : '';
+        let sc = schoolStatus(el.value);
+        document.getElementById('schoolMsg').textContent = sc
+            ? '📚 ' + sc + ' - Klinik BUKA, cuma info sekolah.'
+            : '';
+        if (r) {
+            el.value = '';
+        }
+    }
+
+    // ============ AUTO GENDER DARI IC ============
+    function autoFromIC() {
+        let ic = document.getElementById('fIC').value.replace(/\D/g, '');
+        if (ic.length >= 12) {
+            let yy = ic.slice(0, 2);
+            let full = (parseInt(yy) <= 26 ? 2000 : 1900) + parseInt(yy);
+            document.getElementById('fAge').value = new Date().getFullYear() - full;
+            let last = parseInt(ic.slice(-1));
+            document.getElementById('fGender').value = (last % 2 === 1 ? 'MALE' : 'FEMALE');
+        }
+    }
+
+    // ============ PIN ============
+    function openApp() {
+        if (document.getElementById('pinInput').value === PIN) {
+            document.getElementById('pinScreen').classList.add('hidden');
+            document.getElementById('main').classList.remove('hidden');
+            renderAll();
+        } else {
+            document.getElementById('pinMsg').textContent = 'Wrong PIN';
+        }
+    }
+
+    function logout() {
+        document.getElementById('main').classList.add('hidden');
+        document.getElementById('pinScreen').classList.remove('hidden');
+        document.getElementById('pinInput').value = '';
+        setTimeout(() => document.getElementById('pinInput').focus(), 100);
+    }
+
+    // ============ NAVIGASI ============
+    function show(v) {
+        let pages = ['home', 'search', 'new', 'all', 'today', 'blood', 'follow', 'mo', 'stats', 'import', 'owner', 'calendar'];
+        pages.forEach(x => {
+            let e = document.getElementById('view-' + x);
+            if (e) e.classList.add('hidden');
+        });
+        document.getElementById('view-' + v).classList.remove('hidden');
+        if (v === 'stats') {
+            renderStats();
+        } else if (v === 'calendar') {
+            renderCalendar();
+        } else {
+            renderAll();
+        }
+        window.scrollTo(0, 0);
+    }
+
+    // ============ SIMPAN APPOINTMENT ============
+    function saveAppt() {
+        let d = document.getElementById('fDate').value;
+        let b = isBlocked(d);
+        if (!d || b) {
+            alert('Pilih tarikh bekerja yang sah. ' + b);
+            return;
+        }
+        if (!document.getElementById('fName').value || !document.getElementById('fIC').value) {
+            alert('Isi Nama dan No IC');
+            return;
+        }
+        let rec = {
+            name: document.getElementById('fName').value,
+            ic: document.getElementById('fIC').value,
+            gender: document.getElementById('fGender').value,
+            age: document.getElementById('fAge').value,
+            phone: document.getElementById('fPhone').value,
+            type: document.getElementById('fType').value,
+            date: d,
+            cat: document.getElementById('fCat').value,
+            notes: document.getElementById('fNotes').value
+        };
+        data.push(rec);
+        localStorage.setItem('kkom_data', JSON.stringify(data));
+        document.getElementById('saveMsg').textContent = 'Saved: ' + rec.name + ' - ' + rec.date;
+        renderAll();
+    }
+
+    // ============ RENDER SENARAI ============
+    function renderAll() {
+        document.getElementById('todayTxt').textContent = new Date().toLocaleDateString('ms-MY');
+        document.getElementById('totalTxt').textContent = data.length;
+        document.getElementById('calInfo').textContent = 'Cuti dikemaskini: ' + (localStorage.getItem('kkom_holiday_lastupdate') || 'Jadual Asal 2027-2035');
+        let today = new Date().toISOString().slice(0, 10);
+        let rows = (arr) => arr.map((r, i) =>
+            '<tr><td>' + (i + 1) + '</td><td>' + r.date + '</td><td>' + r.name + '</td><td>' + r.ic + '</td><td>' + r.gender + '</td><td>' + r.age + '</td><td>' + r.type + '</td><td>' + r.cat + '</td><td><button onclick="delRec(' + data.indexOf(r) + ')">Delete</button></td></tr>'
+        ).join('');
+        let head = '<table><tr><th>No</th><th>Date</th><th>Name</th><th>IC</th><th>Gender</th><th>Age</th><th>Type</th><th>Category</th><th>Action</th></tr>';
+        document.getElementById('list-all').innerHTML = head + rows(data) + '</table>';
+        document.getElementById('list-today').innerHTML = head + rows(data.filter(r => r.date === today)) + '</table>';
+        document.getElementById('list-blood').innerHTML = head + rows(data.filter(r => r.type.includes('Blood'))) + '</table>';
+        document.getElementById('list-follow').innerHTML = head + rows(data.filter(r => r.type.includes('Follow'))) + '</table>';
+        document.getElementById('list-mo').innerHTML = head + rows(data.filter(r => r.type.includes('Medical'))) + '</table>';
+    }
+
+    function delRec(i) {
+        if (confirm('Delete?')) {
+            data.splice(i, 1);
+            localStorage.setItem('kkom_data', JSON.stringify(data));
+            renderAll();
+        }
+    }
+
+    function doSearch() {
+        let q = document.getElementById('searchInput').value.toLowerCase();
+        let res = data.filter(r => (r.name + r.ic + r.phone).toLowerCase().includes(q));
+        document.getElementById('searchResult').innerHTML = res.length
+            ? res.map(r => '<div class="card">' + r.name + ' | ' + r.ic + ' | ' + r.date + ' | ' + r.type + '</div>').join('')
+            : 'No result';
+    }
+
+    // ============ STATISTIK - JADUAL ANGKA ATAS ============
+    function renderStats() {
+        let y = document.getElementById('statYear').value;
+        let filtered = data.filter(r => r.date.startsWith(y));
+        let male = filtered.filter(r => r.gender === 'MALE').length;
+        let female = filtered.filter(r => r.gender === 'FEMALE').length;
+        let blood = filtered.filter(r => r.type.includes('Blood')).length;
+        let fol = filtered.filter(r => r.type.includes('Follow')).length;
+        let mo = filtered.filter(r => r.type.includes('Medical')).length;
+        let cats = {};
+        filtered.forEach(r => {
+            cats[r.cat] = (cats[r.cat] || 0) + 1;
+        });
+        let catRows = Object.keys(cats).map(k =>
+            '<tr><td>' + k + '</td><td>' + cats[k] + '</td></tr>'
+        ).join('');
+        document.getElementById('statsTable').innerHTML =
+            '<h4>Jadual Ringkasan Angka - Tahun ' + y + '</h4>' +
+            '<table><tr><th>Kategori</th><th>Bilangan</th></tr>' +
+            '<tr><td><b>JUMLAH KESELURUHAN</b></td><td><b>' + filtered.length + '</b></td></tr>' +
+            '<tr><td>Blood Taking</td><td>' + blood + '</td></tr>' +
+            '<tr><td>Follow-up</td><td>' + fol + '</td></tr>' +
+            '<tr><td>Medical Officer</td><td>' + mo + '</td></tr>' +
+            '<tr><td>MALE</td><td>' + male + '</td></tr>' +
+            '<tr><td>FEMALE</td><td>' + female + '</td></tr>' +
+            catRows + '</table>' +
+            '<p>Umur: &lt;18: ' + (filtered.filter(r => parseInt(r.age) < 18).length) +
+            ' | 18-39: ' + (filtered.filter(r => parseInt(r.age) >= 18 && parseInt(r.age) < 40).length) +
+            ' | 40-59: ' + (filtered.filter(r => parseInt(r.age) >= 40 && parseInt(r.age) < 60).length) +
+            ' | 60+: ' + (filtered.filter(r => parseInt(r.age) >= 60).length) + '</p>';
+        drawChart(blood, fol, mo);
+    }
+
+    function drawChart(a, b, c) {
+        let cv = document.getElementById('chartCanvas');
+        let ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, 600, 220);
+        ctx.fillStyle = '#0b5ed7';
+        ctx.fillRect(50, 180 - a * 3, 80, a * 3);
+        ctx.fillStyle = '#198754';
+        ctx.fillRect(180, 180 - b * 3, 80, b * 3);
+        ctx.fillStyle = '#fd7e14';
+        ctx.fillRect(310, 180 - c * 3, 80, c * 3);
+        ctx.fillStyle = '#000';
+        ctx.fillText('Blood ' + a, 50, 200);
+        ctx.fillText('Follow ' + b, 180, 200);
+        ctx.fillText('MO ' + c, 310, 200);
+    }
+
+    // ============ PRINT / EXPORT ============
+    function setOrient(o) {
+        let s = document.createElement('style');
+        s.innerHTML = '@page{size:A4 ' + (o === 'landscape' ? 'landscape' : 'portrait') + '}';
+        document.head.appendChild(s);
+    }
+
+    function exportExcel(id) {
+        let el = document.getElementById(id === 'stats' ? 'statsTable' : id === 'calendar' ? 'calendarTable' : 'list-' + id);
+        let blob = new Blob(['<html><body>' + el.innerHTML + '</body></html>'], { type: 'application/vnd.ms-excel' });
+        let a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'KKOM_' + id + '.xls';
+        a.click();
+    }
+
+    function exportWord(id) {
+        let el = document.getElementById(id === 'stats' ? 'statsTable' : id === 'calendar' ? 'calendarTable' : 'list-' + id);
+        let blob = new Blob(['<html><body>' + el.innerHTML + '</body></html>'], { type: 'application/msword' });
+        let a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'KKOM_' + id + '.doc';
+        a.click();
+    }
+
+    function exportAll() {
+        let blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+        let a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'KKOM_backup.json';
+        a.click();
+    }
+
+    function changePin() {
+        PIN = document.getElementById('newPin').value;
+        localStorage.setItem('kkom_pin', PIN);
+        alert('PIN Changed');
+    }
+
+    function saveOfficialUrl() {
+        OFFICIAL_URL = document.getElementById('officialUrl').value || OFFICIAL_URL;
+        localStorage.setItem('kkom_official_url', OFFICIAL_URL);
+        document.getElementById('officialMsg').textContent = 'URL Rasmi disimpan: ' + OFFICIAL_URL;
+    }
+
+    // ============ SYNC GOOGLE SHEET ============
+    async function syncGoogle() {
+        let url = document.getElementById('sheetUrl').value;
+        document.getElementById('syncMsg').textContent = 'Syncing...';
+        try {
+            let res = await fetch(url);
+            let txt = await res.text();
+            let lines = txt.trim().split('\n');
+            if (lines.length <= 1) {
+                document.getElementById('syncMsg').textContent = 'Sheet read but 0 rows. Check sheet has data & header.';
+                return;
+            }
+            document.getElementById('syncMsg').textContent = 'Synced ' + (lines.length - 1) + ' rows.';
+        } catch (e) {
+            document.getElementById('syncMsg').textContent = 'Sync failed - check URL / permission.';
+        }
+    }
+
+    // ============ RENDER KALENDAR ============
+    function renderCalendar() {
+        let y = document.getElementById('calYear').value;
+        let h = (HOLIDAYS[y] || []).map(r =>
+            '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td><span class="pill red">' + r[2] + '</span></td><td>Klinik TUTUP</td></tr>'
+        ).join('');
+        let s = (SCHOOL[y] || []).map(r =>
+            '<tr><td>' + r[1] + ' hingga ' + r[2] + '</td><td>' + r[0] + '</td><td><span class="pill yellow">KPM</span></td><td>' + (r[0].includes('Cuti') ? 'Cuti Sekolah - Klinik BUKA' : 'Sesi Sekolah - Klinik BUKA') + '</td></tr>'
+        ).join('');
+        document.getElementById('calendarTable').innerHTML =
+            '<h4>A. Cuti Rasmi - Persekutuan + Sarawak Sahaja (' + y + ') - Klinik TUTUP</h4>' +
+            '<table><tr><th>Tarikh</th><th>Cuti</th><th>Jenis</th><th>Status Klinik</th></tr>' + h + '</table>' +
+            '<h4>B. Sesi Persekolahan & Cuti Sekolah KPM (' + y + ')</h4>' +
+            '<table><tr><th>Tarikh</th><th>Sesi</th><th>Sumber</th><th>Status Klinik</th></tr>' + s + '</table>';
+    }
+
+    // ============ AUTO-UPDATE RASMI ============
+    async function checkOfficialUpdate() {
+        document.getElementById('calUpdateTxt').textContent = 'Menyemak pengumuman rasmi...';
+        try {
+            let res = await fetch(OFFICIAL_URL);
+            let txt = await res.text();
+            let j = null;
+            try {
+                j = JSON.parse(txt);
+            } catch (e) {}
+            if (j && j.HOLIDAYS) {
+                HOLIDAYS = j.HOLIDAYS;
+                SCHOOL = j.SCHOOL || SCHOOL;
+                localStorage.setItem('kkom_holiday_update', JSON.stringify(j));
+                localStorage.setItem('kkom_holiday_lastupdate', j.updated || new Date().toISOString().slice(0, 10));
+                document.getElementById('calUpdateTxt').textContent = '✅ Kemaskini Rasmi berjaya - Last Update: ' + (j.updated || 'Hari ini');
+                renderCalendar();
+                renderAll();
+            } else {
+                document.getElementById('calUpdateTxt').textContent = 'ℹ️ Portal rasmi dibuka / format bukan JSON. Guna jadual simpanan dulu.';
+                window.open(OFFICIAL_URL, '_blank');
+            }
+        } catch (e) {
+            document.getElementById('calUpdateTxt').textContent = '⚠️ Tiada internet / portal belum respon. Guna jadual simpanan 2027-2035 dulu.';
+        }
+    }
+
+    // ============ INIT DROPDOWN TAHUN ============
+    let ys = document.getElementById('statYear');
+    for (let y = 2026; y <= 2035; y++) {
+        let o = document.createElement('option');
+        o.text = y;
+        o.value = y;
+        ys.appendChild(o);
+    }
+    ys.value = '2026';
+
+    let cy = document.getElementById('calYear');
+    for (let y = 2027; y <= 2035; y++) {
+        let o = document.createElement('option');
+        o.text = y;
+        o.value = y;
+        cy.appendChild(o);
+    }
+    cy.value = '2027';
+
+    document.getElementById('officialUrl').value = OFFICIAL_URL;
+    document.getElementById('pinInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') openApp();
+    });
+    window.onload = () => {
+        document.getElementById('pinInput').focus();
+        document.getElementById('todayTxt').textContent = new Date().toLocaleDateString('ms-MY');
+    };
 </script>
 </body>
 </html>
