@@ -186,8 +186,8 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 let data=[]; let tapisFup=''; let chartJenis=null, chartJantina=null, chartUmur=null, chartFollowCat=null, chartNCD=null;
 let LIMIT_HARI = 15;
 function catShow(c){let m={'Pesakit NCD':'NCD Patient','Pemasangan CBD':'CBD Insertion','Penukaran NG Tube':'NG Tube Change','Lain-lain':'Others','Dressing':'Dressing'};return m[c]||c}
-function kategoriPapar(r){ if(r.jenis==='Darah') return 'Blood Taking'; if(r.jenis==='MO') return 'Medical Officer'; return catShow(r.kategori||'Lain-lain'); }
-function jenisShow(j){if(j==='MO') return 'Medical Officer'; if(j==='Darah') return 'Blood Taking'; return 'Follow-up';}
+function kategoriPapar(r){ if(r.jenis==='Darah') return 'Blood Taking Appointment'; if(r.jenis==='MO') return 'Medical Officer Appointment'; return catShow(r.kategori||'Lain-lain'); }
+function jenisShow(j){if(j==='MO') return 'Medical Officer Appointment'; if(j==='Darah') return 'Blood Taking Appointment'; return 'Follow-up Appointment';}
 const SHEET_ID='1zNDJ4N71hNv1dES2pW5IeUUHUK1tubINg0nl7MV8JDs';
 const APPS_URL='https://script.google.com/macros/s/AKfycbxdcSwCSbAsz4KD8sBQcRQkLLgEsJsq9P1mHE4aJtpwHoRkvW9IEoMZ1gn6XzYs_Qhm/exec';
 function hantarKeSheet(obj){ if(!APPS_URL) return; try{ fetch(APPS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(obj)}).catch(()=>{}); }catch(e){} }
