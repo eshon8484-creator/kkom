@@ -47,7 +47,7 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <div id="bahMasukPin" class="hide"><p><b>Enter Owner PIN</b></p><input id="pinMasuk" type="password" inputmode="numeric" placeholder="••••" maxlength="6"><br><button class="btn" onclick="semakPin()" style="width:100%;padding:14px">🔓 OPEN APP</button><p id="salahPin" style="color:red;display:none">❌ Wrong PIN. Owner only.</p></div>
 </div></div>
 <div class="sidebar">
-<h2>☰ MENU</h2><small>👋 Welcome, Owner</small>
+<h2>☰ MENU</h2><small>👋 Welcome</small>
 <button class="on" onclick="show('utama',this)">🏠 Home</button>
 <button onclick="show('carian',this)">🔍 Search</button>
 <button class="tambah" onclick="show('tambah',this)">➕ New Appointment</button>
@@ -99,10 +99,10 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <br><button class="btn" onclick="simpanBaru()" style="padding:14px 28px;font-size:17px">💾 SAVE APPOINTMENT</button> <button class="btn" style="background:#666" onclick="kosongBorang()">🧹 Clear</button>
 <div id="msgTambah"></div>
 </div></div>
-<div id="darah" class="hide"><div class="box"><b>🩸 Blood Taking Appointment</b><p id="infoDarah"></p>
+<div id="darah" class="hide"><div class="box"><b>🩸 Blood Taking Appointment</b> <button class="btn" onclick="window.print()" style="float:right">🖨️ Print</button><p id="infoDarah"></p>
 <input id="cariDarah" placeholder="🔍 Search in Blood Taking - name / IC / phone..." style="width:100%" oninput="renderAll()">
 <div id="listDarah" class="scroll"></div></div></div>
-<div id="fup" class="hide"><div class="box"><b>📋 Follow-up Appointment</b>
+<div id="fup" class="hide"><div class="box"><b>📋 Follow-up Appointment</b> <button class="btn" onclick="window.print()" style="float:right">🖨️ Print</button>
 <input id="cariFup" placeholder="🔍 Search in Follow-up - name / IC / phone / diagnosis..." style="width:100%;margin-bottom:8px" oninput="renderAll()">
 <p style="color:#666">Tap to filter by category:</p>
 <button class="chip on" onclick="tapFup('',this)">All</button>
@@ -112,12 +112,12 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <button class="chip" onclick="tapFup('Penukaran NG Tube',this)">NG Tube Change</button>
 <button class="chip" onclick="tapFup('Lain-lain',this)">Others</button>
 <p id="infoFup"></p><div id="listFup" class="scroll"></div></div></div>
-<div id="mo" class="hide"><div class="box"><b>🩺 Medical Officer Appointment</b><p id="infoMO"></p>
+<div id="mo" class="hide"><div class="box"><b>🩺 Medical Officer Appointment</b> <button class="btn" onclick="window.print()" style="float:right">🖨️ Print</button><p id="infoMO"></p>
 <input id="cariMO" placeholder="🔍 Search in Medical Officer - name / IC / phone / diagnosis..." style="width:100%" oninput="renderAll()">
 <div id="listMO" class="scroll"></div></div></div>
 <div id="semua" class="hide"><div class="box"><b>🗂️ All Records</b> <button class="btn" onclick="window.print()" style="float:right">🖨️ Print</button> <button class="btn" onclick="exportExcel()" style="float:right;margin-right:8px">📤 Export</button><p id="infoSemua"></p><div id="listSemua" class="scroll"></div></div></div>
-<div id="hari" class="hide"><div class="box"><b>📅 Today & Tomorrow</b><p id="infoHari"></p><div id="listHari" class="scroll"></div></div></div>
-<div id="statistik" class="hide"><div class="box"><b>📊 Statistics - Monthly & Yearly</b><p style="color:#666">Select month / year and chart type. Age & Gender are calculated automatically from IC No.</p>
+<div id="hari" class="hide"><div class="box"><b>📅 Today & Tomorrow</b> <button class="btn" onclick="window.print()" style="float:right">🖨️ Print</button><p id="infoHari"></p><div id="listHari" class="scroll"></div></div></div>
+<div id="statistik" class="hide"><div class="box"><b>📊 Statistics - Monthly & Yearly</b> <button class="btn" onclick="window.print()" style="float:right">🖨️ Print</button><p style="color:#666">Select month / year and chart type. Age & Gender are calculated automatically from IC No.</p>
 <div class="row"><div><label>Period</label><select id="statTempoh" onchange="kemaskiniStatistik()"><option value="bulan">Monthly - Select Month</option><option value="tahun">Yearly - Select Year</option></select></div><div><label>Month</label><input id="statBulan" type="month" onchange="kemaskiniStatistik()"></div><div><label>Year</label><select id="statTahun" onchange="kemaskiniStatistik()"><option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option><option value="2028">2028</option></select></div><div><label>Chart Type</label><select id="statJenisGraf" onchange="kemaskiniStatistik()"><option value="bar">Bar Chart</option><option value="pie">Pie Chart</option><option value="line">Line Chart</option><option value="doughnut">Doughnut Chart</option></select></div></div>
 <p id="statRingkasan" style="font-size:15px;font-weight:bold"></p>
 <div class="stat-grid">
@@ -322,7 +322,6 @@ function tapFup(kat,btn){tapisFup=kat;document.querySelectorAll('#fup .chip').fo
 function padam(i){let nama=data[i]?data[i].nama:'';if(!confirm('Delete record '+nama+' ?')) return;data.splice(i,1); save(); kira(); cari(); renderAll(); kemaskiniRingkasanTarikh(); kemaskiniStatistik();}
 function classifyNCD(diagRaw){
   let s=' '+(diagRaw||'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ')+' ';
-  // Priority: Diabetes > Hypertension > Hyperlipidemia > Asthma > Others
   if(s.includes(' DIABET')||s.includes(' DM ')||s.includes(' DM,')||/\bDM\b/.test(s)) return 'Diabetes';
   if(s.includes(' HYPERTENSION')||s.includes(' HPT ')||s.includes(' HTN ')||/\bHPT\b/.test(s)||/\bHTN\b/.test(s)) return 'Hypertension';
   if(s.includes(' HYPERLIPIDEMIA')||s.includes(' HLP ')||s.includes(' DLP ')||/\bHLP\b/.test(s)||/\bDLP\b/.test(s)) return 'Hyperlipidemia';
@@ -347,11 +346,9 @@ function kemaskiniStatistik(){
   let cL=tapis.filter(d=>(d.jantina||'').toUpperCase()==='LELAKI').length, cP=tapis.filter(d=>(d.jantina||'').toUpperCase()==='PEREMPUAN').length, cTidak=tapis.length-cL-cP;
   let labelUmur=['< 20 Years','20 - 35 Years','36 - 59 Years','60 - 74 Years','> 75 Years','Unknown'];
   let dataUmur=labelUmur.map(l=>tapis.filter(d=>kumpulanUmur(d.umur)===l).length);
-  // NEW: Follow-up by Category (Follow-up only)
   let fupOnly=tapis.filter(d=>d.jenis==='F/UP');
   let followCat={'NCD Patient':0,'Dressing':0,'CBD Insertion':0,'NG Tube Change':0,'Others':0};
   fupOnly.forEach(d=>{let k=catShow(d.kategori||'Lain-lain'); if(followCat.hasOwnProperty(k)) followCat[k]++; else followCat['Others']++;});
-  // NEW: NCD Diagnosis Breakdown (NCD Patients Only - Follow-up, 1 patient = 1 count, priority)
   let ncd={'Diabetes':0,'Hypertension':0,'Hyperlipidemia':0,'Asthma':0,'Others':0};
   fupOnly.filter(d=>d.kategori==='Pesakit NCD').forEach(d=>{ ncd[classifyNCD(d.diagnosis)]++; });
   document.getElementById('teksJenis').innerHTML='🩸 Blood: <b>'+cDarah+'</b> | 📋 Follow-up: <b>'+cFup+'</b> | 🩺 MO: <b>'+cMO+'</b>';
