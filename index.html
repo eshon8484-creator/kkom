@@ -1,404 +1,454 @@
 <!DOCTYPE html>
-<html lang="ms">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>KKOM SUNGAI TULAI</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; font-family: Arial, sans-serif; background: #f2f4f7; color: #222; }
-        header { background: #0b5ed7; color: #fff; padding: 14px; text-align: center; }
-        header h1 { margin: 0; font-size: 22px; }
-        .wrap { max-width: 1100px; margin: auto; padding: 12px; }
-        .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
-        .btn { background: #0b5ed7; color: #fff; border: 0; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; }
-        .btn.green { background: #198754; }
-        .btn.orange { background: #fd7e14; }
-        .btn.grey { background: #6c757d; }
-        .btn.red { background: #dc3545; }
-        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; margin: 6px 0; }
-        label { font-weight: 700; font-size: 13px; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { border: 1px solid #ddd; padding: 7px; text-align: left; }
-        th { background: #0b5ed7; color: #fff; }
-        .hidden { display: none; }
-        .mg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .mg button { padding: 16px; border-radius: 10px; border: 0; font-weight: 700; cursor: pointer; }
-        .top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; }
-        .pill { display: inline-block; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; }
-        .pill.red { background: #fde2e2; }
-        .pill.yellow { background: #fff3cd; }
-        @media print { .no-print { display: none !important; } .card { box-shadow: none; } }
-        @page { size: A4 portrait; margin: 10mm; }
-        @media print and (orientation: landscape) { @page { size: A4 landscape; } }
-    </style>
-</head>
-<body>
-
-    <!-- HEADER KKOM SUNGAI TULAI -->
-    <header>
-        <h1>KKOM SUNGAI TULAI</h1>
-        <p>Klinik Kesihatan Sungai Tulai</p>
-        <p>Appointment Booking System</p>
-        <p>Tel: 084- | Sarawak</p>
-    </header>
-
-    <div class="wrap">
-
-        <!-- PIN -->
-        <div id="pinScreen" class="card" style="max-width:420px;margin:30px auto;text-align:center">
-            <h2>Welcome to KKOM Sungai Tulai Appointment System</h2>
-            <p>Enter PIN</p>
-            <input id="pinInput" type="password" inputmode="numeric" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:8px">
-            <button class="btn" onclick="openApp()">🔒 OPEN APP</button>
-            <p id="pinMsg" style="color:red"></p>
-        </div>
-
-        <div id="main" class="hidden">
-
-            <!-- WELCOME - dah buang Owner -->
-            <div class="card">
-                <div class="top">
-                    <h3 style="margin:0">👋 Welcome</h3>
-                    <button class="btn red" onclick="logout()">Logout</button>
-                </div>
-                <p>Today: <b id="todayTxt"></b> | Total: <b id="totalTxt">0</b> | <span id="calInfo"></span></p>
-                <div class="mg">
-                    <button style="background:#0b5ed7;color:#fff" onclick="show('home')">🏠 Home</button>
-                    <button style="background:#198754;color:#fff" onclick="show('search')">🔍 Search Patient</button>
-                    <button style="background:#fd7e14;color:#fff" onclick="show('new')">➕ New Appointment</button>
-                    <button style="background:#6c757d;color:#fff" onclick="show('all')">🗂️ All Records</button>
-                    <button style="background:#20c997" onclick="show('today')">📅 Today</button>
-                    <button style="background:#6610f2;color:#fff" onclick="show('stats')">📊 Statistics</button>
-                    <button style="background:#d63384;color:#fff" onclick="show('import')">🔄 Import / Sync</button>
-                    <button style="background:#212529;color:#fff" onclick="show('owner')">⚙️ Owner Settings</button>
-                </div>
-            </div>
-
-            <div id="view-home" class="card">
-                <h3>MENU</h3>
-                <div class="mg">
-                    <button class="btn" onclick="show('blood')">🩸 Blood Taking Appointment</button>
-                    <button class="btn green" onclick="show('follow')">📋 Follow-up Appointment</button>
-                    <button class="btn orange" onclick="show('mo')">🩺 Medical Officer Appointment</button>
-                    <button class="btn grey" onclick="show('today')">📅 Today Appointment</button>
-                    <button class="btn" onclick="show('stats')">📊 Statistics</button>
-                    <button class="btn" onclick="show('calendar')">📅 Cuti Sarawak & Sekolah</button>
-                </div>
-                <p><small>Sumber cuti: Kerajaan Malaysia + Kerajaan Sarawak sahaja. Cuti Negeri Lain TIDAK dimasukkan.</small></p>
-            </div>
-
-            <div id="view-search" class="card hidden">
-                <h3>🔍 Search Patient</h3>
-                <input id="searchInput" placeholder="Search by Name / No.KP / Phone">
-                <button class="btn" onclick="doSearch()">Search</button>
-                <div id="searchResult"></div>
-            </div>
-
-            <!-- NEW APPOINTMENT - Gender Locked + Date Block -->
-            <div id="view-new" class="card hidden">
-                <h3>➕ New Appointment</h3>
-                <div class="grid">
-                    <div><label>Full Name</label><input id="fName" placeholder="Enter full name"></div>
-                    <div><label>No. IC / MyKad</label><input id="fIC" maxlength="12" placeholder="12 digits tanpa -" oninput="autoFromIC()"></div>
-                    <div><label>Gender (Auto dari IC - Locked)</label><input id="fGender" readonly placeholder="Auto" style="background:#e9ecef"></div>
-                    <div><label>Age (Auto)</label><input id="fAge" readonly placeholder="Auto" style="background:#e9ecef"></div>
-                    <div><label>Phone</label><input id="fPhone" placeholder="01X-XXXXXXX"></div>
-                    <div><label>Appointment Type</label><select id="fType"><option>Blood Taking Appointment</option><option>Follow-up Appointment</option><option>Medical Officer Appointment</option></select></div>
-                    <div><label>Appointment Date</label><input id="fDate" type="date" onchange="validateDate(this)"><small id="dateMsg" style="color:red"></small><br><small id="schoolMsg" style="color:#0b5ed7"></small></div>
-                    <div><label>Follow-up Category</label><select id="fCat"><option>DM</option><option>HPT</option><option>DM + HPT</option><option>ASTHMA</option><option>COPD</option><option>Others</option></select></div>
-                </div>
-                <label>Notes</label><input id="fNotes">
-                <button class="btn green" onclick="saveAppt()">Save Appointment</button>
-                <p id="saveMsg"></p>
-            </div>
-
-            <!-- CALENDAR -->
-            <div id="view-calendar" class="card hidden">
-                <h3>📅 Cuti Sarawak & Sesi Persekolahan (2027-2035)</h3>
-                <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                    <label>Tahun <select id="calYear"></select></label>
-                    <button class="btn" onclick="renderCalendar()">Tunjuk</button>
-                    <button class="btn green" onclick="checkOfficialUpdate()">🔄 Check Kemaskini Rasmi</button>
-                    <button class="btn" onclick="window.print()">🖨️ Print / PDF</button>
-                    <button class="btn green" onclick="exportExcel('calendar')">📤 Export Excel</button>
-                    <button class="btn grey" onclick="exportWord('calendar')">📄 Export Word</button>
-                </div>
-                <p id="calUpdateTxt"><small>Auto-Update: App cuba tarik pengumuman rasmi Kerajaan Malaysia / Kerajaan Sarawak / KPM setiap kali dibuka. Jika tiada internet, guna jadual simpanan dalam app.</small></p>
-                <div id="calendarTable"></div>
-                <p><small>Nota: Cuti Klinik = Sabtu, Ahad + Cuti di bawah sahaja. Cuti Sekolah TIDAK tutup klinik. Cuti Negeri Lain TIDAK dimasukkan.</small></p>
-            </div>
-
-            <div id="view-all" class="card hidden">
-                <h3>🗂️ All Records</h3>
-                <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap">
-                    <button class="btn" onclick="window.print()">🖨️ Print / PDF</button>
-                    <button class="btn green" onclick="exportExcel('all')">📤 Export Excel</button>
-                    <button class="btn grey" onclick="exportWord('all')">📄 Export Word</button>
-                    <label>Orientation <select onchange="setOrient(this.value)"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
-                    <label>Paper <select><option>A4</option><option>Letter</option></select></label>
-                </div>
-                <div id="list-all"></div>
-            </div>
-
-            <div id="view-today" class="card hidden">
-                <h3>📅 Today</h3>
-                <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap">
-                    <button class="btn" onclick="window.print()">🖨️ Print / PDF</button>
-                    <button class="btn green" onclick="exportExcel('today')">📤 Export Excel</button>
-                    <button class="btn grey" onclick="exportWord('today')">📄 Export Word</button>
-                    <label>Orientation <select onchange="setOrient(this.value)"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
-                </div>
-                <div id="list-today"></div>
-            </div>
-
-            <div id="view-blood" class="card hidden">
-                <h3>🩸 Blood Taking Appointment</h3>
-                <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap">
-                    <button class="btn" onclick="window.print()">🖨️ Print / PDF</button>
-                    <button class="btn green" onclick="exportExcel('blood')">📤 Export Excel</button>
-                    <button class="btn grey" onclick="exportWord('blood')">📄 Export Word</button>
-                    <label>Orientation <select onchange="setOrient(this.value)"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
-                </div>
-                <div id="list-blood"></div>
-            </div>
-
-            <div id="view-follow" class="card hidden">
-                <h3>📋 Follow-up Appointment</h3>
-                <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap">
-                    <button class="btn" onclick="window.print()">🖨️ Print / PDF</button>
-                    <button class="btn green" onclick="exportExcel('follow')">📤 Export Excel</button>
-                    <button class="btn grey" onclick="exportWord('follow')">📄 Export Word</button>
-                    <label>Orientation <select onchange="setOrient(this.value)"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
-                </div>
-                <div id="list-follow"></div>
-            </div>
-
-            <div id="view-mo" class="card hidden">
-                <h3>🩺 Medical Officer Appointment</h3>
-                <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap">
-                    <button class="btn" onclick="window.print()">🖨️ Print / PDF</button>
-                    <button class="btn green" onclick="exportExcel('mo')">📤 Export Excel</button>
-                    <button class="btn grey" onclick="exportWord('mo')">📄 Export Word</button>
-                    <label>Orientation <select onchange="setOrient(this.value)"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
-                </div>
-                <div id="list-mo"></div>
-            </div>
-
-            <div id="view-stats" class="card hidden">
-                <h3>📊 Statistics</h3>
-                <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                    <label>Year <select id="statYear"></select></label>
-                    <label>Month <select id="statMonth"><option value="">All Months</option><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select></label>
-                    <button class="btn" onclick="renderStats()">Show</button>
-                    <button class="btn" onclick="window.print()">🖨️ Print / PDF</button>
-                    <button class="btn green" onclick="exportExcel('stats')">📤 Export Excel</button>
-                    <button class="btn grey" onclick="exportWord('stats')">📄 Export Word</button>
-                    <label>Orientation <select onchange="setOrient(this.value)"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
-                    <label>Paper <select><option>A4</option><option>Letter</option></select></label>
-                </div>
-                <div id="statsTable"></div>
-                <div style="margin-top:12px"><p><b>Graf (kekal):</b></p><canvas id="chartCanvas" width="600" height="220" style="border:1px solid #ddd;width:100%"></canvas></div>
-            </div>
-
-            <div id="view-import" class="card hidden">
-                <h3>🔄 Import / Sync</h3>
-                <p>Sync from Google Sheet (KKOM_SYNC)</p>
-                <input id="sheetUrl" placeholder="Paste Google Sheet CSV / Apps Script URL">
-                <button class="btn" onclick="syncGoogle()">SYNC NOW</button>
-                <p id="syncMsg"></p>
-            </div>
-
-            <div id="view-owner" class="card hidden">
-                <h3>⚙️ Owner Settings</h3>
-                <label>Change PIN</label><input id="newPin" placeholder="New PIN">
-                <button class="btn" onclick="changePin()">Save PIN</button>
-                <p>Google Sheet URL, Backup / Restore (kekal)</p>
-                <button class="btn green" onclick="exportAll()">Backup All Data</button>
-                <hr>
-                <label>URL Kemaskini Rasmi Cuti (boleh tukar bila kerajaan umum link baru)</label>
-                <input id="officialUrl" placeholder="https://...">
-                <button class="btn" onclick="saveOfficialUrl()">Save URL Rasmi</button>
-                <p id="officialMsg"></p>
-            </div>
-
-        </div>
-    </div>
-
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KLINIK KOMUNITI SUNGAI TULAI - Appointment Records</title>
+<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{box-sizing:border-box}body{font-family:'Segoe UI',Arial;margin:0;background:linear-gradient(180deg,#e8fdf5,#eef2ff);display:flex;min-height:100vh}
+.sidebar{width:235px;flex-shrink:0;background:linear-gradient(180deg,#ffffff,#e0f2fe);padding:16px;position:sticky;top:0;height:100vh;box-shadow:4px 0 20px #0002;overflow-y:auto}
+.sidebar h2{margin:0 0 6px;font-size:20px}.sidebar small{color:#666;display:block;margin-bottom:14px}
+.sidebar button{display:block;width:100%;text-align:left;background:#fff;border:1px solid #e5e7eb;border-left:5px solid #0b6e4f;padding:12px 10px;border-radius:14px;margin-bottom:9px;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #d1d5db;line-height:1.3;transition:.15s}
+.sidebar button:active{transform:translateY(2px);box-shadow:0 1px 0 #d1d5db}.sidebar button.on{background:#0b6e4f;color:#fff;font-weight:bold}.sidebar button.tambah{background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:bold;border:0;box-shadow:0 4px 0 #065f46}.sidebar button.kunci{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:0}
+.main{flex:1;min-width:0}
+header{background:linear-gradient(135deg,#065f46,#0b6e4f,#0284c7,#7c3aed);color:#fff;padding:22px 20px;border-radius:0 0 24px 24px;box-shadow:0 8px 24px #0003;position:relative;overflow:hidden}
+header::after{content:"💊 🩺 ❤️";position:absolute;right:18px;top:14px;font-size:28px;opacity:.35}
+header h1{margin:0;font-size:26px;letter-spacing:.3px;text-shadow:0 2px 0 #0003}header p{margin:6px 0 0;opacity:.95;font-size:15px}
+.jam{margin-top:12px;display:inline-block;background:rgba(255,255,255,.22);padding:10px 16px;border-radius:999px;font-weight:bold;font-size:16px;border:1px solid rgba(255,255,255,.4)}
+.wrap{padding:16px;max-width:100%}
+.cards{display:flex;gap:12px;flex-wrap:wrap}.card{flex:1;min-width:130px;padding:18px 12px;border-radius:20px;text-align:center;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.12),0 12px 24px #0002}
+.card:nth-child(1){background:linear-gradient(135deg,#ec4899,#be185d)}.card:nth-child(2){background:linear-gradient(135deg,#f97316,#ea580c)}.card:nth-child(3){background:linear-gradient(135deg,#8b5cf6,#6d28d9)}.card:nth-child(4){background:linear-gradient(135deg,#06b6d4,#0891b2)}.card:nth-child(5){background:linear-gradient(135deg,#22c55e,#15803d)}
+.card b{font-size:30px;display:block;text-shadow:0 2px 0 #0002}.card span{font-size:13px;opacity:.95}
+.box{background:#fff;padding:18px;border-radius:20px;margin-top:16px;box-shadow:0 6px 0 #e5e7eb,0 10px 24px #0001}
+input,select{padding:11px;font-size:15px;border:2px solid #e5e7eb;border-radius:12px;max-width:100%;background:#f9fafb}
+button.btn{background:linear-gradient(135deg,#0b6e4f,#0284c7);color:#fff;border:0;padding:11px 18px;border-radius:12px;cursor:pointer;font-size:15px;box-shadow:0 4px 0 #065f46}button.btn:active{transform:translateY(2px)}
+button.mini{padding:5px 8px;font-size:16px;border-radius:8px;border:0;cursor:pointer;background:#ef4444;color:#fff}
+button.chip{padding:9px 14px;border-radius:999px;border:2px solid #0b6e4f;background:#fff;color:#0b6e4f;cursor:pointer;font-size:13px;margin:3px}button.chip.on{background:#0b6e4f;color:#fff}
+label{font-weight:bold;font-size:14px;display:block;margin:12px 0 4px}.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:180px}.row input,.row select{width:100%}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;min-width:860px;border-collapse:collapse;margin-top:12px}td,th{border:1px solid #e5e7eb;padding:8px 6px;text-align:left;font-size:13px;vertical-align:top}th{background:linear-gradient(135deg,#0b6e4f,#0284c7);color:#fff;white-space:nowrap}
+tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-space:nowrap;width:48px}
+.hide{display:none}.ok{background:#dcfce7;padding:12px;border-radius:12px;margin-top:12px}.warn{background:#fef3c7;padding:12px;border-radius:12px;margin-top:12px}
+.pill{padding:4px 10px;border-radius:999px;font-weight:bold;font-size:12px;white-space:nowrap}.hari-ini{background:#bbf7d0}.esok{background:#fef08a}.dekat{background:#ffedd5}.jauh{background:#e0e7ff}.lepas{background:#fecaca}
+.hari-box{margin-top:8px;padding:12px;border-radius:12px;font-weight:bold;font-size:15px;display:none}.hari-box.tunjuk{display:block}
+.ringkasan-box{margin-top:10px;padding:14px;border-radius:14px;border:2px solid #e5e7eb;background:#fff7ed;display:none;font-size:14px;line-height:1.6}.ringkasan-box.tunjuk{display:block}.ringkasan-box.hijau{background:#f0fdf4;border-color:#86efac}.ringkasan-box.kuning{background:#fefce8;border-color:#fde047}.ringkasan-box.merah{background:#fef2f2;border-color:#fca5a5}.ringkasan-list{max-height:220px;overflow-y:auto;margin-top:8px}.ringkasan-item{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed #e5e7eb;font-size:13px}.ringkasan-item:last-child{border-bottom:0}.ringkasan-nama{flex:1;font-weight:bold}
+.tick-box{border:2px solid #e5e7eb;border-radius:14px;padding:12px;background:#f9fafb;margin-top:4px}
+.tick-box label{font-weight:normal;display:flex;align-items:center;gap:8px;margin:7px 0;font-size:15px;cursor:pointer}
+.tick-box input[type=checkbox]{width:20px;height:20px;accent-color:#0b6e4f;cursor:pointer}
+.tick-box input[type=text]{width:100%;margin-top:6px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}.stat-grid .box{margin-top:0}.stat-full{grid-column:1/span 2}
+@media(max-width:700px){.stat-grid{grid-template-columns:1fr}.stat-full{grid-column:1}}
+#kunci{position:fixed;inset:0;background:linear-gradient(135deg,#065f46,#0284c7,#7c3aed);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+.kotakKunci{background:#fff;width:100%;max-width:380px;padding:28px;border-radius:24px;text-align:center;box-shadow:0 20px 50px #0005}
+.kotakKunci input{width:100%;text-align:center;font-size:22px;letter-spacing:8px;margin:14px 0}
+@media(max-width:700px){body{flex-direction:column}.sidebar{width:100%;height:auto;position:relative}.sidebar button{display:inline-block;width:auto}header h1{font-size:21px}header::after{display:none}.jam{font-size:14px}}
+</style></head><body>
+<div id="kunci"><div class="kotakKunci">
+<div style="font-size:48px">🏥</div><h2 style="margin:8px 0 0">KLINIK KOMUNITI<br>SUNGAI TULAI</h2><p style="color:#666;margin:6px 0">Appointment Records<br><span id="jamKunci"></span></p>
+<div id="bahSetPin"><p><b>Set Owner PIN (first time)</b><br><small>Only you know this PIN.</small></p><input id="pinBaru" type="password" inputmode="numeric" placeholder="••••" maxlength="6"><br><button class="btn" onclick="setPin()" style="width:100%;padding:14px">🔒 SET PIN & ENTER</button></div>
+<div id="bahMasukPin" class="hide"><p><b>Enter Owner PIN</b></p><input id="pinMasuk" type="password" inputmode="numeric" placeholder="••••" maxlength="6"><br><button class="btn" onclick="semakPin()" style="width:100%;padding:14px">🔓 OPEN APP</button><p id="salahPin" style="color:red;display:none">❌ Wrong PIN. Owner only.</p></div>
+</div></div>
+<div class="sidebar">
+<h2>☰ MENU</h2><small>👋 Welcome, Owner</small>
+<button class="on" onclick="show('utama',this)">🏠 Home</button>
+<button onclick="show('carian',this)">🔍 Search</button>
+<button class="tambah" onclick="show('tambah',this)">➕ New Appointment</button>
+<button onclick="show('darah',this)">🩸 Blood Taking Appointment</button>
+<button onclick="show('fup',this)">📋 Follow-up Appointment</button>
+<button onclick="show('mo',this)">🩺 Medical Officer Appointment</button>
+<button onclick="show('semua',this)">🗂️ All Records</button>
+<button onclick="show('hari',this)">📅 Today</button>
+<button onclick="show('statistik',this)">📊 Statistics</button>
+<button onclick="show('import',this)">📥 Import / Sync</button>
+<button onclick="show('tetapan',this)">⚙️ Owner Settings</button>
+<button class="kunci" onclick="kunciApp()">🔒 Lock App</button>
+<p id="syncStatusSide" style="font-size:12px;color:#666;text-align:center"></p>
+</div>
+<div class="main">
+<header><h1>🏥 KLINIK KOMUNITI SUNGAI TULAI</h1><p>✨ Appointment Records ✨</p><div class="jam" id="jamAtas">📅 ...</div></header>
+<div class="wrap">
+<div id="utama">
+<div class="cards">
+<div class="card"><b id="tTotal">0</b><span>💖 Total Records</span></div>
+<div class="card"><b id="tDarah">0</b><span>🩸 Blood Taking</span></div>
+<div class="card"><b id="tFup">0</b><span>📋 Follow-up</span></div>
+<div class="card"><b id="tHari">0</b><span>📅 Today</span></div>
+<div class="card"><b id="tEsok">0</b><span>🌤️ Tomorrow</span></div>
+</div>
+<div class="box"><b>📌 Follow-up - By Category</b><p id="ringkasUlangan"></p></div>
+<div class="box"><b>📌 Summary</b><p id="ringkasUtama"></p>
+<button class="btn" onclick="show('carian',document.querySelectorAll('.sidebar button')[3])">🔍 Go to Search →</button> <button class="btn" onclick="show('tambah',document.querySelectorAll('.sidebar button')[4])">➕ New Appointment →</button></div>
+<div class="box" style="text-align:center;color:#666;font-size:13px">❤️ Made specially for Klinik Komuniti Sungai Tulai • Thank you for caring for our patients 🌸</div>
+</div>
+<div id="carian" class="hide"><div class="box"><b>🔍 Search</b><p style="color:#666">Search name / IC / phone / diagnosis.</p>
+<input id="q" placeholder="Type name / IC no. / phone / diagnosis..." style="width:100%" oninput="cari()">
+<br><br>
+<label style="display:inline">Appointment Date:</label> <input id="fTarikh" type="date" onchange="cari()"> <button class="btn" onclick="document.getElementById('q').value='';document.getElementById('fTarikh').value='';cari()">🧹 Clear</button>
+<p id="hasilCari">Type to search...</p><div id="listCari" class="scroll"></div></div></div>
+<div id="tambah" class="hide"><div class="box"><b>➕ New Appointment</b><p style="color:#666">Fill in for the next appointment.</p>
+<div style="background:#eff6ff;padding:12px;border-radius:12px;font-size:13px">📌 <b>Date Change Rule:</b> If same patient, same list, same category - but different date, old date will be replaced with new date.</div>
+<div class="row"><div><label>Appointment Date *</label><input id="nTarikh" type="date" onchange="kiraHariBorang()" oninput="kiraHariBorang()">
+<div id="boxHariBorang" class="hari-box">No. of Days : <span id="teksHariBorang"></span></div>
+<div id="ringkasanTarikh" class="ringkasan-box"></div>
+</div><div><label>Add To List *</label><select id="nJenis" onchange="tukarJenis()"><option value="Darah">🩸 Blood Taking Appointment</option><option value="F/UP">📋 Follow-up Appointment</option><option value="MO">🩺 Medical Officer Appointment</option></select></div></div>
+<div id="boxKategori" class="hide"><label>Follow-up Category *</label><select id="nKategori"><option value="Pesakit NCD">NCD Patient</option><option value="Dressing">Dressing</option><option value="Pemasangan CBD">CBD Insertion</option><option value="Penukaran NG Tube">NG Tube Change</option><option value="Lain-lain">Others</option></select></div>
+<div class="row"><div><label>Patient Name *</label><input id="nNama" placeholder="EXAMPLE: ALI AK ABU" style="text-transform:uppercase"></div><div><label>IC No.</label><input id="nKp" placeholder="600101-13-1234" oninput="kiraUmurDariKP()"></div></div>
+<div class="row"><div><label>Gender</label><select id="nJantina"><option value="">-- Select Gender --</option><option value="LELAKI">MALE</option><option value="PEREMPUAN">FEMALE</option></select></div><div><label>Age</label><input id="nUmur" placeholder="Auto" readonly style="background:#eef2ff;font-weight:bold"></div></div>
+<div class="row"><div><label>Phone No.</label><input id="nTel" placeholder="013-1234567"></div><div><label>Time *</label><select id="nMasa"><option value="">-- Select Time --</option><option value="8.00 AM">8.00 AM</option><option value="9.00 AM">9.00 AM</option><option value="10.00 AM">10.00 AM</option><option value="11.00 AM">11.00 AM</option><option value="12.00 PM">12.00 PM</option><option value="1.00 PM">1.00 PM</option><option value="2.00 PM">2.00 PM</option><option value="3.00 PM">3.00 PM</option><option value="4.00 PM">4.00 PM</option><option value="5.00 PM">5.00 PM</option><option value="6.00 PM">6.00 PM</option></select></div></div>
+<div id="boxDiagnosis"><label>Diagnosis - Tick (can select more than 1)</label><div class="tick-box"><label><input type="checkbox" name="diagChk" value="HYPERTENSION"> HYPERTENSION</label><label><input type="checkbox" name="diagChk" value="DIABETES MELLITUS"> DIABETES MELLITUS</label><label><input type="checkbox" name="diagChk" value="HYPERLIPIDEMIA"> HYPERLIPIDEMIA</label><label><input type="checkbox" name="diagChk" value="ASTHMA"> ASTHMA</label><label><input type="checkbox" name="diagChk" value="LAIN-LAIN"> OTHERS</label><input id="nDiagLain" placeholder="WRITE OTHER DIAGNOSIS HERE... (e.g. GOUT, CKD)" style="text-transform:uppercase"></div></div>
+<div id="boxDarahTest" class="hide"><label>Blood Taking - Tick (can select more than 1)</label><div class="tick-box"><label><input type="checkbox" name="darahChk" value="FLP"> FLP</label><label><input type="checkbox" name="darahChk" value="FBS"> FBS</label><label><input type="checkbox" name="darahChk" value="RFT"> RFT</label><label><input type="checkbox" name="darahChk" value="LFT"> LFT</label><label><input type="checkbox" name="darahChk" value="UFEME"> UFEME</label><label><input type="checkbox" name="darahChk" value="LAIN-LAIN"> OTHERS</label><input id="nDarahLain" placeholder="WRITE OTHER BLOOD TEST HERE... (e.g. FBC, HbA1c)" style="text-transform:uppercase"></div></div>
+<div class="row"><div><label>Address / Notes</label><input id="nAlamat" placeholder="RH ... / Notes"></div></div>
+<br><button class="btn" onclick="simpanBaru()" style="padding:14px 28px;font-size:17px">💾 SAVE APPOINTMENT</button> <button class="btn" style="background:#666" onclick="kosongBorang()">🧹 Clear</button>
+<div id="msgTambah"></div>
+</div></div>
+<div id="darah" class="hide"><div class="box"><b>🩸 Blood Taking Appointment</b><p id="infoDarah"></p>
+<input id="cariDarah" placeholder="🔍 Search in Blood Taking - name / IC / phone..." style="width:100%" oninput="renderAll()">
+<div id="listDarah" class="scroll"></div></div></div>
+<div id="fup" class="hide"><div class="box"><b>📋 Follow-up Appointment</b>
+<input id="cariFup" placeholder="🔍 Search in Follow-up - name / IC / phone / diagnosis..." style="width:100%;margin-bottom:8px" oninput="renderAll()">
+<p style="color:#666">Tap to filter by category:</p>
+<button class="chip on" onclick="tapFup('',this)">All</button>
+<button class="chip" onclick="tapFup('Pesakit NCD',this)">NCD Patient</button>
+<button class="chip" onclick="tapFup('Dressing',this)">Dressing</button>
+<button class="chip" onclick="tapFup('Pemasangan CBD',this)">CBD Insertion</button>
+<button class="chip" onclick="tapFup('Penukaran NG Tube',this)">NG Tube Change</button>
+<button class="chip" onclick="tapFup('Lain-lain',this)">Others</button>
+<p id="infoFup"></p><div id="listFup" class="scroll"></div></div></div>
+<div id="mo" class="hide"><div class="box"><b>🩺 Medical Officer Appointment</b><p id="infoMO"></p>
+<input id="cariMO" placeholder="🔍 Search in Medical Officer - name / IC / phone / diagnosis..." style="width:100%" oninput="renderAll()">
+<div id="listMO" class="scroll"></div></div></div>
+<div id="semua" class="hide"><div class="box"><b>🗂️ All Records</b> <button class="btn" onclick="window.print()" style="float:right">🖨️ Print</button> <button class="btn" onclick="exportExcel()" style="float:right;margin-right:8px">📤 Export</button><p id="infoSemua"></p><div id="listSemua" class="scroll"></div></div></div>
+<div id="hari" class="hide"><div class="box"><b>📅 Today & Tomorrow</b><p id="infoHari"></p><div id="listHari" class="scroll"></div></div></div>
+<div id="statistik" class="hide"><div class="box"><b>📊 Statistics - Monthly & Yearly</b><p style="color:#666">Select month / year and chart type. Age & Gender are calculated automatically from IC No.</p>
+<div class="row"><div><label>Period</label><select id="statTempoh" onchange="kemaskiniStatistik()"><option value="bulan">Monthly - Select Month</option><option value="tahun">Yearly - Select Year</option></select></div><div><label>Month</label><input id="statBulan" type="month" onchange="kemaskiniStatistik()"></div><div><label>Year</label><select id="statTahun" onchange="kemaskiniStatistik()"><option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option><option value="2028">2028</option></select></div><div><label>Chart Type</label><select id="statJenisGraf" onchange="kemaskiniStatistik()"><option value="bar">Bar Chart</option><option value="pie">Pie Chart</option><option value="line">Line Chart</option><option value="doughnut">Doughnut Chart</option></select></div></div>
+<p id="statRingkasan" style="font-size:15px;font-weight:bold"></p>
+<div class="stat-grid">
+<div class="box"><b>1. Total by Appointment Type</b><canvas id="chartJenis" height="200"></canvas><p id="teksJenis"></p></div>
+<div class="box"><b>2. MALE vs FEMALE</b><canvas id="chartJantina" height="200"></canvas><p id="teksJantina"></p></div>
+<div class="box stat-full"><b>3. Age Breakdown</b><canvas id="chartUmur" height="200"></canvas><p id="teksUmur"></p></div>
+<div class="box"><b>4. Follow-up by Category</b><canvas id="chartFollowCat" height="200"></canvas><p id="teksFollowCat"></p></div>
+<div class="box"><b>5. NCD Diagnosis Breakdown (NCD Patients Only - Follow-up)</b><canvas id="chartNCD" height="200"></canvas><p id="teksNCD"></p><p style="font-size:12px;color:#666">Priority: Diabetes &gt; Hypertension &gt; Hyperlipidemia &gt; Asthma &gt; Others. Each patient counted once only.<br>Example: Hypertension + Hyperlipidemia = Hypertension. Hypertension + Diabetes + Hyperlipidemia = Diabetes.</p></div>
+</div>
+</div></div>
+<div id="import" class="hide"><div class="box"><b>📥 Import / Sync Google Sheet</b>
+<p>Sync from Google Sheet (KKOM_SYNC) - 1 sheet only.</p>
+<button class="btn" onclick="syncGoogle(true)" style="padding:14px 22px;font-size:16px">🔄 SYNC NOW - Google Sheet KKOM_SYNC</button>
+<p id="syncStatus" style="font-size:14px"></p>
+<hr>
+<p><b>Import Excel (manual):</b></p>
+<p><b>1. Blood Taking File:</b> <input type="file" id="failDarah" accept=".xlsx,.xls"></p>
+<p><b>2. Follow-up File:</b> <input type="file" id="failFup" accept=".xlsx,.xls"></p>
+<p id="importStatus"></p>
+<br><button class="btn" style="background:#dc2626" onclick="if(confirm('Delete all data?')){localStorage.removeItem('kkom_baru_v1');location.reload()}">🗑️ Delete All Data</button>
+</div></div>
+<div id="tetapan" class="hide"><div class="box"><b>⚙️ Owner Settings</b>
+<p style="color:#666">Only you can change this.</p>
+<label>Current PIN</label><input id="pinLama" type="password" placeholder="Old PIN">
+<label>New PIN (4-6 digits)</label><input id="pinBaru2" type="password" placeholder="New PIN">
+<br><br><button class="btn" onclick="tukarPin()">🔑 Change PIN</button> <button class="btn" style="background:#dc2626" onclick="kunciApp()">🔒 Lock App Now</button>
+<p id="msgPin"></p>
+<div style="background:#fef3c7;padding:14px;border-radius:12px;margin-top:14px;font-size:13px;line-height:1.6"><b>📱 How to open on GitHub:</b><br>1. Upload this HTML file to kkom repo on GitHub.<br>2. Settings > Pages > Branch main > Save.<br>3. Open GitHub link - PIN is still required.<br>4. Data follows Google Sheet KKOM_SYNC - press Sync to tally.</div>
+</div></div>
+</div></div>
 <script>
-    let PIN = localStorage.getItem('kkom_pin') || '1234';
-    let data = JSON.parse(localStorage.getItem('kkom_data') || '[]');
-    let OFFICIAL_URL = localStorage.getItem('kkom_official_url') || 'https://www.moe.gov.my/';
-
-    // CUTI SARAWAK PENUH + PERSEKUTUAN 2027-2035 - HANYA Persekutuan + Sarawak, Cuti Negeri Lain DIBUANG
-    let HOLIDAYS = {
-        '2027': [['2027-01-01','Tahun Baharu','Persekutuan'],['2027-01-29','Thaipusam','Persekutuan'],['2027-02-10','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2027-02-11','Tahun Baharu Cina (Hari 2)','Persekutuan'],['2027-03-11','Hari Raya Puasa (anggaran)','Persekutuan'],['2027-03-12','Hari Raya Puasa (Hari 2)','Persekutuan'],['2027-04-01','Hari Raya Haji (anggaran)','Persekutuan'],['2027-04-02','Good Friday','Sarawak'],['2027-05-01','Hari Pekerja','Persekutuan'],['2027-05-17','Hari Wesak','Persekutuan'],['2027-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2027-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],['2027-06-16','Awal Muharram','Persekutuan'],['2027-07-22','Hari Sarawak','Sarawak'],['2027-08-31','Hari Kebangsaan','Persekutuan'],['2027-09-16','Hari Malaysia','Persekutuan'],['2027-09-25','Hari Maulidur Rasul (anggaran)','Persekutuan'],['2027-10-09','Hari Jadi TYT Sarawak','Sarawak'],['2027-10-28','Hari Deepavali (anggaran)','Persekutuan'],['2027-12-25','Hari Krismas','Persekutuan']],
-        '2028': [['2028-01-01','Tahun Baharu','Persekutuan'],['2028-01-31','Thaipusam','Persekutuan'],['2028-02-01','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2028-02-02','Tahun Baharu Cina (Hari 2)','Persekutuan'],['2028-03-01','Hari Raya Puasa (anggaran)','Persekutuan'],['2028-03-02','Hari Raya Puasa (Hari 2)','Persekutuan'],['2028-03-22','Hari Nuzul Al-Quran','Persekutuan'],['2028-04-14','Good Friday','Sarawak'],['2028-05-01','Hari Pekerja','Persekutuan'],['2028-05-26','Hari Wesak','Persekutuan'],['2028-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2028-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],['2028-06-05','Awal Muharram','Persekutuan'],['2028-06-21','Hari Raya Haji (anggaran)','Persekutuan'],['2028-07-22','Hari Sarawak','Sarawak'],['2028-08-31','Hari Kebangsaan','Persekutuan'],['2028-09-16','Hari Malaysia','Persekutuan'],['2028-10-14','Hari Jadi TYT Sarawak','Sarawak'],['2028-10-17','Hari Maulidur Rasul','Persekutuan'],['2028-11-05','Hari Deepavali (anggaran)','Persekutuan'],['2028-12-25','Hari Krismas','Persekutuan']],
-        '2029': [['2029-01-01','Tahun Baharu','Persekutuan'],['2029-02-05','Thaipusam','Persekutuan'],['2029-02-19','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2029-02-20','Tahun Baharu Cina (Hari 2)','Persekutuan'],['2029-03-10','Hari Raya Puasa (anggaran)','Persekutuan'],['2029-03-11','Hari Raya Puasa (Hari 2)','Persekutuan'],['2029-03-22','Hari Nuzul Al-Quran','Persekutuan'],['2029-03-30','Good Friday','Sarawak'],['2029-05-01','Hari Pekerja','Persekutuan'],['2029-05-15','Hari Wesak','Persekutuan'],['2029-05-26','Awal Muharram','Persekutuan'],['2029-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2029-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],['2029-06-10','Hari Raya Haji (anggaran)','Persekutuan'],['2029-07-22','Hari Sarawak','Sarawak'],['2029-08-31','Hari Kebangsaan','Persekutuan'],['2029-09-16','Hari Malaysia','Persekutuan'],['2029-10-06','Hari Maulidur Rasul','Persekutuan'],['2029-10-13','Hari Jadi TYT Sarawak','Sarawak'],['2029-10-25','Hari Deepavali (anggaran)','Persekutuan'],['2029-12-25','Hari Krismas','Persekutuan']],
-        '2030': [['2030-01-01','Tahun Baharu','Persekutuan'],['2030-01-25','Thaipusam','Persekutuan'],['2030-02-12','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2030-02-13','Tahun Baharu Cina (Hari 2)','Persekutuan'],['2030-03-01','Hari Raya Puasa (anggaran)','Persekutuan'],['2030-03-02','Hari Raya Puasa (Hari 2)','Persekutuan'],['2030-04-19','Good Friday','Sarawak'],['2030-05-01','Hari Pekerja','Persekutuan'],['2030-05-05','Hari Wesak','Persekutuan'],['2030-05-16','Awal Muharram','Persekutuan'],['2030-05-31','Hari Raya Haji (anggaran)','Persekutuan'],['2030-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2030-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],['2030-07-22','Hari Sarawak','Sarawak'],['2030-08-31','Hari Kebangsaan','Persekutuan'],['2030-09-16','Hari Malaysia','Persekutuan'],['2030-09-25','Hari Maulidur Rasul','Persekutuan'],['2030-10-12','Hari Jadi TYT Sarawak','Sarawak'],['2030-10-14','Hari Deepavali (anggaran)','Persekutuan'],['2030-12-25','Hari Krismas','Persekutuan']],
-        '2031': [['2031-01-01','Tahun Baharu','Persekutuan'],['2031-02-01','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2031-02-02','Tahun Baharu Cina (Hari 2)','Persekutuan'],['2031-02-13','Thaipusam','Persekutuan'],['2031-03-21','Hari Raya Puasa (anggaran)','Persekutuan'],['2031-03-22','Hari Raya Puasa (Hari 2)','Persekutuan'],['2031-04-04','Good Friday','Sarawak'],['2031-05-01','Hari Pekerja','Persekutuan'],['2031-05-06','Awal Muharram','Persekutuan'],['2031-05-20','Hari Raya Haji (anggaran)','Persekutuan'],['2031-05-25','Hari Wesak','Persekutuan'],['2031-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2031-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],['2031-07-22','Hari Sarawak','Sarawak'],['2031-08-31','Hari Kebangsaan','Persekutuan'],['2031-09-14','Hari Maulidur Rasul','Persekutuan'],['2031-09-16','Hari Malaysia','Persekutuan'],['2031-10-11','Hari Jadi TYT Sarawak','Sarawak'],['2031-11-03','Hari Deepavali (anggaran)','Persekutuan'],['2031-12-25','Hari Krismas','Persekutuan']],
-        '2032': [['2032-01-01','Tahun Baharu','Persekutuan'],['2032-02-02','Thaipusam','Persekutuan'],['2032-02-21','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2032-02-22','Tahun Baharu Cina (Hari 2)','Persekutuan'],['2032-03-10','Hari Raya Puasa (anggaran)','Persekutuan'],['2032-03-11','Hari Raya Puasa (Hari 2)','Persekutuan'],['2032-03-26','Good Friday','Sarawak'],['2032-04-25','Awal Muharram','Persekutuan'],['2032-05-01','Hari Pekerja','Persekutuan'],['2032-05-09','Hari Raya Haji (anggaran)','Persekutuan'],['2032-05-14','Hari Wesak','Persekutuan'],['2032-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2032-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],['2032-07-22','Hari Sarawak','Sarawak'],['2032-08-31','Hari Kebangsaan','Persekutuan'],['2032-09-03','Hari Maulidur Rasul','Persekutuan'],['2032-09-16','Hari Malaysia','Persekutuan'],['2032-10-09','Hari Jadi TYT Sarawak','Sarawak'],['2032-10-22','Hari Deepavali (anggaran)','Persekutuan'],['2032-12-25','Hari Krismas','Persekutuan']],
-        '2033': [['2033-01-01','Tahun Baharu','Persekutuan'],['2033-01-22','Thaipusam','Persekutuan'],['2033-02-10','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2033-02-11','Tahun Baharu Cina (Hari 2)','Persekutuan'],['2033-02-28','Hari Raya Puasa (anggaran)','Persekutuan'],['2033-03-01','Hari Raya Puasa (Hari 2)','Persekutuan'],['2033-04-14','Awal Muharram','Persekutuan'],['2033-04-15','Good Friday','Sarawak'],['2033-04-28','Hari Raya Haji (anggaran)','Persekutuan'],['2033-05-01','Hari Pekerja','Persekutuan'],['2033-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2033-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],['2033-06-03','Hari Wesak','Persekutuan'],['2033-07-22','Hari Sarawak','Sarawak'],['2033-08-31','Hari Kebangsaan','Persekutuan'],['2033-09-16','Hari Malaysia','Persekutuan'],['2033-10-08','Hari Jadi TYT Sarawak','Sarawak'],['2033-10-12','Hari Maulidur Rasul','Persekutuan'],['2033-11-11','Hari Deepavali (anggaran)','Persekutuan'],['2033-12-25','Hari Krismas','Persekutuan']],
-        '2034': [['2034-01-01','Tahun Baharu','Persekutuan'],['2034-01-30','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2034-01-31','Tahun Baharu Cina (Hari 2)','Persekutuan'],['2034-02-11','Thaipusam','Persekutuan'],['2034-02-19','Hari Raya Puasa (anggaran)','Persekutuan'],['2034-02-20','Hari Raya Puasa (Hari 2)','Persekutuan'],['2034-03-31','Good Friday','Sarawak'],['2034-04-03','Awal Muharram','Persekutuan'],['2034-04-17','Hari Raya Haji (anggaran)','Persekutuan'],['2034-05-01','Hari Pekerja','Persekutuan'],['2034-05-24','Hari Wesak','Persekutuan'],['2034-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2034-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],['2034-07-22','Hari Sarawak','Sarawak'],['2034-08-31','Hari Kebangsaan','Persekutuan'],['2034-09-16','Hari Malaysia','Persekutuan'],['2034-10-02','Hari Maulidur Rasul','Persekutuan'],['2034-10-14','Hari Jadi TYT Sarawak','Sarawak'],['2034-10-31','Hari Deepavali (anggaran)','Persekutuan'],['2034-12-25','Hari Krismas','Persekutuan']],
-        '2035': [['2035-01-01','Tahun Baharu','Persekutuan'],['2035-01-31','Thaipusam','Persekutuan'],['2035-02-18','Tahun Baharu Cina (Hari 1)','Persekutuan'],['2035-02-19','Tahun Baharu Cina (Hari 2)','Persekutuan'],['2035-03-08','Hari Raya Puasa (anggaran)','Persekutuan'],['2035-03-09','Hari Raya Puasa (Hari 2)','Persekutuan'],['2035-03-24','Awal Muharram','Persekutuan'],['2035-04-06','Hari Raya Haji (anggaran)','Persekutuan'],['2035-04-20','Good Friday','Sarawak'],['2035-05-01','Hari Pekerja','Persekutuan'],['2035-05-13','Hari Wesak','Persekutuan'],['2035-06-01','Hari Gawai Dayak (Hari 1)','Sarawak'],['2035-06-02','Hari Gawai Dayak (Hari 2)','Sarawak'],['2035-07-22','Hari Sarawak','Sarawak'],['2035-08-31','Hari Kebangsaan','Persekutuan'],['2035-09-16','Hari Malaysia','Persekutuan'],['2035-09-21','Hari Maulidur Rasul','Persekutuan'],['2035-10-13','Hari Jadi TYT Sarawak','Sarawak'],['2035-10-20','Hari Deepavali (anggaran)','Persekutuan'],['2035-12-25','Hari Krismas','Persekutuan']]
-    };
-
-    // SESI PERSEKOLAHAN KPM 2027-2035
-    let SCHOOL = {
-        '2027': [['Sesi Persekolahan Penggal 1','2027-01-11','2027-03-12'],['Cuti Penggal 1','2027-03-13','2027-03-21'],['Sesi Persekolahan Penggal 2','2027-03-22','2027-05-28'],['Cuti Pertengahan Tahun','2027-05-29','2027-06-13'],['Sesi Persekolahan Penggal 3','2027-06-14','2027-09-10'],['Cuti Penggal 2','2027-09-11','2027-09-19'],['Sesi Persekolahan Penggal 3 (sambung)','2027-09-20','2027-11-19'],['Cuti Akhir Tahun','2027-11-20','2028-01-09']],
-        '2028': [['Sesi Persekolahan Penggal 1','2028-01-10','2028-03-10'],['Cuti Penggal 1','2028-03-11','2028-03-19'],['Sesi Persekolahan Penggal 2','2028-03-20','2028-05-26'],['Cuti Pertengahan Tahun','2028-05-27','2028-06-11'],['Sesi Persekolahan Penggal 3','2028-06-12','2028-09-08'],['Cuti Penggal 2','2028-09-09','2028-09-17'],['Sesi Persekolahan Penggal 3 (sambung)','2028-09-18','2028-11-17'],['Cuti Akhir Tahun','2028-11-18','2029-01-07']],
-        '2029': [['Sesi Persekolahan Penggal 1','2029-01-08','2029-03-09'],['Cuti Penggal 1','2029-03-10','2029-03-18'],['Sesi Persekolahan Penggal 2','2029-03-19','2029-05-25'],['Cuti Pertengahan Tahun','2029-05-26','2029-06-10'],['Sesi Persekolahan Penggal 3','2029-06-11','2029-09-07'],['Cuti Penggal 2','2029-09-08','2029-09-16'],['Sesi Persekolahan Penggal 3 (sambung)','2029-09-17','2029-11-16'],['Cuti Akhir Tahun','2029-11-17','2030-01-06']],
-        '2030': [['Sesi Persekolahan Penggal 1','2030-01-07','2030-03-08'],['Cuti Penggal 1','2030-03-09','2030-03-17'],['Sesi Persekolahan Penggal 2','2030-03-18','2030-05-24'],['Cuti Pertengahan Tahun','2030-05-25','2030-06-09'],['Sesi Persekolahan Penggal 3','2030-06-10','2030-09-06'],['Cuti Penggal 2','2030-09-07','2030-09-15'],['Sesi Persekolahan Penggal 3 (sambung)','2030-09-16','2030-11-15'],['Cuti Akhir Tahun','2030-11-16','2031-01-05']],
-        '2031': [['Sesi Persekolahan Penggal 1','2031-01-06','2031-03-07'],['Cuti Penggal 1','2031-03-08','2031-03-16'],['Sesi Persekolahan Penggal 2','2031-03-17','2031-05-23'],['Cuti Pertengahan Tahun','2031-05-24','2031-06-08'],['Sesi Persekolahan Penggal 3','2031-06-09','2031-09-05'],['Cuti Penggal 2','2031-09-06','2031-09-14'],['Sesi Persekolahan Penggal 3 (sambung)','2031-09-15','2031-11-14'],['Cuti Akhir Tahun','2031-11-15','2032-01-04']],
-        '2032': [['Sesi Persekolahan Penggal 1','2032-01-05','2032-03-05'],['Cuti Penggal 1','2032-03-06','2032-03-14'],['Sesi Persekolahan Penggal 2','2032-03-15','2032-05-21'],['Cuti Pertengahan Tahun','2032-05-22','2032-06-06'],['Sesi Persekolahan Penggal 3','2032-06-07','2032-09-03'],['Cuti Penggal 2','2032-09-04','2032-09-12'],['Sesi Persekolahan Penggal 3 (sambung)','2032-09-13','2032-11-12'],['Cuti Akhir Tahun','2032-11-13','2033-01-02']],
-        '2033': [['Sesi Persekolahan Penggal 1','2033-01-03','2033-03-04'],['Cuti Penggal 1','2033-03-05','2033-03-13'],['Sesi Persekolahan Penggal 2','2033-03-14','2033-05-20'],['Cuti Pertengahan Tahun','2033-05-21','2033-06-05'],['Sesi Persekolahan Penggal 3','2033-06-06','2033-09-02'],['Cuti Penggal 2','2033-09-03','2033-09-11'],['Sesi Persekolahan Penggal 3 (sambung)','2033-09-12','2033-11-11'],['Cuti Akhir Tahun','2033-11-12','2034-01-01']],
-        '2034': [['Sesi Persekolahan Penggal 1','2034-01-02','2034-03-03'],['Cuti Penggal 1','2034-03-04','2034-03-12'],['Sesi Persekolahan Penggal 2','2034-03-13','2034-05-19'],['Cuti Pertengahan Tahun','2034-05-20','2034-06-04'],['Sesi Persekolahan Penggal 3','2034-06-05','2034-09-01'],['Cuti Penggal 2','2034-09-02','2034-09-10'],['Sesi Persekolahan Penggal 3 (sambung)','2034-09-11','2034-11-10'],['Cuti Akhir Tahun','2034-11-11','2034-12-31']],
-        '2035': [['Sesi Persekolahan Penggal 1','2035-01-01','2035-03-02'],['Cuti Penggal 1','2035-03-03','2035-03-11'],['Sesi Persekolahan Penggal 2','2035-03-12','2035-05-18'],['Cuti Pertengahan Tahun','2035-05-19','2035-06-03'],['Sesi Persekolahan Penggal 3','2035-06-04','2035-08-31'],['Cuti Penggal 2','2035-09-01','2035-09-09'],['Sesi Persekolahan Penggal 3 (sambung)','2035-09-10','2035-11-09'],['Cuti Akhir Tahun','2035-11-10','2035-12-31']]
-    };
-
-    try { let saved = JSON.parse(localStorage.getItem('kkom_holiday_update') || 'null'); if (saved && saved.HOLIDAYS) { HOLIDAYS = saved.HOLIDAYS; SCHOOL = saved.SCHOOL || SCHOOL; } } catch (e) {}
-
-    function isBlocked(d) {
-        let dt = new Date(d + 'T00:00:00');
-        if (dt.getDay() === 0 || dt.getDay() === 6) return 'Sabtu / Ahad - Klinik Tutup';
-        let y = d.slice(0, 4);
-        let f = (HOLIDAYS[y] || []).find(x => x[0] === d);
-        if (f) return f[1] + ' (' + f[2] + ') - Klinik Tutup';
-        return '';
+let data=[]; let tapisFup=''; let chartJenis=null, chartJantina=null, chartUmur=null, chartFollowCat=null, chartNCD=null;
+let LIMIT_HARI = 15;
+function catShow(c){let m={'Pesakit NCD':'NCD Patient','Pemasangan CBD':'CBD Insertion','Penukaran NG Tube':'NG Tube Change','Lain-lain':'Others','Dressing':'Dressing'};return m[c]||c}
+function jenisShow(j){if(j==='MO') return 'Medical Officer'; if(j==='Darah') return 'Blood Taking'; return 'Follow-up';}
+const SHEET_ID='1zNDJ4N71hNv1dES2pW5IeUUHUK1tubINg0nl7MV8JDs';
+const APPS_URL='https://script.google.com/macros/s/AKfycbxdcSwCSbAsz4KD8sBQcRQkLLgEsJsq9P1mHE4aJtpwHoRkvW9IEoMZ1gn6XzYs_Qhm/exec';
+function hantarKeSheet(obj){ if(!APPS_URL) return; try{ fetch(APPS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(obj)}).catch(()=>{}); }catch(e){} }
+function umurDariKPString(kpRaw){
+  let s=String(kpRaw||'').replace(/[^0-9]/g,''); if(s.length<6) return '';
+  let yy=parseInt(s.slice(0,2),10), mm=parseInt(s.slice(2,4),10), dd=parseInt(s.slice(4,6),10);
+  if(isNaN(yy)||isNaN(mm)||isNaN(dd)||mm<1||mm>12||dd<1||dd>31) return '';
+  let tahunSekarang=new Date().getFullYear(); let yySekarang=tahunSekarang%100;
+  let tahunLahir = yy<=yySekarang ? 2000+yy : 1900+yy;
+  let umur=tahunSekarang-tahunLahir;
+  let hariIni=new Date(); let sudahHariJadi = (hariIni.getMonth()+1>mm) || ((hariIni.getMonth()+1===mm) && hariIni.getDate()>=dd);
+  if(!sudahHariJadi) umur--;
+  return umur;
+}
+function jantinaDariKPString(kpRaw){
+  let s=String(kpRaw||'').replace(/[^0-9]/g,''); if(s.length<12) return '';
+  let last=parseInt(s.slice(-1),10); if(isNaN(last)) return '';
+  return (last%2===1)?'LELAKI':'PEREMPUAN';
+}
+function kiraUmurDariKP(){ let kp=document.getElementById('nKp').value; let umur=umurDariKPString(kp); document.getElementById('nUmur').value = umur===''?'':umur+' TAHUN'; let j=jantinaDariKPString(kp); if(j) document.getElementById('nJantina').value=j; }
+function kumpulanUmur(umur){ if(umur===''||umur==null||isNaN(umur)) return 'Unknown'; umur=Number(umur); if(umur<20) return '< 20 Years'; if(umur<=35) return '20 - 35 Years'; if(umur<=59) return '36 - 59 Years'; if(umur<=74) return '60 - 74 Years'; return '> 75 Years'; }
+function parseCSVteks(teks){
+  let rows=[]; let row=[]; let cur=''; let dalamQuote=false;
+  for(let i=0;i<teks.length;i++){let ch=teks[i];
+    if(dalamQuote){ if(ch==='"'){ if(teks[i+1]==='"'){cur+='"';i++;} else dalamQuote=false; } else cur+=ch; }
+    else { if(ch==='"') dalamQuote=true; else if(ch===','){row.push(cur);cur='';} else if(ch==='\n'){row.push(cur);rows.push(row);row=[];cur='';} else if(ch!=='\r'){cur+=ch;} }
+  }
+  if(cur!==''||row.length){row.push(cur);rows.push(row);}
+  return rows;
+}
+function parseRowsBaru(rows){
+  let keluar=[]; if(!rows||rows.length<1) return keluar;
+  let header=(rows[0]||[]).map(x=>String(x||'').toUpperCase().trim());
+  let cTarikh=header.findIndex(h=>h.includes('TARIKH')||h.includes('DATE'));
+  let cNama=header.findIndex(h=>h.includes('NAMA')||h.includes('NAME'));
+  let cKp=header.findIndex(h=>h.includes('KP')||h.includes('IC'));
+  let cTel=header.findIndex(h=>h.includes('TELEFON')||h.includes('TEL')||h.includes('PHONE'));
+  let cMasa=header.findIndex(h=>h.includes('MASA')||h.includes('TIME'));
+  let cJenis=header.findIndex(h=>h.includes('JENIS')||h.includes('TYPE')||h.includes('LIST'));
+  let cKat=header.findIndex(h=>h.includes('KATEGORI')||h.includes('CATEGORY')||h.includes('PEMBAGI'));
+  let cDiag=header.findIndex(h=>h.includes('DIAGNOSIS')||h.includes('SPESIMEN')||h.includes('SPECIMEN'));
+  let cAlamat=header.findIndex(h=>h.includes('ALAMAT')||h.includes('CATATAN')||h.includes('ADDRESS')||h.includes('NOTES'));
+  let cJantina=header.findIndex(h=>h.includes('JANTINA')||h.includes('GENDER'));
+  let cUmur=header.findIndex(h=>h.includes('UMUR')||h.includes('AGE'));
+  if(cTarikh===-1||cNama===-1) return keluar;
+  for(let i=1;i<rows.length;i++){
+    let r=rows[i]; if(!r) continue;
+    let tarikhRaw=r[cTarikh]; let nama=String(r[cNama]||'').trim();
+    if(!nama||namaRosak(nama)) continue;
+    let tarikh=fmtTarikh(tarikhRaw); if(!tarikh||!tarikh.includes('/')) continue;
+    let iso=isoDariPaparan(tarikh); if(!iso) continue;
+    let jenisRaw=String(r[cJenis]||'').trim().toUpperCase();
+    let jenis='F/UP'; if(jenisRaw.includes('DARAH')||jenisRaw.includes('BLOOD')) jenis='Darah'; else if(jenisRaw.includes('MEDICAL')||jenisRaw.includes('DOKTOR')||jenisRaw==='MO'||jenisRaw.includes('OFFICER')) jenis='MO';
+    let diag=cDiag!==-1?String(r[cDiag]||'').trim():'';
+    let kat=cKat!==-1?String(r[cKat]||'').trim():'';
+    if(jenis==='F/UP'&&!kat) kat=tekaKategori(diag,'');
+    if(jenis!=='F/UP') kat='';
+    let kpVal=cKp!==-1?fmtKP(r[cKp]):'';
+    let jantina=cJantina!==-1?String(r[cJantina]||'').trim().toUpperCase():'';
+    if(!jantina && kpVal) jantina=jantinaDariKPString(kpVal);
+    let umurVal=cUmur!==-1?String(r[cUmur]||'').trim():'';
+    if(!umurVal && kpVal) { let u=umurDariKPString(kpVal); if(u!=='') umurVal=String(u); }
+    keluar.push({tarikh:tarikh,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:cTel!==-1?String(r[cTel]||'').trim():'',alamat:cAlamat!==-1?String(r[cAlamat]||'').trim():'',diagnosis:(jenis==='F/UP'||jenis==='MO')?diag:'',spesimen:jenis==='Darah'?diag:'',catatan:'',masa:cMasa!==-1?String(r[cMasa]||'').trim():'',jenis:jenis,kategori:kat,fail:'Google Sheet KKOM_SYNC',jantina:jantina,umur:umurVal});
+  }
+  return keluar;
+}
+let syncJalan=false;
+async function syncGoogle(manual){
+  if(syncJalan) return; syncJalan=true;
+  let st=document.getElementById('syncStatus'); let side=document.getElementById('syncStatusSide');
+  let msg='⏳ Syncing Google Sheet...';
+  if(st)st.innerHTML=msg; if(side)side.textContent=msg;
+  try{
+    let url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/export?format=csv&gid=0&cache='+Date.now();
+    let res=await fetch(url); if(!res.ok) throw new Error('Sheet cannot be read - make sure Share Anyone can view');
+    let teks=await res.text(); let rows=parseCSVteks(teks); let semua=parseRowsBaru(rows);
+    let r1=tambahData(semua); save(); kira(); cari(); renderAll(); kemaskiniRingkasanTarikh(); kemaskiniStatistik();
+    let now=new Date().toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'});
+    let done='✅ Done! Pulled: '+semua.length+' (new '+r1.tambah+', replaced '+r1.ganti+') • Total: '+data.length+' • '+now;
+    if(semua.length===0) done+='<br><span style="color:red">⚠️ Sheet read but 0 rows.</span><br>Header: '+(rows[0]||[]).join(' | ');
+    if(st)st.innerHTML='<div class="ok">'+done+'</div>'; if(side)side.textContent='Last sync: '+now+' • Total: '+data.length;
+    localStorage.setItem('kkom_last_sync',now);
+  }catch(e){ let err='❌ Sync failed: '+e.message; if(st)st.innerHTML='<div class="warn">'+err+'</div>'; if(side)side.textContent=err; }
+  syncJalan=false;
+}
+function jamSemasa(){
+  let n=new Date(); let hariEN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][n.getDay()]; let hari=hariEN;
+  let t=String(n.getDate()).padStart(2,'0')+'/'+String(n.getMonth()+1).padStart(2,'0')+'/'+n.getFullYear();
+  let jam=n.toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  let s='📅 '+hari+', '+t+'  |  🕐 '+jam;
+  let a=document.getElementById('jamAtas'); if(a) a.textContent=s;
+  let k=document.getElementById('jamKunci'); if(k) k.textContent=s;
+}
+setInterval(jamSemasa,1000); jamSemasa();
+function getPin(){return localStorage.getItem('kkom_pin')||''}
+function semakKunciAwal(){ if(getPin()){document.getElementById('bahSetPin').classList.add('hide');document.getElementById('bahMasukPin').classList.remove('hide')} else{document.getElementById('bahSetPin').classList.remove('hide');document.getElementById('bahMasukPin').classList.add('hide')} }
+function setPin(){ let p=document.getElementById('pinBaru').value.trim(); if(p.length<4){alert('PIN must be 4-6 digits.');return} localStorage.setItem('kkom_pin',p); document.getElementById('kunci').style.display='none'; }
+function semakPin(){ let p=document.getElementById('pinMasuk').value.trim(); if(p===getPin()&&p!==''){document.getElementById('kunci').style.display='none';document.getElementById('salahPin').style.display='none'} else{document.getElementById('salahPin').style.display='block'} }
+function kunciApp(){document.getElementById('kunci').style.display='flex';semakKunciAwal();document.getElementById('pinMasuk').value='';document.getElementById('pinMasuk').focus()}
+function tukarPin(){ let lama=document.getElementById('pinLama').value.trim(); let baru=document.getElementById('pinBaru2').value.trim(); if(lama!==getPin()){document.getElementById('msgPin').innerHTML='<p style="color:red">❌ Old PIN wrong.</p>';return} if(baru.length<4){document.getElementById('msgPin').innerHTML='<p style="color:red">❌ New PIN must be 4-6 digits.</p>';return} localStorage.setItem('kkom_pin',baru); document.getElementById('msgPin').innerHTML='<div class="ok">✅ PIN changed.</div>'; document.getElementById('pinLama').value=''; document.getElementById('pinBaru2').value=''; }
+function show(id,btn){['utama','carian','tambah','darah','fup','mo','semua','hari','statistik','import','tetapan'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==id));document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');renderAll(); if(id==='statistik') kemaskiniStatistik();}
+function save(){try{localStorage.setItem('kkom_baru_v1',JSON.stringify(data))}catch(e){alert('Data too large. Export to Excel for backup.')}}
+function namaRosak(n){let u=n.trim().toUpperCase();return u===''||u==='PH'||u==='BLOOD TAKING'||u.startsWith('PH -')||u.startsWith('PH-')||u==='NAMA PESAKIT'||u==='NAMA'}
+function bezaHari(iso){let hariIni=new Date(); hariIni.setHours(0,0,0,0);let t=new Date(iso+'T00:00:00'); if(isNaN(t)) return 9999;return Math.round((t-hariIni)/86400000)}
+function tekaKategori(diag,catat){let s=((diag||'')+' '+(catat||'')).toUpperCase();if(s.includes('DRESSING')||s.includes('WOUND')||s.includes('LUKA')) return 'Dressing';if(s.includes('CBD')||s.includes('CATHETER')||s.includes('FOLLEY')||s.includes('FOLEY')) return 'Pemasangan CBD';if(s.includes('NG TUBE')||s.includes('NASOGASTRIC')||s.includes(' NGT')||s.includes('NGTUBE')) return 'Penukaran NG Tube';if(s.includes('HPT')||s.includes('DM')||s.includes('DLP')||s.includes('HLP')||s.includes('HTN')||s.includes('DIABET')||s.includes('GOUT')||s.includes('KBB')||s.includes('BA')||s.includes('COAD')) return 'Pesakit NCD';return 'Lain-lain'}
+function samaTemujanji(a,b){let samaOrang = a.nama===b.nama && (a.kp&&b.kp ? a.kp===b.kp : true);return samaOrang && a.jenis===b.jenis && (a.kategori||'')===(b.kategori||'')}
+function load(){try{let s=JSON.parse(localStorage.getItem('kkom_baru_v1'));if(s&&s.length){data=s.filter(d=>!namaRosak(d.nama));data.forEach(d=>{if(d.jenis==='F/UP'&&!d.kategori) d.kategori=tekaKategori(d.diagnosis,d.catat); if(d.jenis!=='F/UP') d.kategori=''; if(d.umur==null) d.umur=''; if(d.jantina==null) d.jantina=''; if(!d.umur && d.kp){let u=umurDariKPString(d.kp); if(u!=='') d.umur=String(u);} if(!d.jantina && d.kp){let j=jantinaDariKPString(d.kp); if(j) d.jantina=j;} });save(); kira(); cari(); renderAll()}}catch(e){}}
+function fmtKP(v){if(v==null||v==='')return'';let s=String(v).replace(/[^0-9]/g,'');if(s.length===12)return s.slice(0,6)+'-'+s.slice(6,8)+'-'+s.slice(8);return String(v).trim()}
+function fmtTarikh(v){if(!v)return'';if(v instanceof Date)return String(v.getDate()).padStart(2,'0')+'/'+String(v.getMonth()+1).padStart(2,'0')+'/'+v.getFullYear();if(typeof v==='number'&&v>40000&&v<60000){let d=new Date(Math.round((v-25569)*86400*1000));return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}let s=String(v).trim();if(s.startsWith('Date(')){let m=s.match(/Date\((\d+),(\d+),(\d+)/);if(m) return String(m[3]).padStart(2,'0')+'/'+String(Number(m[2])+1).padStart(2,'0')+'/'+m[1];}if(typeof v==='string'&&v.includes('-')&&v.split('-').length===3&&v.startsWith('20')){let a=v.split('-');return a[2].slice(0,2)+'/'+a[1]+'/'+a[0]}if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)){let a=s.split('/');return a[0].padStart(2,'0')+'/'+a[1].padStart(2,'0')+'/'+a[2];}return s}
+function isoDariPaparan(p){if(!p)return'';let a=p.split('/');if(a.length!==3)return'';return a[2]+'-'+a[1]+'-'+a[0]}
+function paparanDariIso(iso){if(!iso)return'';let a=iso.split('-');if(a.length!==3)return iso;return a[2]+'/'+a[1]+'/'+a[0]}
+function hariLagi(iso){let beza=bezaHari(iso);if(beza===0) return '<span class="pill hari-ini">Today</span>';if(beza===1) return '<span class="pill esok">Tomorrow • 1 day</span>';if(beza>1 && beza<=7) return '<span class="pill dekat">'+beza+' days left</span>';if(beza>7) return '<span class="pill jauh">'+beza+' days left</span>';return '<span class="pill lepas">Past '+Math.abs(beza)+' days</span>'}
+function kemaskiniRingkasanTarikh(){
+  let box=document.getElementById('ringkasanTarikh'); if(!box) return;
+  let iso=document.getElementById('nTarikh').value;
+  if(!iso){box.classList.remove('tunjuk');box.innerHTML='';return}
+  let senarai=data.filter(d=>d.iso===iso).sort((a,b)=>(a.masa||'').localeCompare(b.masa||'')||a.nama.localeCompare(b.nama));
+  let jDarah=senarai.filter(d=>d.jenis==='Darah').length; let jFup=senarai.filter(d=>d.jenis==='F/UP').length; let jMO=senarai.filter(d=>d.jenis==='MO').length;
+  let total=senarai.length; let papar=paparanDariIso(iso);
+  let status='', kelas='';
+  if(total>=LIMIT_HARI){status='🔴 FULL - Do not add more';kelas='merah'}
+  else if(total>=10){status='🟡 Almost full';kelas='kuning'}
+  else{status='🟢 Still empty';kelas='hijau'}
+  let h='<b>📋 Appointments on '+papar+'</b><br><span style="font-size:22px;font-weight:bold">'+total+' / '+LIMIT_HARI+' people</span> &nbsp; '+status+'<br><span style="font-size:13px;color:#555">🩸 Blood: <b>'+jDarah+'</b> &nbsp;|&nbsp; 📋 Follow-up: <b>'+jFup+'</b> &nbsp;|&nbsp; 🩺 MO: <b>'+jMO+'</b></span>';
+  if(!total){h+='<div style="margin-top:8px;color:#666">No appointments yet on this date.</div>'}
+  else{h+='<div class="ringkasan-list">'+senarai.map((d,i)=>{let label=d.jenis==='Darah'?'🩸 '+(d.spesimen||'Blood'): d.jenis==='MO'?'🩺 '+(d.diagnosis||'MO'): '📋 '+catShow(d.kategori||'Lain-lain')+(d.diagnosis?' - '+d.diagnosis:'');return '<div class="ringkasan-item"><span>'+(i+1)+'.</span><span class="ringkasan-nama">'+d.nama+'</span><span>'+(d.masa||'-')+'</span><span>'+label+'</span></div>'}).join('')+'</div>'}
+  box.className='ringkasan-box tunjuk '+kelas; box.innerHTML=h;
+}
+function kiraHariBorang(){
+  let iso=document.getElementById('nTarikh').value;let box=document.getElementById('boxHariBorang');let teks=document.getElementById('teksHariBorang');
+  kemaskiniRingkasanTarikh();
+  if(!iso){box.classList.remove('tunjuk');return}let beza=bezaHari(iso);box.classList.add('tunjuk');
+  if(beza===0){teks.textContent='Today (0 days)';box.style.background='#bbf7d0'}
+  else if(beza===1){teks.textContent='Tomorrow (1 day left)';box.style.background='#fef08a'}
+  else if(beza>1){teks.textContent=beza+' days left';box.style.background=beza<=7?'#ffedd5':'#e0e7ff'}
+  else {teks.textContent='Past '+Math.abs(beza)+' days';box.style.background='#fecaca';}
+}
+function kumpulTick(namaChk, idLain){
+  let pilih=[]; document.querySelectorAll('input[name="'+namaChk+'"]:checked').forEach(c=>{ if(c.value!=='LAIN-LAIN') pilih.push(c.value); });
+  let lain=document.getElementById(idLain)?document.getElementById(idLain).value.trim().toUpperCase():'';
+  let adaLainTick=document.querySelector('input[name="'+namaChk+'"][value="LAIN-LAIN"]');
+  if(adaLainTick && adaLainTick.checked){ if(lain) pilih.push('LAIN-LAIN: '+lain); else pilih.push('LAIN-LAIN'); }
+  else if(lain){ pilih.push(lain); }
+  return pilih.join(', ');
+}
+function tukarJenis(){let j=document.getElementById('nJenis').value;document.getElementById('boxKategori').classList.toggle('hide',j!=='F/UP');document.getElementById('boxDiagnosis').classList.toggle('hide',j==='Darah');document.getElementById('boxDarahTest').classList.toggle('hide',j!=='Darah');}
+function kosongBorang(){['nNama','nKp','nTel','nAlamat','nDiagLain','nDarahLain','nUmur'].forEach(id=>{let e=document.getElementById(id); if(e) e.value=''});document.getElementById('nJantina').value='';document.querySelectorAll('input[type=checkbox][name=diagChk],input[type=checkbox][name=darahChk]').forEach(c=>c.checked=false);document.getElementById('nMasa').value='';document.getElementById('nTarikh').value='';document.getElementById('msgTambah').innerHTML='';document.getElementById('boxHariBorang').classList.remove('tunjuk');let rb=document.getElementById('ringkasanTarikh');if(rb){rb.classList.remove('tunjuk');rb.innerHTML=''};tukarJenis()}
+function simpanBaru(){
+  let iso=document.getElementById('nTarikh').value;let nama=document.getElementById('nNama').value.trim().toUpperCase();let jenis=document.getElementById('nJenis').value;
+  if(!iso||!nama){document.getElementById('msgTambah').innerHTML='<p style="color:red">❌ Please fill Date and Name first.</p>';return}
+  if(namaRosak(nama)){document.getElementById('msgTambah').innerHTML='<p style="color:red">❌ That name is invalid.</p>';return}
+  let kp=fmtKP(document.getElementById('nKp').value.trim());let tel=document.getElementById('nTel').value.trim();let masa=document.getElementById('nMasa').value;let jantina=document.getElementById('nJantina').value;if(!jantina && kp) jantina=jantinaDariKPString(kp);let umurRaw=umurDariKPString(kp);let umur=umurRaw===''?'':String(umurRaw);
+  let diag=jenis==='Darah'?kumpulTick('darahChk','nDarahLain'):kumpulTick('diagChk','nDiagLain');let alamat=document.getElementById('nAlamat').value.trim();let kat=jenis==='F/UP'?document.getElementById('nKategori').value:'';
+  let baru={tarikh:paparanDariIso(iso),iso:iso,nama:nama,kp:kp,tel:tel,alamat:alamat,diagnosis:(jenis==='F/UP'||jenis==='MO')?diag:'',spesimen:jenis==='Darah'?diag:'',catatan:'',masa:masa,jenis:jenis,kategori:kat,fail:'Key-in Manual',jantina:jantina,umur:umur};
+  let samaSebiji=data.some(d=>samaTemujanji(d,baru)&&d.iso===iso);
+  if(samaSebiji){document.getElementById('msgTambah').innerHTML='<p style="color:red">⚠️ Already exists - same patient, date, list & category.</p>';return}
+  let lama=data.filter(d=>samaTemujanji(d,baru)&&d.iso!==iso);let teksLama='';
+  if(lama.length){teksLama=' Old date '+lama.map(x=>x.tarikh).join(', ')+' deleted & replaced.';data=data.filter(d=>!(samaTemujanji(d,baru)&&d.iso!==iso))}
+  data.push(baru); data.sort((a,b)=>a.iso.localeCompare(b.iso));save(); kira(); cari(); renderAll(); kemaskiniStatistik();
+  hantarKeSheet({tarikh:baru.tarikh,nama:baru.nama,kp:baru.kp,tel:baru.tel,masa:baru.masa,jenis:jenis==='MO'?'Medical Officer Appointment':baru.jenis,kategori:baru.kategori,diagnosis:baru.diagnosis,spesimen:baru.spesimen,alamat:baru.alamat,jantina:baru.jantina,umur:baru.umur});
+  document.getElementById('msgTambah').innerHTML='<div class="ok">✅ Saved: '+'<b>'+nama+'</b> - '+paparanDariIso(iso)+' ('+jenisShow(jenis)+' - '+diag+') - Age: '+(umur||'-')+' - '+'No. of Days : '+teksHari(iso)+'.'+teksLama+' Current total: '+'<b>'+data.length+'</b><br>📤 Sending to Google Sheet...</div>';
+  let tarikhSimpan=iso;
+  ['nNama','nKp','nTel','nAlamat','nDiagLain','nDarahLain','nUmur'].forEach(id=>{let e=document.getElementById(id); if(e) e.value=''});document.getElementById('nJantina').value='';document.querySelectorAll('input[type=checkbox][name=diagChk],input[type=checkbox][name=darahChk]').forEach(c=>c.checked=false);document.getElementById('nMasa').value='';document.getElementById('nTarikh').value=tarikhSimpan;document.getElementById('boxHariBorang').classList.remove('tunjuk');kiraHariBorang();
+}
+function teksHari(iso){let b=bezaHari(iso);if(b===0)return 'Today';if(b===1)return 'Tomorrow';if(b>1)return b+' days left';return 'Past '+Math.abs(b)+' days'}
+function tapFup(kat,btn){tapisFup=kat;document.querySelectorAll('#fup .chip').forEach(c=>c.classList.remove('on'));if(btn)btn.classList.add('on');renderAll()}
+function padam(i){let nama=data[i]?data[i].nama:'';if(!confirm('Delete record '+nama+' ?')) return;data.splice(i,1); save(); kira(); cari(); renderAll(); kemaskiniRingkasanTarikh(); kemaskiniStatistik();}
+function classifyNCD(diagRaw){
+  let s=' '+(diagRaw||'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ')+' ';
+  // Priority: Diabetes > Hypertension > Hyperlipidemia > Asthma > Others
+  if(s.includes(' DIABET')||s.includes(' DM ')||s.includes(' DM,')||/\bDM\b/.test(s)) return 'Diabetes';
+  if(s.includes(' HYPERTENSION')||s.includes(' HPT ')||s.includes(' HTN ')||/\bHPT\b/.test(s)||/\bHTN\b/.test(s)) return 'Hypertension';
+  if(s.includes(' HYPERLIPIDEMIA')||s.includes(' HLP ')||s.includes(' DLP ')||/\bHLP\b/.test(s)||/\bDLP\b/.test(s)) return 'Hyperlipidemia';
+  if(s.includes(' ASTHMA')||s.includes(' BA ')||s.includes(' COAD ')||/\bBA\b/.test(s)||/\bCOAD\b/.test(s)) return 'Asthma';
+  return 'Others';
+}
+function kemaskiniStatistik(){
+  let tempoh=document.getElementById('statTempoh').value;
+  let bulanVal=document.getElementById('statBulan').value;
+  let tahunVal=document.getElementById('statTahun').value;
+  let jenisGraf=document.getElementById('statJenisGraf').value;
+  let tapis;
+  if(tempoh==='bulan'){
+    if(!bulanVal){ let n=new Date(); bulanVal=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); document.getElementById('statBulan').value=bulanVal; }
+    tapis=data.filter(d=>d.iso && d.iso.slice(0,7)===bulanVal);
+    document.getElementById('statRingkasan').textContent='Period: Month '+bulanVal+' • Total: '+tapis.length+' people';
+  } else {
+    tapis=data.filter(d=>d.iso && d.iso.slice(0,4)===tahunVal);
+    document.getElementById('statRingkasan').textContent='Period: Year '+tahunVal+' • Total: '+tapis.length+' people';
+  }
+  let cDarah=tapis.filter(d=>d.jenis==='Darah').length, cFup=tapis.filter(d=>d.jenis==='F/UP').length, cMO=tapis.filter(d=>d.jenis==='MO').length;
+  let cL=tapis.filter(d=>(d.jantina||'').toUpperCase()==='LELAKI').length, cP=tapis.filter(d=>(d.jantina||'').toUpperCase()==='PEREMPUAN').length, cTidak=tapis.length-cL-cP;
+  let labelUmur=['< 20 Years','20 - 35 Years','36 - 59 Years','60 - 74 Years','> 75 Years','Unknown'];
+  let dataUmur=labelUmur.map(l=>tapis.filter(d=>kumpulanUmur(d.umur)===l).length);
+  // NEW: Follow-up by Category (Follow-up only)
+  let fupOnly=tapis.filter(d=>d.jenis==='F/UP');
+  let followCat={'NCD Patient':0,'Dressing':0,'CBD Insertion':0,'NG Tube Change':0,'Others':0};
+  fupOnly.forEach(d=>{let k=catShow(d.kategori||'Lain-lain'); if(followCat.hasOwnProperty(k)) followCat[k]++; else followCat['Others']++;});
+  // NEW: NCD Diagnosis Breakdown (NCD Patients Only - Follow-up, 1 patient = 1 count, priority)
+  let ncd={'Diabetes':0,'Hypertension':0,'Hyperlipidemia':0,'Asthma':0,'Others':0};
+  fupOnly.filter(d=>d.kategori==='Pesakit NCD').forEach(d=>{ ncd[classifyNCD(d.diagnosis)]++; });
+  document.getElementById('teksJenis').innerHTML='🩸 Blood: <b>'+cDarah+'</b> | 📋 Follow-up: <b>'+cFup+'</b> | 🩺 MO: <b>'+cMO+'</b>';
+  document.getElementById('teksJantina').innerHTML='👨 MALE: <b>'+cL+'</b> | 👩 FEMALE: <b>'+cP+'</b>'+(cTidak?' | ❓ Unknown: <b>'+cTidak+'</b>':'');
+  document.getElementById('teksUmur').innerHTML=labelUmur.map((l,i)=>l+': <b>'+dataUmur[i]+'</b>').join(' &nbsp;|&nbsp; ');
+  document.getElementById('teksFollowCat').innerHTML='NCD Patient: <b>'+followCat['NCD Patient']+'</b> | Dressing: <b>'+followCat['Dressing']+'</b> | CBD Insertion: <b>'+followCat['CBD Insertion']+'</b> | NG Tube Change: <b>'+followCat['NG Tube Change']+'</b> | Others: <b>'+followCat['Others']+'</b>';
+  document.getElementById('teksNCD').innerHTML='Diabetes: <b>'+ncd['Diabetes']+'</b> | Hypertension: <b>'+ncd['Hypertension']+'</b> | Hyperlipidemia: <b>'+ncd['Hyperlipidemia']+'</b> | Asthma: <b>'+ncd['Asthma']+'</b> | Others: <b>'+ncd['Others']+'</b>';
+  function lukis(id, chartLama, labels, values, colors){
+    let ctx=document.getElementById(id); if(!ctx) return chartLama;
+    if(chartLama) chartLama.destroy();
+    let isPie=(jenisGraf==='pie'||jenisGraf==='doughnut');
+    return new Chart(ctx,{type:jenisGraf, data:{labels:labels, datasets:[{label:'Total Patients', data:values, backgroundColor:colors, borderColor:'#fff', borderWidth:2}]}, options:{responsive:true, plugins:{legend:{display:isPie, position:'bottom'}}, scales: isPie?{}:{y:{beginAtZero:true, ticks:{precision:0}}}}});
+  }
+  chartJenis=lukis('chartJenis',chartJenis,['Blood Taking','Follow-up','Medical Officer'],[cDarah,cFup,cMO],['#ef4444','#0b6e4f','#0284c7']);
+  chartJantina=lukis('chartJantina',chartJantina,['MALE','FEMALE','Unknown'],[cL,cP,cTidak],['#0284c7','#ec4899','#9ca3af']);
+  chartUmur=lukis('chartUmur',chartUmur,labelUmur,dataUmur,['#22c55e','#f59e0b','#8b5cf6','#06b6d4','#ef4444','#9ca3af']);
+  chartFollowCat=lukis('chartFollowCat',chartFollowCat,['NCD Patient','Dressing','CBD Insertion','NG Tube Change','Others'],[followCat['NCD Patient'],followCat['Dressing'],followCat['CBD Insertion'],followCat['NG Tube Change'],followCat['Others']],['#0b6e4f','#f97316','#0284c7','#8b5cf6','#9ca3af']);
+  chartNCD=lukis('chartNCD',chartNCD,['Diabetes','Hypertension','Hyperlipidemia','Asthma','Others'],[ncd['Diabetes'],ncd['Hypertension'],ncd['Hyperlipidemia'],ncd['Asthma'],ncd['Others']],['#ef4444','#f59e0b','#22c55e','#0284c7','#9ca3af']);
+}
+function parseSatuFail(wb, asalFail){
+  let keluar=[];
+  wb.SheetNames.forEach(namaSheet=>{
+    let ws=wb.Sheets[namaSheet]; let rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+    let idxHeader=-1, colTarikh=0, colNama=3, colKP=4, colTel=-1, colAlamat=-1, colDiag=-1, colSpes=-1, colCatat=-1, colMasa=-1;
+    for(let i=0;i<rows.length;i++){let r=rows[i].map(x=>String(x||'').toUpperCase().trim());if(r.includes('TARIKH')&&r.some(x=>x.includes('NAMA'))){idxHeader=i;colTarikh=r.indexOf('TARIKH');colNama=r.findIndex(x=>x.includes('NAMA'));colKP=r.findIndex(x=>x.includes('KP'));colTel=r.findIndex(x=>x.includes('TELEPON')||x.includes('TELEFON'));colAlamat=r.findIndex(x=>x.includes('ALAMAT'));colDiag=r.findIndex(x=>x.includes('DIAGNOSIS'));colSpes=r.findIndex(x=>x.includes('SPESIMEN'));colCatat=r.findIndex(x=>x.includes('CATATAN'));colMasa=r.findIndex(x=>x.includes('MASA'));break}}
+    if(idxHeader===-1) return;
+    let jenis=colSpes!==-1?'Darah':'F/UP'; if(colDiag!==-1&&colSpes===-1) jenis='F/UP';
+    let tarikhSemasa='';
+    for(let i=idxHeader+1;i<rows.length;i++){let r=rows[i];if(!r)continue;let c0=r[colTarikh];if(String(c0||'').toUpperCase().trim()==='TARIKH')continue;if(c0!==''&&c0!=null){let f=fmtTarikh(c0);if(f&&f!=='TARIKH')tarikhSemasa=f}
+      let nama=String(r[colNama]||'').trim();if(!nama||namaRosak(nama))continue;if(!tarikhSemasa)continue;let iso=isoDariPaparan(tarikhSemasa);
+      let diag=colDiag!==-1?String(r[colDiag]||'').trim():''; let catat=colCatat!==-1?String(r[colCatat]||'').trim():'';
+      let kpVal=fmtKP(r[colKP]); let u=umurDariKPString(kpVal); let jantinaExcel=jantinaDariKPString(kpVal);
+      keluar.push({tarikh:tarikhSemasa,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:colTel!==-1?String(r[colTel]||'').trim():'',alamat:colAlamat!==-1?String(r[colAlamat]||'').trim():'',diagnosis:diag,spesimen:colSpes!==-1?String(r[colSpes]||'').trim():'',catatan:catat,masa:colMasa!==-1?String(r[colMasa]||'').trim():'',jenis:jenis,kategori:jenis==='F/UP'?tekaKategori(diag,catat):'',fail:asalFail,jantina:jantinaExcel,umur:u===''?'':String(u)});
     }
-    function schoolStatus(d) { for (let y in SCHOOL) { for (let s of SCHOOL[y]) { if (d >= s[1] && d <= s[2]) return s[0]; } } return ''; }
-    function validateDate(el) {
-        let r = isBlocked(el.value);
-        document.getElementById('dateMsg').textContent = r ? 'BLOCKED: ' + r + ' - Sila pilih hari bekerja lain.' : '';
-        let sc = schoolStatus(el.value);
-        document.getElementById('schoolMsg').textContent = sc ? '📚 ' + sc + ' - Klinik BUKA, cuma info sekolah.' : '';
-        if (r) el.value = '';
-    }
-    function autoFromIC() {
-        let ic = document.getElementById('fIC').value.replace(/\D/g, '');
-        if (ic.length >= 12) {
-            let yy = ic.slice(0, 2);
-            let full = (parseInt(yy) <= 26 ? 2000 : 1900) + parseInt(yy);
-            document.getElementById('fAge').value = new Date().getFullYear() - full;
-            let last = parseInt(ic.slice(-1));
-            document.getElementById('fGender').value = (last % 2 === 1 ? 'MALE' : 'FEMALE');
-        }
-    }
-    function openApp() {
-        if (document.getElementById('pinInput').value === PIN) {
-            document.getElementById('pinScreen').classList.add('hidden');
-            document.getElementById('main').classList.remove('hidden');
-            renderAll();
-        } else { document.getElementById('pinMsg').textContent = 'Wrong PIN'; }
-    }
-    function logout() {
-        document.getElementById('main').classList.add('hidden');
-        document.getElementById('pinScreen').classList.remove('hidden');
-        document.getElementById('pinInput').value = '';
-        setTimeout(() => document.getElementById('pinInput').focus(), 100);
-    }
-    function show(v) {
-        let pages = ['home','search','new','all','today','blood','follow','mo','stats','import','owner','calendar'];
-        pages.forEach(x => { let e = document.getElementById('view-' + x); if (e) e.classList.add('hidden'); });
-        document.getElementById('view-' + v).classList.remove('hidden');
-        if (v === 'stats') renderStats(); else if (v === 'calendar') renderCalendar(); else renderAll();
-        window.scrollTo(0, 0);
-    }
-    function saveAppt() {
-        let d = document.getElementById('fDate').value;
-        let b = isBlocked(d);
-        if (!d || b) { alert('Pilih tarikh bekerja yang sah. ' + b); return; }
-        if (!document.getElementById('fName').value || !document.getElementById('fIC').value) { alert('Isi Nama dan No IC'); return; }
-        let rec = { name: document.getElementById('fName').value, ic: document.getElementById('fIC').value, gender: document.getElementById('fGender').value, age: document.getElementById('fAge').value, phone: document.getElementById('fPhone').value, type: document.getElementById('fType').value, date: d, cat: document.getElementById('fCat').value, notes: document.getElementById('fNotes').value };
-        data.push(rec);
-        localStorage.setItem('kkom_data', JSON.stringify(data));
-        document.getElementById('saveMsg').textContent = 'Saved: ' + rec.name + ' - ' + rec.date;
-        renderAll();
-    }
-    function renderAll() {
-        document.getElementById('todayTxt').textContent = new Date().toLocaleDateString('ms-MY');
-        document.getElementById('totalTxt').textContent = data.length;
-        document.getElementById('calInfo').textContent = 'Cuti dikemaskini: ' + (localStorage.getItem('kkom_holiday_lastupdate') || 'Jadual Asal 2027-2035');
-        let today = new Date().toISOString().slice(0, 10);
-        let rows = (arr) => arr.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + r.date + '</td><td>' + r.name + '</td><td>' + r.ic + '</td><td>' + r.gender + '</td><td>' + r.age + '</td><td>' + r.type + '</td><td>' + r.cat + '</td><td><button onclick="delRec(' + data.indexOf(r) + ')">Delete</button></td></tr>').join('');
-        let head = '<table><tr><th>No</th><th>Date</th><th>Name</th><th>IC</th><th>Gender</th><th>Age</th><th>Type</th><th>Category</th><th>Action</th></tr>';
-        document.getElementById('list-all').innerHTML = head + rows(data) + '</table>';
-        document.getElementById('list-today').innerHTML = head + rows(data.filter(r => r.date === today)) + '</table>';
-        document.getElementById('list-blood').innerHTML = head + rows(data.filter(r => r.type.includes('Blood'))) + '</table>';
-        document.getElementById('list-follow').innerHTML = head + rows(data.filter(r => r.type.includes('Follow'))) + '</table>';
-        document.getElementById('list-mo').innerHTML = head + rows(data.filter(r => r.type.includes('Medical'))) + '</table>';
-    }
-    function delRec(i) { if (confirm('Delete?')) { data.splice(i, 1); localStorage.setItem('kkom_data', JSON.stringify(data)); renderAll(); } }
-    function doSearch() {
-        let q = document.getElementById('searchInput').value.toLowerCase();
-        let res = data.filter(r => (r.name + r.ic + r.phone).toLowerCase().includes(q));
-        document.getElementById('searchResult').innerHTML = res.length ? res.map(r => '<div class="card">' + r.name + ' | ' + r.ic + ' | ' + r.date + ' | ' + r.type + '</div>').join('') : 'No result';
-    }
-    function renderStats() {
-        let y = document.getElementById('statYear').value;
-        let filtered = data.filter(r => r.date.startsWith(y));
-        let male = filtered.filter(r => r.gender === 'MALE').length;
-        let female = filtered.filter(r => r.gender === 'FEMALE').length;
-        let blood = filtered.filter(r => r.type.includes('Blood')).length;
-        let fol = filtered.filter(r => r.type.includes('Follow')).length;
-        let mo = filtered.filter(r => r.type.includes('Medical')).length;
-        let cats = {};
-        filtered.forEach(r => { cats[r.cat] = (cats[r.cat] || 0) + 1; });
-        let catRows = Object.keys(cats).map(k => '<tr><td>' + k + '</td><td>' + cats[k] + '</td></tr>').join('');
-        document.getElementById('statsTable').innerHTML = '<h4>Jadual Ringkasan Angka - Tahun ' + y + '</h4><table><tr><th>Kategori</th><th>Bilangan</th></tr><tr><td><b>JUMLAH KESELURUHAN</b></td><td><b>' + filtered.length + '</b></td></tr><tr><td>Blood Taking</td><td>' + blood + '</td></tr><tr><td>Follow-up</td><td>' + fol + '</td></tr><tr><td>Medical Officer</td><td>' + mo + '</td></tr><tr><td>MALE</td><td>' + male + '</td></tr><tr><td>FEMALE</td><td>' + female + '</td></tr>' + catRows + '</table><p>Umur: &lt;18: ' + (filtered.filter(r => parseInt(r.age) < 18).length) + ' | 18-39: ' + (filtered.filter(r => parseInt(r.age) >= 18 && parseInt(r.age) < 40).length) + ' | 40-59: ' + (filtered.filter(r => parseInt(r.age) >= 40 && parseInt(r.age) < 60).length) + ' | 60+: ' + (filtered.filter(r => parseInt(r.age) >= 60).length) + '</p>';
-        drawChart(blood, fol, mo);
-    }
-    function drawChart(a, b, c) {
-        let cv = document.getElementById('chartCanvas');
-        let ctx = cv.getContext('2d');
-        ctx.clearRect(0, 0, 600, 220);
-        ctx.fillStyle = '#0b5ed7'; ctx.fillRect(50, 180 - a * 3, 80, a * 3);
-        ctx.fillStyle = '#198754'; ctx.fillRect(180, 180 - b * 3, 80, b * 3);
-        ctx.fillStyle = '#fd7e14'; ctx.fillRect(310, 180 - c * 3, 80, c * 3);
-        ctx.fillStyle = '#000'; ctx.fillText('Blood ' + a, 50, 200); ctx.fillText('Follow ' + b, 180, 200); ctx.fillText('MO ' + c, 310, 200);
-    }
-    function setOrient(o) { let s = document.createElement('style'); s.innerHTML = '@page{size:A4 ' + (o === 'landscape' ? 'landscape' : 'portrait') + '}'; document.head.appendChild(s); }
-    function exportExcel(id) { let el = document.getElementById(id === 'stats' ? 'statsTable' : id === 'calendar' ? 'calendarTable' : 'list-' + id); let blob = new Blob(['<html><body>' + el.innerHTML + '</body></html>'], { type: 'application/vnd.ms-excel' }); let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'KKOM_' + id + '.xls'; a.click(); }
-    function exportWord(id) { let el = document.getElementById(id === 'stats' ? 'statsTable' : id === 'calendar' ? 'calendarTable' : 'list-' + id); let blob = new Blob(['<html><body>' + el.innerHTML + '</body></html>'], { type: 'application/msword' }); let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'KKOM_' + id + '.doc'; a.click(); }
-    function exportAll() { let blob = new Blob([JSON.stringify(data)], { type: 'application/json' }); let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'KKOM_backup.json'; a.click(); }
-    function changePin() { PIN = document.getElementById('newPin').value; localStorage.setItem('kkom_pin', PIN); alert('PIN Changed'); }
-    function saveOfficialUrl() { OFFICIAL_URL = document.getElementById('officialUrl').value || OFFICIAL_URL; localStorage.setItem('kkom_official_url', OFFICIAL_URL); document.getElementById('officialMsg').textContent = 'URL Rasmi disimpan: ' + OFFICIAL_URL; }
-    async function syncGoogle() {
-        let url = document.getElementById('sheetUrl').value;
-        document.getElementById('syncMsg').textContent = 'Syncing...';
-        try { let res = await fetch(url); let txt = await res.text(); let lines = txt.trim().split('\n'); if (lines.length <= 1) { document.getElementById('syncMsg').textContent = 'Sheet read but 0 rows. Check sheet has data & header.'; return; } document.getElementById('syncMsg').textContent = 'Synced ' + (lines.length - 1) + ' rows.'; } catch (e) { document.getElementById('syncMsg').textContent = 'Sync failed - check URL / permission.'; }
-    }
-    function renderCalendar() {
-        let y = document.getElementById('calYear').value;
-        let h = (HOLIDAYS[y] || []).map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td><span class="pill red">' + r[2] + '</span></td><td>Klinik TUTUP</td></tr>').join('');
-        let s = (SCHOOL[y] || []).map(r => '<tr><td>' + r[1] + ' hingga ' + r[2] + '</td><td>' + r[0] + '</td><td><span class="pill yellow">KPM</span></td><td>' + (r[0].includes('Cuti') ? 'Cuti Sekolah - Klinik BUKA' : 'Sesi Sekolah - Klinik BUKA') + '</td></tr>').join('');
-        document.getElementById('calendarTable').innerHTML = '<h4>A. Cuti Rasmi - Persekutuan + Sarawak Sahaja (' + y + ') - Klinik TUTUP</h4><table><tr><th>Tarikh</th><th>Cuti</th><th>Jenis</th><th>Status Klinik</th></tr>' + h + '</table><h4>B. Sesi Persekolahan & Cuti Sekolah KPM (' + y + ')</h4><table><tr><th>Tarikh</th><th>Sesi</th><th>Sumber</th><th>Status Klinik</th></tr>' + s + '</table>';
-    }
-    async function checkOfficialUpdate() {
-        document.getElementById('calUpdateTxt').textContent = 'Menyemak pengumuman rasmi...';
-        try {
-            let res = await fetch(OFFICIAL_URL);
-            let txt = await res.text();
-            let j = null; try { j = JSON.parse(txt); } catch (e) {}
-            if (j && j.HOLIDAYS) {
-                HOLIDAYS = j.HOLIDAYS; SCHOOL = j.SCHOOL || SCHOOL;
-                localStorage.setItem('kkom_holiday_update', JSON.stringify(j));
-                localStorage.setItem('kkom_holiday_lastupdate', j.updated || new Date().toISOString().slice(0, 10));
-                document.getElementById('calUpdateTxt').textContent = '✅ Kemaskini Rasmi berjaya - Last Update: ' + (j.updated || 'Hari ini');
-                renderCalendar(); renderAll();
-            } else { document.getElementById('calUpdateTxt').textContent = 'ℹ️ Portal rasmi dibuka / format bukan JSON. Guna jadual simpanan dulu.'; window.open(OFFICIAL_URL, '_blank'); }
-        } catch (e) { document.getElementById('calUpdateTxt').textContent = '⚠️ Tiada internet / portal belum respon. Guna jadual simpanan 2027-2035 dulu.'; }
-    }
-    let ys = document.getElementById('statYear');
-    for (let y = 2026; y <= 2035; y++) { let o = document.createElement('option'); o.text = y; o.value = y; ys.appendChild(o); }
-    ys.value = '2026';
-    let cy = document.getElementById('calYear');
-    for (let y = 2027; y <= 2035; y++) { let o = document.createElement('option'); o.text = y; o.value = y; cy.appendChild(o); }
-    cy.value = '2027';
-    document.getElementById('officialUrl').value = OFFICIAL_URL;
-    document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') openApp(); });
-    window.onload = () => { document.getElementById('pinInput').focus(); document.getElementById('todayTxt').textContent = new Date().toLocaleDateString('ms-MY'); };
-</script>
-</body>
-</html>
+  }); return keluar;
+}
+function tambahData(barisBaru){let tambah=0,duplikat=0,ganti=0;barisBaru.forEach(b=>{let samaSebiji=data.some(d=>samaTemujanji(d,b)&&d.iso===b.iso);if(samaSebiji){duplikat++;return}let lamaIdx=data.findIndex(d=>samaTemujanji(d,b)&&d.iso!==b.iso);if(lamaIdx!==-1){if(b.iso>data[lamaIdx].iso){data[lamaIdx]=b;ganti++}else{duplikat++}return}data.push(b); tambah++});return{tambah,duplikat,ganti}}
+function kira(){
+  let hariIni=new Date();let hStr=String(hariIni.getDate()).padStart(2,'0')+'/'+String(hariIni.getMonth()+1).padStart(2,'0')+'/'+hariIni.getFullYear();
+  let esok=new Date(hariIni);esok.setDate(esok.getDate()+1);let eStr=String(esok.getDate()).padStart(2,'0')+'/'+String(esok.getMonth()+1).padStart(2,'0')+'/'+esok.getFullYear();
+  document.getElementById('tTotal').innerText=data.length;
+  document.getElementById('tDarah').innerText=data.filter(d=>d.jenis==='Darah').length;
+  document.getElementById('tFup').innerText=data.filter(d=>d.jenis==='F/UP').length;
+  document.getElementById('tHari').innerText=data.filter(d=>d.tarikh===hStr).length;
+  document.getElementById('tEsok').innerText=data.filter(d=>d.tarikh===eStr).length;
+  let fup=data.filter(d=>d.jenis==='F/UP');let hitung=k=>fup.filter(d=>d.kategori===k).length;
+  document.getElementById('ringkasUlangan').innerHTML=catShow('Pesakit NCD')+': <b>'+hitung('Pesakit NCD')+'</b> &nbsp;|&nbsp; Dressing: <b>'+hitung('Dressing')+'</b> &nbsp;|&nbsp; '+catShow('Pemasangan CBD')+': <b>'+hitung('Pemasangan CBD')+'</b> &nbsp;|&nbsp; '+catShow('Penukaran NG Tube')+': <b>'+hitung('Penukaran NG Tube')+'</b> &nbsp;|&nbsp; '+catShow('Lain-lain')+': <b>'+hitung('Lain-lain')+'</b> &nbsp;|&nbsp; 🩺 MO: <b>'+data.filter(d=>d.jenis==='MO').length+'</b>';
+  document.getElementById('ringkasUtama').innerHTML='Today ('+hStr+'): <b>'+data.filter(d=>d.tarikh===hStr).length+'</b> people. Tomorrow ('+eStr+'): <b>'+data.filter(d=>d.tarikh===eStr).length+'</b> people. Total: '+'<b>'+data.length+'</b>.';
+}
+function buatTable(arr, tunjukKat){
+  if(!arr.length) return 'No data.';
+  let h='<table><tr><th>Date</th><th>Name</th><th>IC No.</th><th>Gender</th><th>Age</th><th>Phone</th><th>Diagnosis / Specimen</th>'+(tunjukKat?'<th>Category</th>':'')+'<th>Address / Notes</th><th>No. of Days :</th><th>🗑️</th></tr>';
+  arr.forEach(r=>{let ri=data.indexOf(r);
+    h+='<tr><td>'+r.tarikh+'</td><td><b>'+r.nama+'</b></td><td>'+r.kp+'</td><td>'+(r.jantina||'-')+'</td><td>'+(r.umur||'-')+'</td><td>'+r.tel+'</td><td>'+(r.diagnosis||r.spesimen||'')+'</td>'+(tunjukKat?'<td>'+catShow(r.kategori||'Lain-lain')+'</td>':'')+'<td>'+[r.alamat,r.catat].filter(Boolean).join(' | ')+'</td><td>'+hariLagi(r.iso)+'</td><td><button class="mini" title="Delete '+r.nama+'" onclick="padam('+ri+')">🗑️</button></td></tr>'});
+  return h+'</table>';
+}
+function renderAll(){
+  let qD=(document.getElementById('cariDarah')?document.getElementById('cariDarah').value.toLowerCase():'');
+  let qF=(document.getElementById('cariFup')?document.getElementById('cariFup').value.toLowerCase():'');
+  let qMO=(document.getElementById('cariMO')?document.getElementById('cariMO').value.toLowerCase():'');
+  let tapisTeks=(d,q)=>{if(!q) return true; return (d.nama+' '+d.kp+' '+d.tel+' '+d.diagnosis+' '+d.spesimen+' '+d.alamat+' '+(d.kategori||'')+' '+(d.jantina||'')).toLowerCase().includes(q)};
+  let darah=data.filter(d=>d.jenis==='Darah'&&tapisTeks(d,qD)).sort((a,b)=>a.iso.localeCompare(b.iso));
+  let fup=data.filter(d=>d.jenis==='F/UP'&&tapisTeks(d,qF)).sort((a,b)=>a.iso.localeCompare(b.iso));
+  let mo=data.filter(d=>d.jenis==='MO'&&tapisTeks(d,qMO)).sort((a,b)=>a.iso.localeCompare(b.iso));
+  let fupTapis=tapisFup?fup.filter(d=>d.kategori===tapisFup):fup;
+  let hariIni=new Date();let hStr=String(hariIni.getDate()).padStart(2,'0')+'/'+String(hariIni.getMonth()+1).padStart(2,'0')+'/'+hariIni.getFullYear();
+  let esok=new Date(hariIni);esok.setDate(esok.getDate()+1);let eStr=String(esok.getDate()).padStart(2,'0')+'/'+String(esok.getMonth()+1).padStart(2,'0')+'/'+esok.getFullYear();
+  let hari=data.filter(d=>d.tarikh===hStr||d.tarikh===eStr).sort((a,b)=>a.iso.localeCompare(b.iso));
+  document.getElementById('infoDarah').innerHTML='Total Blood Taking: '+'<b>'+darah.length+'</b>';
+  document.getElementById('infoFup').innerHTML='Total Follow-up'+(tapisFup?' - '+catShow(tapisFup):'')+': <b>'+fupTapis.length+'</b>';
+  document.getElementById('infoMO').innerHTML='Total Medical Officer: <b>'+mo.length+'</b>';
+  document.getElementById('infoSemua').innerHTML='Total: '+'<b>'+data.length+'</b>';
+  document.getElementById('infoHari').innerHTML='Today ('+hStr+') + Tomorrow ('+eStr+'): <b>'+hari.length+'</b>';
+  document.getElementById('listDarah').innerHTML=buatTable(darah,false);
+  document.getElementById('listFup').innerHTML=buatTable(fupTapis,true);
+  document.getElementById('listMO').innerHTML=buatTable(mo,false);
+  document.getElementById('listSemua').innerHTML=buatTable([...data].sort((a,b)=>a.iso.localeCompare(b.iso)),true);
+  document.getElementById('listHari').innerHTML=buatTable(hari,true);
+}
+function cari(){
+  let q=document.getElementById('q').value.toLowerCase();let ft=document.getElementById('fTarikh').value;
+  let j=data.filter(d=>{let teks=(d.nama+' '+d.kp+' '+d.tel+' '+d.diagnosis+' '+d.spesimen+' '+d.alamat+' '+d.catat+' '+(d.kategori||'')+' '+(d.jantina||'')+' '+d.umur).toLowerCase();if(q && !teks.includes(q)) return false;if(ft && d.iso!==ft) return false;return true}).sort((a,b)=>a.iso.localeCompare(b.iso));
+  document.getElementById('hasilCari').innerHTML='Found: '+'<b>'+j.length+'</b> people';
+  document.getElementById('listCari').innerHTML=q||ft?buatTable(j.slice(0,200),true):'';
+}
+function exportExcel(){
+  if(!data.length) return alert('No data');
+  let rows=[['Date','Name','IC No.','Gender','Age','Phone','Diagnosis','Specimen','Follow-up Category','Address','Notes','Time','No. of Days :','Type']];
+  [...data].sort((a,b)=>a.iso.localeCompare(b.iso)).forEach(d=>rows.push([d.tarikh,d.nama,d.kp,d.jantina||'',d.umur||'',d.tel,d.diagnosis,d.spesimen,catShow(d.kategori||''),d.alamat,d.catat,d.masa,bezaHari(d.iso),jenisShow(d.jenis)]));
+  let ws=XLSX.utils.aoa_to_sheet(rows); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'List'); XLSX.writeFile(wb,'KKOM_TULAI_New.xlsx');
+}
+function handleFile(e,label){let f=e.target.files[0];if(!f)return;document.getElementById('importStatus').innerHTML='⏳ Reading '+label+'...';let rd=new FileReader();rd.onload=function(){try{let wb=XLSX.read(rd.result,{type:'array'});let baris=parseSatuFail(wb,label);let r=tambahData(baris);save();kira();cari();renderAll();kemaskiniRingkasanTarikh();kemaskiniStatistik();document.getElementById('importStatus').innerHTML+='<br>✅ '+label+': Added new '+'<b>'+r.tambah+'</b>, replaced date '+'<b>'+r.ganti+'</b>, duplicate skipped '+'<b>'+r.duplikat+'</b>. Current total: '+'<b>'+data.length+'</b>'}catch(err){document.getElementById('importStatus').innerHTML+='<br>❌ Failed '+label+': '+err.message}};rd.readAsArrayBuffer(f)}
+document.getElementById('failDarah').addEventListener('change',e=>handleFile(e,'Blood'));
+document.getElementById('failFup').addEventListener('change',e=>handleFile(e,'Follow-up'));
+document.getElementById('pinMasuk').addEventListener('keydown',e=>{if(e.key==='Enter') semakPin()});
+document.getElementById('pinBaru').addEventListener('keydown',e=>{if(e.key==='Enter') setPin()});
+document.getElementById('pinBaru2').addEventListener('keydown',e=>{if(e.key==='Enter') tukarPin()});
+semakKunciAwal(); load(); tukarJenis();
+setTimeout(()=>{syncGoogle(false)},1500);
+</script></body></html>
