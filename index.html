@@ -1,432 +1,131 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KLINIK KOMUNITI SUNGAI TULAI - Appointment Records</title>
-<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KKOM - Appointment System</title>
 <style>
-*{box-sizing:border-box}body{font-family:'Segoe UI',Arial;margin:0;background:linear-gradient(180deg,#e8fdf5,#eef2ff);display:flex;min-height:100vh}
-.sidebar{width:235px;flex-shrink:0;background:linear-gradient(180deg,#ffffff,#e0f2fe);padding:16px;position:sticky;top:0;height:100vh;box-shadow:4px 0 20px #0002;overflow-y:auto}
-.sidebar h2{margin:0 0 6px;font-size:20px}.sidebar small{color:#666;display:block;margin-bottom:14px}
-.sidebar button{display:block;width:100%;text-align:left;background:#fff;border:1px solid #e5e7eb;border-left:5px solid #0b6e4f;padding:12px 10px;border-radius:14px;margin-bottom:9px;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #d1d5db;line-height:1.3;transition:.15s}
-.sidebar button:active{transform:translateY(2px);box-shadow:0 1px 0 #d1d5db}.sidebar button.on{background:#0b6e4f;color:#fff;font-weight:bold}.sidebar button.tambah{background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:bold;border:0;box-shadow:0 4px 0 #065f46}.sidebar button.kunci{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:0}
-.main{flex:1;min-width:0}
-header{background:linear-gradient(135deg,#065f46,#0b6e4f,#0284c7,#7c3aed);color:#fff;padding:22px 20px;border-radius:0 0 24px 24px;box-shadow:0 8px 24px #0003;position:relative;overflow:hidden}
-header::after{content:"💊 🩺 ❤️";position:absolute;right:18px;top:14px;font-size:28px;opacity:.35}
-header h1{margin:0;font-size:26px;letter-spacing:.3px;text-shadow:0 2px 0 #0003}header p{margin:6px 0 0;opacity:.95;font-size:15px}
-.jam{margin-top:12px;display:inline-block;background:rgba(255,255,255,.22);padding:10px 16px;border-radius:999px;font-weight:bold;font-size:16px;border:1px solid rgba(255,255,255,.4)}
-.wrap{padding:16px;max-width:100%}
-.cards{display:flex;gap:12px;flex-wrap:wrap}.card{flex:1;min-width:130px;padding:18px 12px;border-radius:20px;text-align:center;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.12),0 12px 24px #0002}
-.card:nth-child(1){background:linear-gradient(135deg,#ec4899,#be185d)}.card:nth-child(2){background:linear-gradient(135deg,#f97316,#ea580c)}.card:nth-child(3){background:linear-gradient(135deg,#8b5cf6,#6d28d9)}.card:nth-child(4){background:linear-gradient(135deg,#06b6d4,#0891b2)}.card:nth-child(5){background:linear-gradient(135deg,#22c55e,#15803d)}
-.card b{font-size:30px;display:block;text-shadow:0 2px 0 #0002}.card span{font-size:13px;opacity:.95}
-.box{background:#fff;padding:18px;border-radius:20px;margin-top:16px;box-shadow:0 6px 0 #e5e7eb,0 10px 24px #0001}
-input,select{padding:11px;font-size:15px;border:2px solid #e5e7eb;border-radius:12px;max-width:100%;background:#f9fafb}
-button.btn{background:linear-gradient(135deg,#0b6e4f,#0284c7);color:#fff;border:0;padding:11px 18px;border-radius:12px;cursor:pointer;font-size:15px;box-shadow:0 4px 0 #065f46}button.btn:active{transform:translateY(2px)}
-button.mini{padding:5px 8px;font-size:16px;border-radius:8px;border:0;cursor:pointer;background:#ef4444;color:#fff}
-button.chip{padding:9px 14px;border-radius:999px;border:2px solid #0b6e4f;background:#fff;color:#0b6e4f;cursor:pointer;font-size:13px;margin:3px}button.chip.on{background:#0b6e4f;color:#fff}
-label{font-weight:bold;font-size:14px;display:block;margin:12px 0 4px}.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:180px}.row input,.row select{width:100%}
-.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{width:100%;min-width:860px;border-collapse:collapse;margin-top:12px}td,th{border:1px solid #e5e7eb;padding:8px 6px;text-align:left;font-size:13px;vertical-align:top}th{background:linear-gradient(135deg,#0b6e4f,#0284c7);color:#fff;white-space:nowrap}
-tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-space:nowrap;width:48px}
-.hide{display:none}.ok{background:#dcfce7;padding:12px;border-radius:12px;margin-top:12px}.warn{background:#fef3c7;padding:12px;border-radius:12px;margin-top:12px}
-.pill{padding:4px 10px;border-radius:999px;font-weight:bold;font-size:12px;white-space:nowrap}.hari-ini{background:#bbf7d0}.esok{background:#fef08a}.dekat{background:#ffedd5}.jauh{background:#e0e7ff}.lepas{background:#fecaca}
-.hari-box{margin-top:8px;padding:12px;border-radius:12px;font-weight:bold;font-size:15px;display:none}.hari-box.tunjuk{display:block}
-.ringkasan-box{margin-top:10px;padding:14px;border-radius:14px;border:2px solid #e5e7eb;background:#fff7ed;display:none;font-size:14px;line-height:1.6}.ringkasan-box.tunjuk{display:block}.ringkasan-box.hijau{background:#f0fdf4;border-color:#86efac}.ringkasan-box.kuning{background:#fefce8;border-color:#fde047}.ringkasan-box.merah{background:#fef2f2;border-color:#fca5a5}.ringkasan-list{max-height:220px;overflow-y:auto;margin-top:8px}.ringkasan-item{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed #e5e7eb;font-size:13px}.ringkasan-item:last-child{border-bottom:0}.ringkasan-nama{flex:1;font-weight:bold}
-.tick-box{border:2px solid #e5e7eb;border-radius:14px;padding:12px;background:#f9fafb;margin-top:4px}
-.tick-box label{font-weight:normal;display:flex;align-items:center;gap:8px;margin:7px 0;font-size:15px;cursor:pointer}
-.tick-box input[type=checkbox]{width:20px;height:20px;accent-color:#0b6e4f;cursor:pointer}
-.tick-box input[type=text]{width:100%;margin-top:6px}
-.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}.stat-grid .box{margin-top:0}.stat-full{grid-column:1/span 2}
-@media(max-width:700px){.stat-grid{grid-template-columns:1fr}.stat-full{grid-column:1}}
-#kunci{position:fixed;inset:0;background:linear-gradient(135deg,#065f46,#0284c7,#7c3aed);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
-.kotakKunci{background:#fff;width:100%;max-width:380px;padding:28px;border-radius:24px;text-align:center;box-shadow:0 20px 50px #0005}
-.kotakKunci input{width:100%;text-align:center;font-size:22px;letter-spacing:8px;margin:14px 0}
-@media(max-width:700px){body{flex-direction:column}.sidebar{width:100%;height:auto;position:relative}.sidebar button{display:inline-block;width:auto}header h1{font-size:21px}header::after{display:none}.jam{font-size:14px}}
-</style></head><body>
-<div id="kunci"><div class="kotakKunci">
-<div style="font-size:48px">🏥</div><h2 style="margin:8px 0 0">KLINIK KOMUNITI<br>SUNGAI TULAI</h2><p style="color:#666;margin:6px 0">Appointment Records<br><span id="jamKunci"></span></p>
-<div id="bahSetPin"><p><b>Set Owner PIN (first time)</b><br><small>Only you know this PIN.</small></p><input id="pinBaru" type="password" inputmode="numeric" placeholder="••••" maxlength="6"><br><button class="btn" onclick="setPin()" style="width:100%;padding:14px">🔒 SET PIN & ENTER</button></div>
-<div id="bahMasukPin" class="hide"><p><b>Enter Owner PIN</b></p><input id="pinMasuk" type="password" inputmode="numeric" placeholder="••••" maxlength="6"><br><button class="btn" onclick="semakPin()" style="width:100%;padding:14px">🔓 OPEN APP</button><p id="salahPin" style="color:red;display:none">❌ Wrong PIN. Owner only.</p></div>
-</div></div>
-<div class="sidebar">
-<h2>☰ MENU</h2><small>👋 Welcome, Owner</small>
-<button class="on" onclick="show('utama',this)">🏠 Home</button>
-<button onclick="show('carian',this)">🔍 Search</button>
-<button class="tambah" onclick="show('tambah',this)">➕ New Appointment</button>
-<button onclick="show('darah',this)">🩸 Blood Taking Appointment</button>
-<button onclick="show('fup',this)">📋 Follow-up Appointment</button>
-<button onclick="show('mo',this)">🩺 Medical Officer Appointment</button>
-<button onclick="show('semua',this)">🗂️ All Records</button>
-<button onclick="show('hari',this)">📅 Today</button>
-<button onclick="show('statistik',this)">📊 Statistik</button>
-<button onclick="show('import',this)">📥 Import / Sync</button>
-<button onclick="show('tetapan',this)">⚙️ Owner Settings</button>
-<button class="kunci" onclick="kunciApp()">🔒 Lock App</button>
-<p id="syncStatusSide" style="font-size:12px;color:#666;text-align:center"></p>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f2f4f7;margin:0;padding:12px;color:#222}
+h1{font-size:22px;text-align:center;margin:6px 0 12px}.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+label{font-weight:700;font-size:13px;display:block;margin:10px 0 4px}input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{flex:1;padding:12px;border:0;border-radius:10px;background:#ddd;font-weight:700;cursor:pointer}
+.tabs button.active{background:#1976d2;color:#fff}.hidden{display:none}
+.checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{font-weight:400;display:flex;gap:6px;align-items:center;margin:0;background:#f5f5f5;padding:8px 10px;border-radius:20px}
+.checks input{width:auto}.btn{background:#1976d2;color:#fff;border:0;padding:13px;border-radius:10px;width:100%;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px}
+.btn2{background:#2e7d32}.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}.bar b{width:150px}.track{flex:1;background:#eee;height:18px;border-radius:10px;overflow:hidden}.fill{height:100%;background:#1976d2}.fill2{background:#ef6c00}.fill3{background:#2e7d32}.fill4{background:#7b1fa2}.fill5{background:#0288d1}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #ddd;padding:7px;text-align:left}th{background:#1976d2;color:#fff}
+.small{font-size:12px;color:#666}canvas{width:100%;height:220px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.bar b{width:110px}}
+</style></head>
+<body>
+<h1>🏥 KKOM - Appointment System</h1>
+<div class="tabs"><button id="t1" class="active" onclick="show(1)">New Appointment</button><button id="t2" onclick="show(2)">Appointments</button><button id="t3" onclick="show(3)">Statistics</button></div>
+
+<!-- FORM -->
+<div id="p1" class="card">
+<h2 style="margin:0">New Appointment</h2>
+<div class="grid">
+<div><label>Date</label><input type="date" id="f_date"></div>
+<div><label>Time</label><select id="f_time"><option value="">-- Select Time --</option><option>8.00 AM</option><option>9.00 AM</option><option>10.00 AM</option><option>11.00 AM</option><option>12.00 PM</option><option>1.00 PM</option><option>2.00 PM</option><option>3.00 PM</option><option>4.00 PM</option><option>5.00 PM</option><option>6.00 PM</option></select></div>
+<div class="full"><label>Name</label><input id="f_name" placeholder="Full name"></div>
+<div><label>IC No.</label><input id="f_ic" placeholder="e.g. 900101-14-1234" maxlength="14"></div>
+<div><label>Phone</label><input id="f_phone" placeholder="Phone number"></div>
+<div><label>Type</label><select id="f_type"><option value="">-- Select Type --</option><option>Follow-up</option><option>New Case</option></select></div>
+<div><label>Category</label><select id="f_cat"><option value="">-- Select Category --</option><option>NCD Patient</option><option>Dressing</option><option>CBD Insertion</option><option>NG Tube Change</option><option>Others</option></select></div>
+<div><label>Gender</label><select id="f_gender"><option value="">-- Select Gender --</option><option>Male</option><option>Female</option></select></div>
+<div><label>Age</label><input id="f_age" placeholder="Auto" readonly></div>
 </div>
-<div class="main">
-<header><h1>🏥 KLINIK KOMUNITI SUNGAI TULAI</h1><p>✨ Appointment Records ✨</p><div class="jam" id="jamAtas">📅 ...</div></header>
-<div class="wrap">
-<div id="utama">
-<div class="cards">
-<div class="card"><b id="tTotal">0</b><span>💖 Total Records</span></div>
-<div class="card"><b id="tDarah">0</b><span>🩸 Blood Taking</span></div>
-<div class="card"><b id="tFup">0</b><span>📋 Follow-up</span></div>
-<div class="card"><b id="tHari">0</b><span>📅 Today</span></div>
-<div class="card"><b id="tEsok">0</b><span>🌤️ Tomorrow</span></div>
+<label>Diagnosis - Tick (can select more than 1)</label>
+<div class="checks">
+<label><input type="checkbox" value="Hypertension" class="dx"> Hypertension</label>
+<label><input type="checkbox" value="Diabetes" class="dx"> Diabetes</label>
+<label><input type="checkbox" value="Hyperlipidemia" class="dx"> Hyperlipidemia</label>
+<label><input type="checkbox" value="Asthma" class="dx"> Asthma</label>
+<label><input type="checkbox" value="Others" class="dx"> OTHERS</label>
 </div>
-<div class="box"><b>📌 Follow-up - By Category</b><p id="ringkasUlangan"></p></div>
-<div class="box"><b>📌 Summary</b><p id="ringkasUtama"></p>
-<button class="btn" onclick="show('carian',document.querySelectorAll('.sidebar button')[3])">🔍 Go to Search →</button> <button class="btn" onclick="show('tambah',document.querySelectorAll('.sidebar button')[4])">➕ New Appointment →</button></div>
-<div class="box" style="text-align:center;color:#666;font-size:13px">❤️ Made specially for Klinik Komuniti Sungai Tulai • Thank you for caring for our patients 🌸</div>
+<label>Other Diagnosis</label><input id="f_otherdx" placeholder="WRITE OTHER DIAGNOSIS HERE...">
+<label>Address / Notes</label><textarea id="f_addr" rows="2" placeholder="Address / Notes"></textarea>
+<button class="btn" onclick="save()">Save Appointment</button>
+<p class="small" id="msg"></p>
 </div>
-<div id="carian" class="hide"><div class="box"><b>🔍 Search</b><p style="color:#666">Search name / IC / phone / diagnosis.</p>
-<input id="q" placeholder="Type name / IC no. / phone / diagnosis..." style="width:100%" oninput="cari()">
-<br><br>
-<label style="display:inline">Appointment Date:</label> <input id="fTarikh" type="date" onchange="cari()"> <button class="btn" onclick="document.getElementById('q').value='';document.getElementById('fTarikh').value='';cari()">🧹 Clear</button>
-<p id="hasilCari">Type to search...</p><div id="listCari" class="scroll"></div></div></div>
-<div id="tambah" class="hide"><div class="box"><b>➕ New Appointment</b><p style="color:#666">Fill in for the next appointment.</p>
-<div style="background:#eff6ff;padding:12px;border-radius:12px;font-size:13px">📌 <b>Date Change Rule:</b> If same patient, same list, same category - but different date, old date will be replaced with new date.</div>
-<div class="row"><div><label>Appointment Date *</label><input id="nTarikh" type="date" onchange="kiraHariBorang()" oninput="kiraHariBorang()">
-<div id="boxHariBorang" class="hari-box">No. of Days : <span id="teksHariBorang"></span></div>
-<div id="ringkasanTarikh" class="ringkasan-box"></div>
-</div><div><label>Add To List *</label><select id="nJenis" onchange="tukarJenis()"><option value="Darah">🩸 Blood Taking Appointment</option><option value="F/UP">📋 Follow-up Appointment</option><option value="MO">🩺 Medical Officer Appointment</option></select></div></div>
-<div id="boxKategori" class="hide"><label>Follow-up Category *</label><select id="nKategori"><option value="Pesakit NCD">NCD Patient</option><option value="Dressing">Dressing</option><option value="Pemasangan CBD">CBD Insertion</option><option value="Penukaran NG Tube">NG Tube Change</option><option value="Lain-lain">Others</option></select></div>
-<div class="row"><div><label>Patient Name *</label><input id="nNama" placeholder="EXAMPLE: ALI AK ABU" style="text-transform:uppercase"></div><div><label>IC No.</label><input id="nKp" placeholder="600101-13-1234" oninput="kiraUmurDariKP()"></div></div>
-<div class="row"><div><label>Jantina (Auto dari No. KP - nombor terakhir)</label><select id="nJantina"><option value="">-- Auto dari KP --</option><option value="LELAKI">LELAKI (Ganjil: 1,3,5,7,9)</option><option value="PEREMPUAN">PEREMPUAN (Genap: 0,2,4,6,8)</option></select></div><div><label>Umur (Auto dari No. KP)</label><input id="nUmur" placeholder="Auto - isi No. KP dulu" readonly style="background:#eef2ff;font-weight:bold"></div></div>
-<div class="row"><div><label>Phone No.</label><input id="nTel" placeholder="013-1234567"></div><div><label>Time *</label><select id="nMasa"><option value="">-- Pilih Masa --</option><option value="8.00 PAGI">8.00 PAGI</option><option value="9.00 PAGI">9.00 PAGI</option><option value="10.00 PAGI">10.00 PAGI</option><option value="11.00 PAGI">11.00 PAGI</option><option value="12.00 TENGAHARI">12.00 TENGAHARI</option><option value="1.00 PETANG">1.00 PETANG</option><option value="2.00 PETANG">2.00 PETANG</option><option value="3.00 PETANG">3.00 PETANG</option><option value="4.00 PETANG">4.00 PETANG</option><option value="5.00 PETANG">5.00 PETANG</option><option value="6.00 PETANG">6.00 PETANG</option></select></div></div>
-<div id="boxDiagnosis"><label>Diagnosis - Tick (boleh pilih lebih dari 1)</label><div class="tick-box"><label><input type="checkbox" name="diagChk" value="HYPERTENSION"> HYPERTENSION</label><label><input type="checkbox" name="diagChk" value="DIABETES MELLITUS"> DIABETES MELLITUS</label><label><input type="checkbox" name="diagChk" value="HYPERLIPIDEMIA"> HYPERLIPIDEMIA</label><label><input type="checkbox" name="diagChk" value="ASTHMA"> ASTHMA</label><label><input type="checkbox" name="diagChk" value="LAIN-LAIN"> LAIN-LAIN</label><input id="nDiagLain" placeholder="Tulis diagnosis lain-lain di sini... (contoh: GOUT, CKD)" style="text-transform:uppercase"></div></div>
-<div id="boxDarahTest" class="hide"><label>Blood Taking - Tick (boleh pilih lebih dari 1)</label><div class="tick-box"><label><input type="checkbox" name="darahChk" value="FLP"> FLP</label><label><input type="checkbox" name="darahChk" value="FBS"> FBS</label><label><input type="checkbox" name="darahChk" value="RFT"> RFT</label><label><input type="checkbox" name="darahChk" value="LFT"> LFT</label><label><input type="checkbox" name="darahChk" value="UFEME"> UFEME</label><label><input type="checkbox" name="darahChk" value="LAIN-LAIN"> LAIN-LAIN</label><input id="nDarahLain" placeholder="Tulis ujian darah lain-lain di sini... (contoh: FBC, HbA1c)" style="text-transform:uppercase"></div></div>
-<div class="row"><div><label>Address / Notes</label><input id="nAlamat" placeholder="RH ... / Notes"></div></div>
-<br><button class="btn" onclick="simpanBaru()" style="padding:14px 28px;font-size:17px">💾 SAVE APPOINTMENT</button> <button class="btn" style="background:#666" onclick="kosongBorang()">🧹 Clear</button>
-<div id="msgTambah"></div>
-</div></div>
-<div id="darah" class="hide"><div class="box"><b>🩸 Blood Taking Appointment</b><p id="infoDarah"></p>
-<input id="cariDarah" placeholder="🔍 Search in Blood Taking - name / IC / phone..." style="width:100%" oninput="renderAll()">
-<div id="listDarah" class="scroll"></div></div></div>
-<div id="fup" class="hide"><div class="box"><b>📋 Follow-up Appointment</b>
-<input id="cariFup" placeholder="🔍 Search in Follow-up - name / IC / phone / diagnosis..." style="width:100%;margin-bottom:8px" oninput="renderAll()">
-<p style="color:#666">Tap to filter by category:</p>
-<button class="chip on" onclick="tapFup('',this)">All</button>
-<button class="chip" onclick="tapFup('Pesakit NCD',this)">NCD Patient</button>
-<button class="chip" onclick="tapFup('Dressing',this)">Dressing</button>
-<button class="chip" onclick="tapFup('Pemasangan CBD',this)">CBD Insertion</button>
-<button class="chip" onclick="tapFup('Penukaran NG Tube',this)">NG Tube Change</button>
-<button class="chip" onclick="tapFup('Lain-lain',this)">Others</button>
-<p id="infoFup"></p><div id="listFup" class="scroll"></div></div></div>
-<div id="mo" class="hide"><div class="box"><b>🩺 Medical Officer Appointment</b><p id="infoMO"></p>
-<input id="cariMO" placeholder="🔍 Search in Medical Officer - name / IC / phone / diagnosis..." style="width:100%" oninput="renderAll()">
-<div id="listMO" class="scroll"></div></div></div>
-<div id="semua" class="hide"><div class="box"><b>🗂️ All Records</b> <button class="btn" onclick="window.print()" style="float:right">🖨️ Print</button> <button class="btn" onclick="exportExcel()" style="float:right;margin-right:8px">📤 Export</button><p id="infoSemua"></p><div id="listSemua" class="scroll"></div></div></div>
-<div id="hari" class="hide"><div class="box"><b>📅 Today & Tomorrow</b><p id="infoHari"></p><div id="listHari" class="scroll"></div></div></div>
-<div id="statistik" class="hide"><div class="box"><b>📊 Statistik - Bulanan & Tahunan</b><p style="color:#666">Pilih bulan / tahun dan jenis graf. Umur & Jantina dikira auto dari No. KP.</p>
-<div class="row"><div><label>Tempoh</label><select id="statTempoh" onchange="kemaskiniStatistik()"><option value="bulan">Bulanan - Pilih Bulan</option><option value="tahun">Tahunan - Pilih Tahun</option></select></div><div><label>Bulan</label><input id="statBulan" type="month" onchange="kemaskiniStatistik()"></div><div><label>Tahun</label><select id="statTahun" onchange="kemaskiniStatistik()"><option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option><option value="2028">2028</option></select></div><div><label>Jenis Graf</label><select id="statJenisGraf" onchange="kemaskiniStatistik()"><option value="bar">Bar Chart</option><option value="pie">Pie Chart</option><option value="line">Line Chart</option><option value="doughnut">Doughnut Chart</option></select></div></div>
-<p id="statRingkasan" style="font-size:15px;font-weight:bold"></p>
-<div class="stat-grid">
-<div class="box"><b>1. Jumlah Ikut Jenis Temujanji</b><canvas id="chartJenis" height="200"></canvas><p id="teksJenis"></p></div>
-<div class="box"><b>2. LELAKI vs PEREMPUAN</b><canvas id="chartJantina" height="200"></canvas><p id="teksJantina"></p></div>
-<div class="box stat-full"><b>3. Pecahan Umur</b><canvas id="chartUmur" height="200"></canvas><p id="teksUmur"></p></div>
+
+<!-- LIST -->
+<div id="p2" class="card hidden">
+<h2 style="margin:0">Appointments</h2>
+<p class="small">Saved locally. Connect to Google Sheet KKOM_SYNC if needed.</p>
+<div style="overflow:auto"><table><thead><tr><th>Date</th><th>Name</th><th>IC</th><th>Phone</th><th>Time</th><th>Type</th><th>Category</th><th>Diagnosis</th><th>Address</th><th>Gender</th><th>Age</th></tr></thead><tbody id="list"></tbody></table></div>
+<button class="btn btn2" onclick="exportCSV()">Export CSV</button>
 </div>
-</div></div>
-<div id="import" class="hide"><div class="box"><b>📥 Import / Sync Google Sheet</b>
-<p>Sync from Google Sheet (KKOM_SYNC) - 1 sheet only.</p>
-<button class="btn" onclick="syncGoogle(true)" style="padding:14px 22px;font-size:16px">🔄 SYNC NOW - Google Sheet KKOM_SYNC</button>
-<p id="syncStatus" style="font-size:14px"></p>
-<hr>
-<p><b>Import Excel (manual):</b></p>
-<p><b>1. Blood Taking File:</b> <input type="file" id="failDarah" accept=".xlsx,.xls"></p>
-<p><b>2. Follow-up File:</b> <input type="file" id="failFup" accept=".xlsx,.xls"></p>
-<p id="importStatus"></p>
-<br><button class="btn" style="background:#dc2626" onclick="if(confirm('Delete all data?')){localStorage.removeItem('kkom_baru_v1');location.reload()}">🗑️ Delete All Data</button>
-</div></div>
-<div id="tetapan" class="hide"><div class="box"><b>⚙️ Owner Settings</b>
-<p style="color:#666">Only you can change this.</p>
-<label>Current PIN</label><input id="pinLama" type="password" placeholder="Old PIN">
-<label>New PIN (4-6 digits)</label><input id="pinBaru2" type="password" placeholder="New PIN">
-<br><br><button class="btn" onclick="tukarPin()">🔑 Change PIN</button> <button class="btn" style="background:#dc2626" onclick="kunciApp()">🔒 Lock App Now</button>
-<p id="msgPin"></p>
-<div style="background:#fef3c7;padding:14px;border-radius:12px;margin-top:14px;font-size:13px;line-height:1.6"><b>📱 How to open on GitHub:</b><br>1. Upload this HTML file to kkom repo on GitHub.<br>2. Settings > Pages > Branch main > Save.<br>3. Open GitHub link - PIN is still required.<br>4. Data follows Google Sheet KKOM_SYNC - press Sync to tally.</div>
-</div></div>
-</div></div>
+
+<!-- STATS -->
+<div id="p3" class="card hidden">
+<h2 style="margin:0">Statistics - Monthly &amp; Yearly</h2>
+<div class="grid"><div><label>Period</label><select id="s_period"><option value="month">Monthly</option><option value="year">Yearly</option></select></div>
+<div><label>Month</label><input type="month" id="s_month"></div>
+<div><label>Year</label><input type="number" id="s_year" value="2026"></div>
+<div><label>Chart Type</label><select id="s_chart"><option>Bar Chart</option><option>Pie Chart</option></select></div></div>
+<button class="btn" onclick="renderStats()">Show Statistics</button>
+
+<h3>Total by Appointment Type</h3><div id="statType"></div>
+<h3>Male vs Female</h3><div id="statGender"></div>
+<h3>Age Breakdown</h3><div id="statAge"></div>
+<h3>Follow-up by Category</h3><div id="statFollowCat"></div><p class="small">NCD Patient / Dressing / CBD Insertion / NG Tube Change / Others - Follow-up only.</p>
+<h3>NCD Diagnosis Breakdown (NCD Patients Only - Follow-up)</h3><div id="statNCD"></div>
+<p class="small">Priority: Diabetes &gt; Hypertension &gt; Hyperlipidemia &gt; Asthma &gt; Others. Each patient counted once only.<br>Example: Hypertension + Hyperlipidemia = Hypertension. Hypertension + Diabetes + Hyperlipidemia = Diabetes.</p>
+</div>
+
 <script>
-let data=[]; let tapisFup=''; let chartJenis=null, chartJantina=null, chartUmur=null;
-let LIMIT_HARI = 15;
-function catShow(c){let m={'Pesakit NCD':'NCD Patient','Pemasangan CBD':'CBD Insertion','Penukaran NG Tube':'NG Tube Change','Lain-lain':'Others','Dressing':'Dressing'};return m[c]||c}
-function jenisShow(j){if(j==='MO') return 'Medical Officer'; if(j==='Darah') return 'Blood Taking'; return 'Follow-up';}
-const SHEET_ID='1zNDJ4N71hNv1dES2pW5IeUUHUK1tubINg0nl7MV8JDs';
-const APPS_URL='https://script.google.com/macros/s/AKfycbxdcSwCSbAsz4KD8sBQcRQkLLgEsJsq9P1mHE4aJtpwHoRkvW9IEoMZ1gn6XzYs_Qhm/exec';
-function hantarKeSheet(obj){ if(!APPS_URL) return; try{ fetch(APPS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(obj)}).catch(()=>{}); }catch(e){} }
-function umurDariKPString(kpRaw){
-  let s=String(kpRaw||'').replace(/[^0-9]/g,''); if(s.length<6) return '';
-  let yy=parseInt(s.slice(0,2),10), mm=parseInt(s.slice(2,4),10), dd=parseInt(s.slice(4,6),10);
-  if(isNaN(yy)||isNaN(mm)||isNaN(dd)||mm<1||mm>12||dd<1||dd>31) return '';
-  let tahunSekarang=new Date().getFullYear(); let yySekarang=tahunSekarang%100;
-  let tahunLahir = yy<=yySekarang ? 2000+yy : 1900+yy;
-  let umur=tahunSekarang-tahunLahir;
-  let hariIni=new Date(); let sudahHariJadi = (hariIni.getMonth()+1>mm) || ((hariIni.getMonth()+1===mm) && hariIni.getDate()>=dd);
-  if(!sudahHariJadi) umur--;
-  return umur;
+let data=JSON.parse(localStorage.getItem('kkom_v2')||'[]');
+document.getElementById('f_date').value=new Date().toISOString().slice(0,10);
+document.getElementById('s_month').value='2026-12';
+function show(n){[1,2,3].forEach(i=>{document.getElementById('p'+i).classList.toggle('hidden',i!==n);document.getElementById('t'+i).classList.toggle('active',i===n)});if(n===2)renderList();if(n===3)renderStats();}
+document.getElementById('f_ic').addEventListener('input',e=>{
+ let v=e.target.value.replace(/\D/g,''); if(v.length>12)v=v.slice(0,12);
+ if(v.length>6)v=v.slice(0,6)+'-'+v.slice(6); if(v.length>9)v=v.slice(0,9)+'-'+v.slice(9);
+ e.target.value=v;
+ let d=v.replace(/\D/g,''); if(d.length>=12){
+   let yy=parseInt(d.slice(0,2)), mm=parseInt(d.slice(2,4)), dd=parseInt(d.slice(4,6));
+   let fullYear=yy<=26?2000+yy:1900+yy; let age=new Date().getFullYear()-fullYear;
+   document.getElementById('f_age').value=age;
+   let last=parseInt(d.slice(-1)); document.getElementById('f_gender').value=(last%2===1)?'Male':'Female';
+ }});
+function save(){
+ let dx=[...document.querySelectorAll('.dx:checked')].map(c=>c.value).join(', ');
+ let row={date:document.getElementById('f_date').value,name:document.getElementById('f_name').value,ic:document.getElementById('f_ic').value,phone:document.getElementById('f_phone').value,time:document.getElementById('f_time').value,type:document.getElementById('f_type').value,cat:document.getElementById('f_cat').value,dx:dx,otherdx:document.getElementById('f_otherdx').value,addr:document.getElementById('f_addr').value,gender:document.getElementById('f_gender').value,age:document.getElementById('f_age').value};
+ if(!row.name||!row.date){document.getElementById('msg').textContent='Please fill Name and Date.';return;}
+ data.push(row); localStorage.setItem('kkom_v2',JSON.stringify(data));
+ document.getElementById('msg').textContent='Saved: '+row.name+' - '+row.type+' / '+row.cat;
+ document.getElementById('f_name').value='';document.getElementById('f_ic').value='';document.getElementById('f_phone').value='';document.getElementById('f_age').value='';document.querySelectorAll('.dx').forEach(c=>c.checked=false);
 }
-function jantinaDariKPString(kpRaw){
-  let s=String(kpRaw||'').replace(/[^0-9]/g,''); if(s.length<12) return '';
-  let last=parseInt(s.slice(-1),10); if(isNaN(last)) return '';
-  return (last%2===1)?'LELAKI':'PEREMPUAN';
+function renderList(){document.getElementById('list').innerHTML=data.map(r=>`<tr><td>${r.date}</td><td>${r.name}</td><td>${r.ic}</td><td>${r.phone}</td><td>${r.time}</td><td>${r.type}</td><td>${r.cat}</td><td>${r.dx} ${r.otherdx||''}</td><td>${r.addr}</td><td>${r.gender}</td><td>${r.age}</td></tr>`).join('')||'<tr><td colspan=11>No data yet</td></tr>';}
+function bars(obj,cls){let max=Math.max(...Object.values(obj),1);return Object.entries(obj).map(([k,v],i)=>`<div class="bar"><b>${k}</b><div class="track"><div class="fill ${cls[i%5]||''}" style="width:${v/max*100}%"></div></div><span>${v}</span></div>`).join('');}
+function renderStats(){
+ let period=document.getElementById('s_period').value, month=document.getElementById('s_month').value, year=document.getElementById('s_year').value;
+ let filtered=data.filter(r=>{if(period==='month')return r.date.startsWith(month);return r.date.startsWith(year);});
+ let byType={},byGender={},byAge={'0-17':0,'18-39':0,'40-59':0,'60+':0,'Unknown':0};
+ let followCat={'NCD Patient':0,'Dressing':0,'CBD Insertion':0,'NG Tube Change':0,'Others':0};
+ let ncd={'Diabetes':0,'Hypertension':0,'Hyperlipidemia':0,'Asthma':0,'Others':0};
+ filtered.forEach(r=>{
+   byType[r.type||'Unknown']=(byType[r.type||'Unknown']||0)+1;
+   byGender[r.gender||'Unknown']=(byGender[r.gender||'Unknown']||0)+1;
+   let a=parseInt(r.age); if(isNaN(a))byAge['Unknown']++; else if(a<18)byAge['0-17']++; else if(a<40)byAge['18-39']++; else if(a<60)byAge['40-59']++; else byAge['60+']++;
+   if(r.type==='Follow-up'){
+     if(followCat.hasOwnProperty(r.cat))followCat[r.cat]++; else followCat['Others']++;
+     // NCD Diagnosis - only NCD Patient category, priority Diabetes > Hypertension > Hyperlipidemia > Asthma > Others
+     if(r.cat==='NCD Patient'){
+       let d=(r.dx||'').toLowerCase();
+       if(d.includes('diabetes'))ncd['Diabetes']++;
+       else if(d.includes('hypertension'))ncd['Hypertension']++;
+       else if(d.includes('hyperlipidemia'))ncd['Hyperlipidemia']++;
+       else if(d.includes('asthma'))ncd['Asthma']++;
+       else ncd['Others']++;
+     }
+   }
+ });
+ document.getElementById('statType').innerHTML=bars(byType,['','fill2','fill3']);
+ document.getElementById('statGender').innerHTML=bars(byGender,['','fill4']);
+ document.getElementById('statAge').innerHTML=bars(byAge,['fill3','fill2','','fill4','fill5']);
+ document.getElementById('statFollowCat').innerHTML=bars(followCat,['','fill2','fill3','fill4','fill5']);
+ document.getElementById('statNCD').innerHTML=bars(ncd,['fill2','','fill3','fill4','fill5']);
 }
-function kiraUmurDariKP(){ let kp=document.getElementById('nKp').value; let umur=umurDariKPString(kp); document.getElementById('nUmur').value = umur===''?'':umur+' TAHUN'; let j=jantinaDariKPString(kp); if(j) document.getElementById('nJantina').value=j; }
-function kumpulanUmur(umur){ if(umur===''||umur==null||isNaN(umur)) return 'Tidak Diketahui'; umur=Number(umur); if(umur<20) return '< 20 Tahun'; if(umur<=35) return '20 - 35 Tahun'; if(umur<=59) return '36 - 59 Tahun'; if(umur<=74) return '60 - 74 Tahun'; return '> 75 Tahun'; }
-function parseCSVteks(teks){
-  let rows=[]; let row=[]; let cur=''; let dalamQuote=false;
-  for(let i=0;i<teks.length;i++){let ch=teks[i];
-    if(dalamQuote){ if(ch==='"'){ if(teks[i+1]==='"'){cur+='"';i++;} else dalamQuote=false; } else cur+=ch; }
-    else { if(ch==='"') dalamQuote=true; else if(ch===','){row.push(cur);cur='';} else if(ch==='\n'){row.push(cur);rows.push(row);row=[];cur='';} else if(ch!=='\r'){cur+=ch;} }
-  }
-  if(cur!==''||row.length){row.push(cur);rows.push(row);}
-  return rows;
-}
-function parseRowsBaru(rows){
-  let keluar=[]; if(!rows||rows.length<1) return keluar;
-  let header=(rows[0]||[]).map(x=>String(x||'').toUpperCase().trim());
-  let cTarikh=header.findIndex(h=>h.includes('TARIKH')||h.includes('DATE'));
-  let cNama=header.findIndex(h=>h.includes('NAMA')||h.includes('NAME'));
-  let cKp=header.findIndex(h=>h.includes('KP')||h.includes('IC'));
-  let cTel=header.findIndex(h=>h.includes('TELEFON')||h.includes('TEL')||h.includes('PHONE'));
-  let cMasa=header.findIndex(h=>h.includes('MASA')||h.includes('TIME'));
-  let cJenis=header.findIndex(h=>h.includes('JENIS')||h.includes('TYPE')||h.includes('LIST'));
-  let cKat=header.findIndex(h=>h.includes('KATEGORI')||h.includes('CATEGORY')||h.includes('PEMBAGI'));
-  let cDiag=header.findIndex(h=>h.includes('DIAGNOSIS')||h.includes('SPESIMEN')||h.includes('SPECIMEN'));
-  let cAlamat=header.findIndex(h=>h.includes('ALAMAT')||h.includes('CATATAN')||h.includes('ADDRESS')||h.includes('NOTES'));
-  let cJantina=header.findIndex(h=>h.includes('JANTINA')||h.includes('GENDER'));
-  let cUmur=header.findIndex(h=>h.includes('UMUR')||h.includes('AGE'));
-  if(cTarikh===-1||cNama===-1) return keluar;
-  for(let i=1;i<rows.length;i++){
-    let r=rows[i]; if(!r) continue;
-    let tarikhRaw=r[cTarikh]; let nama=String(r[cNama]||'').trim();
-    if(!nama||namaRosak(nama)) continue;
-    let tarikh=fmtTarikh(tarikhRaw); if(!tarikh||!tarikh.includes('/')) continue;
-    let iso=isoDariPaparan(tarikh); if(!iso) continue;
-    let jenisRaw=String(r[cJenis]||'').trim().toUpperCase();
-    let jenis='F/UP'; if(jenisRaw.includes('DARAH')||jenisRaw.includes('BLOOD')) jenis='Darah'; else if(jenisRaw.includes('MEDICAL')||jenisRaw.includes('DOKTOR')||jenisRaw==='MO'||jenisRaw.includes('OFFICER')) jenis='MO';
-    let diag=cDiag!==-1?String(r[cDiag]||'').trim():'';
-    let kat=cKat!==-1?String(r[cKat]||'').trim():'';
-    if(jenis==='F/UP'&&!kat) kat=tekaKategori(diag,'');
-    if(jenis!=='F/UP') kat='';
-    let kpVal=cKp!==-1?fmtKP(r[cKp]):'';
-    let jantina=cJantina!==-1?String(r[cJantina]||'').trim().toUpperCase():'';
-    if(!jantina && kpVal) jantina=jantinaDariKPString(kpVal);
-    let umurVal=cUmur!==-1?String(r[cUmur]||'').trim():'';
-    if(!umurVal && kpVal) { let u=umurDariKPString(kpVal); if(u!=='') umurVal=String(u); }
-    keluar.push({tarikh:tarikh,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:cTel!==-1?String(r[cTel]||'').trim():'',alamat:cAlamat!==-1?String(r[cAlamat]||'').trim():'',diagnosis:(jenis==='F/UP'||jenis==='MO')?diag:'',spesimen:jenis==='Darah'?diag:'',catatan:'',masa:cMasa!==-1?String(r[cMasa]||'').trim():'',jenis:jenis,kategori:kat,fail:'Google Sheet KKOM_SYNC',jantina:jantina,umur:umurVal});
-  }
-  return keluar;
-}
-let syncJalan=false;
-async function syncGoogle(manual){
-  if(syncJalan) return; syncJalan=true;
-  let st=document.getElementById('syncStatus'); let side=document.getElementById('syncStatusSide');
-  let msg='⏳ Syncing Google Sheet...';
-  if(st)st.innerHTML=msg; if(side)side.textContent=msg;
-  try{
-    let url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/export?format=csv&gid=0&cache='+Date.now();
-    let res=await fetch(url); if(!res.ok) throw new Error('Sheet tidak dapat dibaca - pastikan Share Anyone can view');
-    let teks=await res.text(); let rows=parseCSVteks(teks); let semua=parseRowsBaru(rows);
-    let r1=tambahData(semua); save(); kira(); cari(); renderAll(); kemaskiniRingkasanTarikh(); kemaskiniStatistik();
-    let now=new Date().toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'});
-    let done='✅ Done! Pulled: '+semua.length+' (new '+r1.tambah+', replaced '+r1.ganti+') • Total: '+data.length+' • '+now;
-    if(semua.length===0) done+='<br><span style="color:red">⚠️ Sheet dibaca tapi 0 baris.</span><br>Header: '+(rows[0]||[]).join(' | ');
-    if(st)st.innerHTML='<div class="ok">'+done+'</div>'; if(side)side.textContent='Last sync: '+now+' • Total: '+data.length;
-    localStorage.setItem('kkom_last_sync',now);
-  }catch(e){ let err='❌ Sync failed: '+e.message; if(st)st.innerHTML='<div class="warn">'+err+'</div>'; if(side)side.textContent=err; }
-  syncJalan=false;
-}
-function jamSemasa(){
-  let n=new Date(); let hariEN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][n.getDay()]; let hari=hariEN;
-  let t=String(n.getDate()).padStart(2,'0')+'/'+String(n.getMonth()+1).padStart(2,'0')+'/'+n.getFullYear();
-  let jam=n.toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-  let s='📅 '+hari+', '+t+'  |  🕐 '+jam;
-  let a=document.getElementById('jamAtas'); if(a) a.textContent=s;
-  let k=document.getElementById('jamKunci'); if(k) k.textContent=s;
-}
-setInterval(jamSemasa,1000); jamSemasa();
-function getPin(){return localStorage.getItem('kkom_pin')||''}
-function semakKunciAwal(){ if(getPin()){document.getElementById('bahSetPin').classList.add('hide');document.getElementById('bahMasukPin').classList.remove('hide')} else{document.getElementById('bahSetPin').classList.remove('hide');document.getElementById('bahMasukPin').classList.add('hide')} }
-function setPin(){ let p=document.getElementById('pinBaru').value.trim(); if(p.length<4){alert('PIN must be 4-6 digits.');return} localStorage.setItem('kkom_pin',p); document.getElementById('kunci').style.display='none'; }
-function semakPin(){ let p=document.getElementById('pinMasuk').value.trim(); if(p===getPin()&&p!==''){document.getElementById('kunci').style.display='none';document.getElementById('salahPin').style.display='none'} else{document.getElementById('salahPin').style.display='block'} }
-function kunciApp(){document.getElementById('kunci').style.display='flex';semakKunciAwal();document.getElementById('pinMasuk').value='';document.getElementById('pinMasuk').focus()}
-function tukarPin(){ let lama=document.getElementById('pinLama').value.trim(); let baru=document.getElementById('pinBaru2').value.trim(); if(lama!==getPin()){document.getElementById('msgPin').innerHTML='<p style="color:red">❌ Old PIN wrong.</p>';return} if(baru.length<4){document.getElementById('msgPin').innerHTML='<p style="color:red">❌ New PIN must be 4-6 digits.</p>';return} localStorage.setItem('kkom_pin',baru); document.getElementById('msgPin').innerHTML='<div class="ok">✅ PIN changed.</div>'; document.getElementById('pinLama').value=''; document.getElementById('pinBaru2').value=''; }
-function show(id,btn){['utama','carian','tambah','darah','fup','mo','semua','hari','statistik','import','tetapan'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==id));document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');renderAll(); if(id==='statistik') kemaskiniStatistik();}
-function save(){try{localStorage.setItem('kkom_baru_v1',JSON.stringify(data))}catch(e){alert('Data too large. Export to Excel for backup.')}}
-function namaRosak(n){let u=n.trim().toUpperCase();return u===''||u==='PH'||u==='BLOOD TAKING'||u.startsWith('PH -')||u.startsWith('PH-')||u==='NAMA PESAKIT'||u==='NAMA'}
-function bezaHari(iso){let hariIni=new Date(); hariIni.setHours(0,0,0,0);let t=new Date(iso+'T00:00:00'); if(isNaN(t)) return 9999;return Math.round((t-hariIni)/86400000)}
-function tekaKategori(diag,catat){let s=((diag||'')+' '+(catat||'')).toUpperCase();if(s.includes('DRESSING')||s.includes('WOUND')||s.includes('LUKA')) return 'Dressing';if(s.includes('CBD')||s.includes('CATHETER')||s.includes('FOLLEY')||s.includes('FOLEY')) return 'Pemasangan CBD';if(s.includes('NG TUBE')||s.includes('NASOGASTRIC')||s.includes(' NGT')||s.includes('NGTUBE')) return 'Penukaran NG Tube';if(s.includes('HPT')||s.includes('DM')||s.includes('DLP')||s.includes('HLP')||s.includes('HTN')||s.includes('DIABET')||s.includes('GOUT')||s.includes('KBB')||s.includes('BA')||s.includes('COAD')) return 'Pesakit NCD';return 'Lain-lain'}
-function samaTemujanji(a,b){let samaOrang = a.nama===b.nama && (a.kp&&b.kp ? a.kp===b.kp : true);return samaOrang && a.jenis===b.jenis && (a.kategori||'')===(b.kategori||'')}
-function load(){try{let s=JSON.parse(localStorage.getItem('kkom_baru_v1'));if(s&&s.length){data=s.filter(d=>!namaRosak(d.nama));data.forEach(d=>{if(d.jenis==='F/UP'&&!d.kategori) d.kategori=tekaKategori(d.diagnosis,d.catat); if(d.jenis!=='F/UP') d.kategori=''; if(d.umur==null) d.umur=''; if(d.jantina==null) d.jantina=''; if(!d.umur && d.kp){let u=umurDariKPString(d.kp); if(u!=='') d.umur=String(u);} if(!d.jantina && d.kp){let j=jantinaDariKPString(d.kp); if(j) d.jantina=j;} });save(); kira(); cari(); renderAll()}}catch(e){}}
-function fmtKP(v){if(v==null||v==='')return'';let s=String(v).replace(/[^0-9]/g,'');if(s.length===12)return s.slice(0,6)+'-'+s.slice(6,8)+'-'+s.slice(8);return String(v).trim()}
-function fmtTarikh(v){if(!v)return'';if(v instanceof Date)return String(v.getDate()).padStart(2,'0')+'/'+String(v.getMonth()+1).padStart(2,'0')+'/'+v.getFullYear();if(typeof v==='number'&&v>40000&&v<60000){let d=new Date(Math.round((v-25569)*86400*1000));return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}let s=String(v).trim();if(s.startsWith('Date(')){let m=s.match(/Date\((\d+),(\d+),(\d+)/);if(m) return String(m[3]).padStart(2,'0')+'/'+String(Number(m[2])+1).padStart(2,'0')+'/'+m[1];}if(typeof v==='string'&&v.includes('-')&&v.split('-').length===3&&v.startsWith('20')){let a=v.split('-');return a[2].slice(0,2)+'/'+a[1]+'/'+a[0]}if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)){let a=s.split('/');return a[0].padStart(2,'0')+'/'+a[1].padStart(2,'0')+'/'+a[2];}return s}
-function isoDariPaparan(p){if(!p)return'';let a=p.split('/');if(a.length!==3)return'';return a[2]+'-'+a[1]+'-'+a[0]}
-function paparanDariIso(iso){if(!iso)return'';let a=iso.split('-');if(a.length!==3)return iso;return a[2]+'/'+a[1]+'/'+a[0]}
-function hariLagi(iso){let beza=bezaHari(iso);if(beza===0) return '<span class="pill hari-ini">Today</span>';if(beza===1) return '<span class="pill esok">Tomorrow • 1 day</span>';if(beza>1 && beza<=7) return '<span class="pill dekat">'+beza+' days left</span>';if(beza>7) return '<span class="pill jauh">'+beza+' days left</span>';return '<span class="pill lepas">Past '+Math.abs(beza)+' days</span>'}
-function kemaskiniRingkasanTarikh(){
-  let box=document.getElementById('ringkasanTarikh'); if(!box) return;
-  let iso=document.getElementById('nTarikh').value;
-  if(!iso){box.classList.remove('tunjuk');box.innerHTML='';return}
-  let senarai=data.filter(d=>d.iso===iso).sort((a,b)=>(a.masa||'').localeCompare(b.masa||'')||a.nama.localeCompare(b.nama));
-  let jDarah=senarai.filter(d=>d.jenis==='Darah').length; let jFup=senarai.filter(d=>d.jenis==='F/UP').length; let jMO=senarai.filter(d=>d.jenis==='MO').length;
-  let total=senarai.length; let papar=paparanDariIso(iso);
-  let status='', kelas='';
-  if(total>=LIMIT_HARI){status='🔴 FULL - Do not add more';kelas='merah'}
-  else if(total>=10){status='🟡 Almost full';kelas='kuning'}
-  else{status='🟢 Still empty';kelas='hijau'}
-  let h='<b>📋 Appointments on '+papar+'</b><br><span style="font-size:22px;font-weight:bold">'+total+' / '+LIMIT_HARI+' people</span> &nbsp; '+status+'<br><span style="font-size:13px;color:#555">🩸 Blood: <b>'+jDarah+'</b> &nbsp;|&nbsp; 📋 Follow-up: <b>'+jFup+'</b> &nbsp;|&nbsp; 🩺 MO: <b>'+jMO+'</b></span>';
-  if(!total){h+='<div style="margin-top:8px;color:#666">No appointments yet on this date.</div>'}
-  else{h+='<div class="ringkasan-list">'+senarai.map((d,i)=>{let label=d.jenis==='Darah'?'🩸 '+(d.spesimen||'Blood'): d.jenis==='MO'?'🩺 '+(d.diagnosis||'MO'): '📋 '+catShow(d.kategori||'Lain-lain')+(d.diagnosis?' - '+d.diagnosis:'');return '<div class="ringkasan-item"><span>'+(i+1)+'.</span><span class="ringkasan-nama">'+d.nama+'</span><span>'+(d.masa||'-')+'</span><span>'+label+'</span></div>'}).join('')+'</div>'}
-  box.className='ringkasan-box tunjuk '+kelas; box.innerHTML=h;
-}
-function kiraHariBorang(){
-  let iso=document.getElementById('nTarikh').value;let box=document.getElementById('boxHariBorang');let teks=document.getElementById('teksHariBorang');
-  kemaskiniRingkasanTarikh();
-  if(!iso){box.classList.remove('tunjuk');return}let beza=bezaHari(iso);box.classList.add('tunjuk');
-  if(beza===0){teks.textContent='Today (0 days)';box.style.background='#bbf7d0'}
-  else if(beza===1){teks.textContent='Tomorrow (1 day left)';box.style.background='#fef08a'}
-  else if(beza>1){teks.textContent=beza+' days left';box.style.background=beza<=7?'#ffedd5':'#e0e7ff'}
-  else {teks.textContent='Past '+Math.abs(beza)+' days';box.style.background='#fecaca';}
-}
-function kumpulTick(namaChk, idLain){
-  let pilih=[]; document.querySelectorAll('input[name="'+namaChk+'"]:checked').forEach(c=>{ if(c.value!=='LAIN-LAIN') pilih.push(c.value); });
-  let lain=document.getElementById(idLain)?document.getElementById(idLain).value.trim().toUpperCase():'';
-  let adaLainTick=document.querySelector('input[name="'+namaChk+'"][value="LAIN-LAIN"]');
-  if(adaLainTick && adaLainTick.checked){ if(lain) pilih.push('LAIN-LAIN: '+lain); else pilih.push('LAIN-LAIN'); }
-  else if(lain){ pilih.push(lain); }
-  return pilih.join(', ');
-}
-function tukarJenis(){let j=document.getElementById('nJenis').value;document.getElementById('boxKategori').classList.toggle('hide',j!=='F/UP');document.getElementById('boxDiagnosis').classList.toggle('hide',j==='Darah');document.getElementById('boxDarahTest').classList.toggle('hide',j!=='Darah');}
-function kosongBorang(){['nNama','nKp','nTel','nAlamat','nDiagLain','nDarahLain','nUmur'].forEach(id=>{let e=document.getElementById(id); if(e) e.value=''});document.getElementById('nJantina').value='';document.querySelectorAll('input[type=checkbox][name=diagChk],input[type=checkbox][name=darahChk]').forEach(c=>c.checked=false);document.getElementById('nMasa').value='';document.getElementById('nTarikh').value='';document.getElementById('msgTambah').innerHTML='';document.getElementById('boxHariBorang').classList.remove('tunjuk');let rb=document.getElementById('ringkasanTarikh');if(rb){rb.classList.remove('tunjuk');rb.innerHTML=''};tukarJenis()}
-function simpanBaru(){
-  let iso=document.getElementById('nTarikh').value;let nama=document.getElementById('nNama').value.trim().toUpperCase();let jenis=document.getElementById('nJenis').value;
-  if(!iso||!nama){document.getElementById('msgTambah').innerHTML='<p style="color:red">❌ Please fill Date and Name first.</p>';return}
-  if(namaRosak(nama)){document.getElementById('msgTambah').innerHTML='<p style="color:red">❌ That name is invalid.</p>';return}
-  let kp=fmtKP(document.getElementById('nKp').value.trim());let tel=document.getElementById('nTel').value.trim();let masa=document.getElementById('nMasa').value;let jantina=document.getElementById('nJantina').value;if(!jantina && kp) jantina=jantinaDariKPString(kp);let umurRaw=umurDariKPString(kp);let umur=umurRaw===''?'':String(umurRaw);
-  let diag=jenis==='Darah'?kumpulTick('darahChk','nDarahLain'):kumpulTick('diagChk','nDiagLain');let alamat=document.getElementById('nAlamat').value.trim();let kat=jenis==='F/UP'?document.getElementById('nKategori').value:'';
-  let baru={tarikh:paparanDariIso(iso),iso:iso,nama:nama,kp:kp,tel:tel,alamat:alamat,diagnosis:(jenis==='F/UP'||jenis==='MO')?diag:'',spesimen:jenis==='Darah'?diag:'',catatan:'',masa:masa,jenis:jenis,kategori:kat,fail:'Key-in Manual',jantina:jantina,umur:umur};
-  let samaSebiji=data.some(d=>samaTemujanji(d,baru)&&d.iso===iso);
-  if(samaSebiji){document.getElementById('msgTambah').innerHTML='<p style="color:red">⚠️ Already exists - same patient, date, list & category.</p>';return}
-  let lama=data.filter(d=>samaTemujanji(d,baru)&&d.iso!==iso);let teksLama='';
-  if(lama.length){teksLama=' Old date '+lama.map(x=>x.tarikh).join(', ')+' deleted & replaced.';data=data.filter(d=>!(samaTemujanji(d,baru)&&d.iso!==iso))}
-  data.push(baru); data.sort((a,b)=>a.iso.localeCompare(b.iso));save(); kira(); cari(); renderAll(); kemaskiniStatistik();
-  hantarKeSheet({tarikh:baru.tarikh,nama:baru.nama,kp:baru.kp,tel:baru.tel,masa:baru.masa,jenis:jenis==='MO'?'Medical Officer Appointment':baru.jenis,kategori:baru.kategori,diagnosis:baru.diagnosis,spesimen:baru.spesimen,alamat:baru.alamat,jantina:baru.jantina,umur:baru.umur});
-  document.getElementById('msgTambah').innerHTML='<div class="ok">✅ Saved: '+'<b>'+nama+'</b> - '+paparanDariIso(iso)+' ('+jenisShow(jenis)+' - '+diag+') - Umur: '+(umur||'-')+' - '+'No. of Days : '+teksHari(iso)+'.'+teksLama+' Current total: '+'<b>'+data.length+'</b><br>📤 Sedang hantar ke Google Sheet...</div>';
-  let tarikhSimpan=iso;
-  ['nNama','nKp','nTel','nAlamat','nDiagLain','nDarahLain','nUmur'].forEach(id=>{let e=document.getElementById(id); if(e) e.value=''});document.getElementById('nJantina').value='';document.querySelectorAll('input[type=checkbox][name=diagChk],input[type=checkbox][name=darahChk]').forEach(c=>c.checked=false);document.getElementById('nMasa').value='';document.getElementById('nTarikh').value=tarikhSimpan;document.getElementById('boxHariBorang').classList.remove('tunjuk');kiraHariBorang();
-}
-function teksHari(iso){let b=bezaHari(iso);if(b===0)return 'Today';if(b===1)return 'Tomorrow';if(b>1)return b+' days left';return 'Past '+Math.abs(b)+' days'}
-function tapFup(kat,btn){tapisFup=kat;document.querySelectorAll('#fup .chip').forEach(c=>c.classList.remove('on'));if(btn)btn.classList.add('on');renderAll()}
-function padam(i){let nama=data[i]?data[i].nama:'';if(!confirm('Delete record '+nama+' ?')) return;data.splice(i,1); save(); kira(); cari(); renderAll(); kemaskiniRingkasanTarikh(); kemaskiniStatistik();}
-function kemaskiniStatistik(){
-  let tempoh=document.getElementById('statTempoh').value;
-  let bulanVal=document.getElementById('statBulan').value;
-  let tahunVal=document.getElementById('statTahun').value;
-  let jenisGraf=document.getElementById('statJenisGraf').value;
-  let tapis;
-  if(tempoh==='bulan'){
-    if(!bulanVal){ let n=new Date(); bulanVal=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); document.getElementById('statBulan').value=bulanVal; }
-    tapis=data.filter(d=>d.iso && d.iso.slice(0,7)===bulanVal);
-    document.getElementById('statRingkasan').textContent='Tempoh: Bulan '+bulanVal+' • Total: '+tapis.length+' orang';
-  } else {
-    tapis=data.filter(d=>d.iso && d.iso.slice(0,4)===tahunVal);
-    document.getElementById('statRingkasan').textContent='Tempoh: Tahun '+tahunVal+' • Total: '+tapis.length+' orang';
-  }
-  let cDarah=tapis.filter(d=>d.jenis==='Darah').length, cFup=tapis.filter(d=>d.jenis==='F/UP').length, cMO=tapis.filter(d=>d.jenis==='MO').length;
-  let cL=tapis.filter(d=>(d.jantina||'').toUpperCase()==='LELAKI').length, cP=tapis.filter(d=>(d.jantina||'').toUpperCase()==='PEREMPUAN').length, cTidak=tapis.length-cL-cP;
-  let labelUmur=['< 20 Tahun','20 - 35 Tahun','36 - 59 Tahun','60 - 74 Tahun','> 75 Tahun','Tidak Diketahui'];
-  let dataUmur=labelUmur.map(l=>tapis.filter(d=>kumpulanUmur(d.umur)===l).length);
-  document.getElementById('teksJenis').innerHTML='🩸 Darah: <b>'+cDarah+'</b> | 📋 Follow-up: <b>'+cFup+'</b> | 🩺 MO: <b>'+cMO+'</b>';
-  document.getElementById('teksJantina').innerHTML='👨 LELAKI: <b>'+cL+'</b> | 👩 PEREMPUAN: <b>'+cP+'</b>'+(cTidak?' | ❓ Tidak Diketahui: <b>'+cTidak+'</b>':'');
-  document.getElementById('teksUmur').innerHTML=labelUmur.map((l,i)=>l+': <b>'+dataUmur[i]+'</b>').join(' &nbsp;|&nbsp; ');
-  function lukis(id, chartLama, labels, values, colors){
-    let ctx=document.getElementById(id); if(!ctx) return chartLama;
-    if(chartLama) chartLama.destroy();
-    let isPie=(jenisGraf==='pie'||jenisGraf==='doughnut');
-    return new Chart(ctx,{type:jenisGraf, data:{labels:labels, datasets:[{label:'Jumlah Pesakit', data:values, backgroundColor:colors, borderColor:'#fff', borderWidth:2}]}, options:{responsive:true, plugins:{legend:{display:isPie, position:'bottom'}}, scales: isPie?{}:{y:{beginAtZero:true, ticks:{precision:0}}}}});
-  }
-  chartJenis=lukis('chartJenis',chartJenis,['Blood Taking','Follow-up','Medical Officer'],[cDarah,cFup,cMO],['#ef4444','#0b6e4f','#0284c7']);
-  chartJantina=lukis('chartJantina',chartJantina,['LELAKI','PEREMPUAN','Tidak Diketahui'],[cL,cP,cTidak],['#0284c7','#ec4899','#9ca3af']);
-  chartUmur=lukis('chartUmur',chartUmur,labelUmur,dataUmur,['#22c55e','#f59e0b','#8b5cf6','#06b6d4','#ef4444','#9ca3af']);
-}
-function parseSatuFail(wb, asalFail){
-  let keluar=[];
-  wb.SheetNames.forEach(namaSheet=>{
-    let ws=wb.Sheets[namaSheet]; let rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
-    let idxHeader=-1, colTarikh=0, colNama=3, colKP=4, colTel=-1, colAlamat=-1, colDiag=-1, colSpes=-1, colCatat=-1, colMasa=-1;
-    for(let i=0;i<rows.length;i++){let r=rows[i].map(x=>String(x||'').toUpperCase().trim());if(r.includes('TARIKH')&&r.some(x=>x.includes('NAMA'))){idxHeader=i;colTarikh=r.indexOf('TARIKH');colNama=r.findIndex(x=>x.includes('NAMA'));colKP=r.findIndex(x=>x.includes('KP'));colTel=r.findIndex(x=>x.includes('TELEPON')||x.includes('TELEFON'));colAlamat=r.findIndex(x=>x.includes('ALAMAT'));colDiag=r.findIndex(x=>x.includes('DIAGNOSIS'));colSpes=r.findIndex(x=>x.includes('SPESIMEN'));colCatat=r.findIndex(x=>x.includes('CATATAN'));colMasa=r.findIndex(x=>x.includes('MASA'));break}}
-    if(idxHeader===-1) return;
-    let jenis=colSpes!==-1?'Darah':'F/UP'; if(colDiag!==-1&&colSpes===-1) jenis='F/UP';
-    let tarikhSemasa='';
-    for(let i=idxHeader+1;i<rows.length;i++){let r=rows[i];if(!r)continue;let c0=r[colTarikh];if(String(c0||'').toUpperCase().trim()==='TARIKH')continue;if(c0!==''&&c0!=null){let f=fmtTarikh(c0);if(f&&f!=='TARIKH')tarikhSemasa=f}
-      let nama=String(r[colNama]||'').trim();if(!nama||namaRosak(nama))continue;if(!tarikhSemasa)continue;let iso=isoDariPaparan(tarikhSemasa);
-      let diag=colDiag!==-1?String(r[colDiag]||'').trim():''; let catat=colCatat!==-1?String(r[colCatat]||'').trim():'';
-      let kpVal=fmtKP(r[colKP]); let u=umurDariKPString(kpVal); let jantinaExcel=jantinaDariKPString(kpVal);
-      keluar.push({tarikh:tarikhSemasa,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:colTel!==-1?String(r[colTel]||'').trim():'',alamat:colAlamat!==-1?String(r[colAlamat]||'').trim():'',diagnosis:diag,spesimen:colSpes!==-1?String(r[colSpes]||'').trim():'',catatan:catat,masa:colMasa!==-1?String(r[colMasa]||'').trim():'',jenis:jenis,kategori:jenis==='F/UP'?tekaKategori(diag,catat):'',fail:asalFail,jantina:jantinaExcel,umur:u===''?'':String(u)});
-    }
-  }); return keluar;
-}
-function tambahData(barisBaru){let tambah=0,duplikat=0,ganti=0;barisBaru.forEach(b=>{let samaSebiji=data.some(d=>samaTemujanji(d,b)&&d.iso===b.iso);if(samaSebiji){duplikat++;return}let lamaIdx=data.findIndex(d=>samaTemujanji(d,b)&&d.iso!==b.iso);if(lamaIdx!==-1){if(b.iso>data[lamaIdx].iso){data[lamaIdx]=b;ganti++}else{duplikat++}return}data.push(b); tambah++});return{tambah,duplikat,ganti}}
-function kira(){
-  let hariIni=new Date();let hStr=String(hariIni.getDate()).padStart(2,'0')+'/'+String(hariIni.getMonth()+1).padStart(2,'0')+'/'+hariIni.getFullYear();
-  let esok=new Date(hariIni);esok.setDate(esok.getDate()+1);let eStr=String(esok.getDate()).padStart(2,'0')+'/'+String(esok.getMonth()+1).padStart(2,'0')+'/'+esok.getFullYear();
-  document.getElementById('tTotal').innerText=data.length;
-  document.getElementById('tDarah').innerText=data.filter(d=>d.jenis==='Darah').length;
-  document.getElementById('tFup').innerText=data.filter(d=>d.jenis==='F/UP').length;
-  document.getElementById('tHari').innerText=data.filter(d=>d.tarikh===hStr).length;
-  document.getElementById('tEsok').innerText=data.filter(d=>d.tarikh===eStr).length;
-  let fup=data.filter(d=>d.jenis==='F/UP');let hitung=k=>fup.filter(d=>d.kategori===k).length;
-  document.getElementById('ringkasUlangan').innerHTML=catShow('Pesakit NCD')+': <b>'+hitung('Pesakit NCD')+'</b> &nbsp;|&nbsp; Dressing: <b>'+hitung('Dressing')+'</b> &nbsp;|&nbsp; '+catShow('Pemasangan CBD')+': <b>'+hitung('Pemasangan CBD')+'</b> &nbsp;|&nbsp; '+catShow('Penukaran NG Tube')+': <b>'+hitung('Penukaran NG Tube')+'</b> &nbsp;|&nbsp; '+catShow('Lain-lain')+': <b>'+hitung('Lain-lain')+'</b> &nbsp;|&nbsp; 🩺 MO: <b>'+data.filter(d=>d.jenis==='MO').length+'</b>';
-  document.getElementById('ringkasUtama').innerHTML='Today ('+hStr+'): <b>'+data.filter(d=>d.tarikh===hStr).length+'</b> people. Tomorrow ('+eStr+'): <b>'+data.filter(d=>d.tarikh===eStr).length+'</b> people. Total: '+'<b>'+data.length+'</b>.';
-}
-function buatTable(arr, tunjukKat){
-  if(!arr.length) return 'No data.';
-  let h='<table><tr><th>Date</th><th>Name</th><th>IC No.</th><th>Jantina</th><th>Umur</th><th>Phone</th><th>Diagnosis / Specimen</th>'+(tunjukKat?'<th>Category</th>':'')+'<th>Address / Notes</th><th>No. of Days :</th><th>🗑️</th></tr>';
-  arr.forEach(r=>{let ri=data.indexOf(r);
-    h+='<tr><td>'+r.tarikh+'</td><td><b>'+r.nama+'</b></td><td>'+r.kp+'</td><td>'+(r.jantina||'-')+'</td><td>'+(r.umur||'-')+'</td><td>'+r.tel+'</td><td>'+(r.diagnosis||r.spesimen||'')+'</td>'+(tunjukKat?'<td>'+catShow(r.kategori||'Lain-lain')+'</td>':'')+'<td>'+[r.alamat,r.catat].filter(Boolean).join(' | ')+'</td><td>'+hariLagi(r.iso)+'</td><td><button class="mini" title="Delete '+r.nama+'" onclick="padam('+ri+')">🗑️</button></td></tr>'});
-  return h+'</table>';
-}
-function renderAll(){
-  let qD=(document.getElementById('cariDarah')?document.getElementById('cariDarah').value.toLowerCase():'');
-  let qF=(document.getElementById('cariFup')?document.getElementById('cariFup').value.toLowerCase():'');
-  let qMO=(document.getElementById('cariMO')?document.getElementById('cariMO').value.toLowerCase():'');
-  let tapisTeks=(d,q)=>{if(!q) return true; return (d.nama+' '+d.kp+' '+d.tel+' '+d.diagnosis+' '+d.spesimen+' '+d.alamat+' '+(d.kategori||'')+' '+(d.jantina||'')).toLowerCase().includes(q)};
-  let darah=data.filter(d=>d.jenis==='Darah'&&tapisTeks(d,qD)).sort((a,b)=>a.iso.localeCompare(b.iso));
-  let fup=data.filter(d=>d.jenis==='F/UP'&&tapisTeks(d,qF)).sort((a,b)=>a.iso.localeCompare(b.iso));
-  let mo=data.filter(d=>d.jenis==='MO'&&tapisTeks(d,qMO)).sort((a,b)=>a.iso.localeCompare(b.iso));
-  let fupTapis=tapisFup?fup.filter(d=>d.kategori===tapisFup):fup;
-  let hariIni=new Date();let hStr=String(hariIni.getDate()).padStart(2,'0')+'/'+String(hariIni.getMonth()+1).padStart(2,'0')+'/'+hariIni.getFullYear();
-  let esok=new Date(hariIni);esok.setDate(esok.getDate()+1);let eStr=String(esok.getDate()).padStart(2,'0')+'/'+String(esok.getMonth()+1).padStart(2,'0')+'/'+esok.getFullYear();
-  let hari=data.filter(d=>d.tarikh===hStr||d.tarikh===eStr).sort((a,b)=>a.iso.localeCompare(b.iso));
-  document.getElementById('infoDarah').innerHTML='Total Blood Taking: '+'<b>'+darah.length+'</b>';
-  document.getElementById('infoFup').innerHTML='Total Follow-up'+(tapisFup?' - '+catShow(tapisFup):'')+': <b>'+fupTapis.length+'</b>';
-  document.getElementById('infoMO').innerHTML='Total Medical Officer: <b>'+mo.length+'</b>';
-  document.getElementById('infoSemua').innerHTML='Total: '+'<b>'+data.length+'</b>';
-  document.getElementById('infoHari').innerHTML='Today ('+hStr+') + Tomorrow ('+eStr+'): <b>'+hari.length+'</b>';
-  document.getElementById('listDarah').innerHTML=buatTable(darah,false);
-  document.getElementById('listFup').innerHTML=buatTable(fupTapis,true);
-  document.getElementById('listMO').innerHTML=buatTable(mo,false);
-  document.getElementById('listSemua').innerHTML=buatTable([...data].sort((a,b)=>a.iso.localeCompare(b.iso)),true);
-  document.getElementById('listHari').innerHTML=buatTable(hari,true);
-}
-function cari(){
-  let q=document.getElementById('q').value.toLowerCase();let ft=document.getElementById('fTarikh').value;
-  let j=data.filter(d=>{let teks=(d.nama+' '+d.kp+' '+d.tel+' '+d.diagnosis+' '+d.spesimen+' '+d.alamat+' '+d.catat+' '+(d.kategori||'')+' '+(d.jantina||'')+' '+d.umur).toLowerCase();if(q && !teks.includes(q)) return false;if(ft && d.iso!==ft) return false;return true}).sort((a,b)=>a.iso.localeCompare(b.iso));
-  document.getElementById('hasilCari').innerHTML='Found: '+'<b>'+j.length+'</b> people';
-  document.getElementById('listCari').innerHTML=q||ft?buatTable(j.slice(0,200),true):'';
-}
-function exportExcel(){
-  if(!data.length) return alert('No data');
-  let rows=[['Date','Name','IC No.','Jantina','Umur','Phone','Diagnosis','Specimen','Follow-up Category','Address','Notes','Time','No. of Days :','Jenis']];
-  [...data].sort((a,b)=>a.iso.localeCompare(b.iso)).forEach(d=>rows.push([d.tarikh,d.nama,d.kp,d.jantina||'',d.umur||'',d.tel,d.diagnosis,d.spesimen,catShow(d.kategori||''),d.alamat,d.catat,d.masa,bezaHari(d.iso),jenisShow(d.jenis)]));
-  let ws=XLSX.utils.aoa_to_sheet(rows); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'List'); XLSX.writeFile(wb,'KKOM_TULAI_New.xlsx');
-}
-function handleFile(e,label){let f=e.target.files[0];if(!f)return;document.getElementById('importStatus').innerHTML='⏳ Reading '+label+'...';let rd=new FileReader();rd.onload=function(){try{let wb=XLSX.read(rd.result,{type:'array'});let baris=parseSatuFail(wb,label);let r=tambahData(baris);save();kira();cari();renderAll();kemaskiniRingkasanTarikh();kemaskiniStatistik();document.getElementById('importStatus').innerHTML+='<br>✅ '+label+': Added new '+'<b>'+r.tambah+'</b>, replaced date '+'<b>'+r.ganti+'</b>, duplicate skipped '+'<b>'+r.duplikat+'</b>. Current total: '+'<b>'+data.length+'</b>'}catch(err){document.getElementById('importStatus').innerHTML+='<br>❌ Failed '+label+': '+err.message}};rd.readAsArrayBuffer(f)}
-document.getElementById('failDarah').addEventListener('change',e=>handleFile(e,'Blood'));
-document.getElementById('failFup').addEventListener('change',e=>handleFile(e,'Follow-up'));
-document.getElementById('pinMasuk').addEventListener('keydown',e=>{if(e.key==='Enter') semakPin()});
-document.getElementById('pinBaru').addEventListener('keydown',e=>{if(e.key==='Enter') setPin()});
-document.getElementById('pinBaru2').addEventListener('keydown',e=>{if(e.key==='Enter') tukarPin()});
-semakKunciAwal(); load(); tukarJenis();
-setTimeout(()=>{syncGoogle(false)},1500);
+function exportCSV(){let h='Date,Name,IC,Phone,Time,Type,Category,Diagnosis,Address,Gender,Age\n';let csv=h+data.map(r=>[r.date,r.name,r.ic,r.phone,r.time,r.type,r.cat,r.dx,r.addr,r.gender,r.age].join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='KKOM.csv';a.click();}
+renderList();
 </script></body></html>
