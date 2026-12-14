@@ -343,8 +343,8 @@ function kemaskiniStatistik(){
     document.getElementById('statRingkasan').textContent='Period: Year '+tahunVal+' • Total: '+tapis.length+' people';
   }
   let cDarah=tapis.filter(d=>d.jenis==='Darah').length, cFup=tapis.filter(d=>d.jenis==='F/UP').length, cMO=tapis.filter(d=>d.jenis==='MO').length;
-  let cL=tapis.filter(d=>(d.jantina||'').toUpperCase()==='LELAKI').length, cP=tapis.filter(d=>(d.jantina||'').toUpperCase()==='PEREMPUAN').length, cTidak=tapis.length-cL-cP;
-  let labelUmur=['< 20 Years','20 - 35 Years','36 - 59 Years','60 - 74 Years','> 75 Years','Unknown'];
+  let cL=tapis.filter(d=>(d.jantina||'').toUpperCase()==='LELAKI').length, cP=tapis.filter(d=>(d.jantina||'').toUpperCase()==='PEREMPUAN').length;
+  let labelUmur=['< 20 Years','20 - 35 Years','36 - 59 Years','60 - 74 Years','> 75 Years'];
   let dataUmur=labelUmur.map(l=>tapis.filter(d=>kumpulanUmur(d.umur)===l).length);
   let fupOnly=tapis.filter(d=>d.jenis==='F/UP');
   let followCat={'NCD Patient':0,'Dressing':0,'CBD Insertion':0,'NG Tube Change':0,'Others':0};
@@ -352,7 +352,7 @@ function kemaskiniStatistik(){
   let ncd={'Diabetes':0,'Hypertension':0,'Hyperlipidemia':0,'Asthma':0,'Others':0};
   fupOnly.filter(d=>d.kategori==='Pesakit NCD').forEach(d=>{ ncd[classifyNCD(d.diagnosis)]++; });
   document.getElementById('teksJenis').innerHTML='🩸 Blood: <b>'+cDarah+'</b> | 📋 Follow-up: <b>'+cFup+'</b> | 🩺 MO: <b>'+cMO+'</b>';
-  document.getElementById('teksJantina').innerHTML='👨 MALE: <b>'+cL+'</b> | 👩 FEMALE: <b>'+cP+'</b>'+(cTidak?' | ❓ Unknown: <b>'+cTidak+'</b>':'');
+  document.getElementById('teksJantina').innerHTML='👨 MALE: <b>'+cL+'</b> | 👩 FEMALE: <b>'+cP+'</b>';
   document.getElementById('teksUmur').innerHTML=labelUmur.map((l,i)=>l+': <b>'+dataUmur[i]+'</b>').join(' &nbsp;|&nbsp; ');
   document.getElementById('teksFollowCat').innerHTML='NCD Patient: <b>'+followCat['NCD Patient']+'</b> | Dressing: <b>'+followCat['Dressing']+'</b> | CBD Insertion: <b>'+followCat['CBD Insertion']+'</b> | NG Tube Change: <b>'+followCat['NG Tube Change']+'</b> | Others: <b>'+followCat['Others']+'</b>';
   document.getElementById('teksNCD').innerHTML='Diabetes: <b>'+ncd['Diabetes']+'</b> | Hypertension: <b>'+ncd['Hypertension']+'</b> | Hyperlipidemia: <b>'+ncd['Hyperlipidemia']+'</b> | Asthma: <b>'+ncd['Asthma']+'</b> | Others: <b>'+ncd['Others']+'</b>';
@@ -363,8 +363,8 @@ function kemaskiniStatistik(){
     return new Chart(ctx,{type:jenisGraf, data:{labels:labels, datasets:[{label:'Total Patients', data:values, backgroundColor:colors, borderColor:'#fff', borderWidth:2}]}, options:{responsive:true, plugins:{legend:{display:isPie, position:'bottom'}}, scales: isPie?{}:{y:{beginAtZero:true, ticks:{precision:0}}}}});
   }
   chartJenis=lukis('chartJenis',chartJenis,['Blood Taking','Follow-up','Medical Officer'],[cDarah,cFup,cMO],['#ef4444','#0b6e4f','#0284c7']);
-  chartJantina=lukis('chartJantina',chartJantina,['MALE','FEMALE','Unknown'],[cL,cP,cTidak],['#0284c7','#ec4899','#9ca3af']);
-  chartUmur=lukis('chartUmur',chartUmur,labelUmur,dataUmur,['#22c55e','#f59e0b','#8b5cf6','#06b6d4','#ef4444','#9ca3af']);
+  chartJantina=lukis('chartJantina',chartJantina,['MALE','FEMALE'],[cL,cP],['#0284c7','#ec4899']);
+  chartUmur=lukis('chartUmur',chartUmur,labelUmur,dataUmur,['#22c55e','#f59e0b','#8b5cf6','#06b6d4','#ef4444']);
   chartFollowCat=lukis('chartFollowCat',chartFollowCat,['NCD Patient','Dressing','CBD Insertion','NG Tube Change','Others'],[followCat['NCD Patient'],followCat['Dressing'],followCat['CBD Insertion'],followCat['NG Tube Change'],followCat['Others']],['#0b6e4f','#f97316','#0284c7','#8b5cf6','#9ca3af']);
   chartNCD=lukis('chartNCD',chartNCD,['Diabetes','Hypertension','Hyperlipidemia','Asthma','Others'],[ncd['Diabetes'],ncd['Hypertension'],ncd['Hyperlipidemia'],ncd['Asthma'],ncd['Others']],['#ef4444','#f59e0b','#22c55e','#0284c7','#9ca3af']);
 }
