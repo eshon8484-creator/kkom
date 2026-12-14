@@ -64,7 +64,6 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
   td:last-child{display:none!important}
   table tr th:last-child,table tr td:last-child{display:none!important}
   .pill{padding:1px 6px!important;font-size:9px!important;border:1px solid #999!important}
-  /* Statistics - muat 1 muka surat portrait */
   #statistik{page:stats}
   #statistik .box{page-break-inside:avoid!important}
   .stat-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:6px!important}
@@ -79,8 +78,8 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 </style></head><body>
 <div id="kunci"><div class="kotakKunci">
 <div style="font-size:48px">🏥</div><h2 style="margin:8px 0 0">KLINIK KOMUNITI<br>SUNGAI TULAI</h2><p style="color:#666;margin:6px 0">Appointment Records<br><span id="jamKunci"></span></p>
-<div id="bahSetPin"><p><b>Set Owner PIN (first time)</b><br><small>Only you know this PIN.</small></p><input id="pinBaru" type="password" inputmode="numeric" placeholder="••••" maxlength="6"><br><button class="btn" onclick="setPin()" style="width:100%;padding:14px">🔒 SET PIN & ENTER</button></div>
-<div id="bahMasukPin" class="hide"><p><b>Enter Owner PIN</b></p><input id="pinMasuk" type="password" inputmode="numeric" placeholder="••••" maxlength="6"><br><button class="btn" onclick="semakPin()" style="width:100%;padding:14px">🔓 OPEN APP</button><p id="salahPin" style="color:red;display:none">❌ Wrong PIN. Owner only.</p></div>
+<div id="bahSetPin"><p><b>Set PIN (first time)</b><br><small>Only you know this PIN.</small></p><input id="pinBaru" type="password" inputmode="numeric" placeholder="••••" maxlength="6" autofocus><br><button class="btn" onclick="setPin()" style="width:100%;padding:14px">🔒 SET PIN & LOGIN</button></div>
+<div id="bahMasukPin" class="hide"><p><b>Enter PIN</b></p><input id="pinMasuk" type="password" inputmode="numeric" placeholder="••••" maxlength="6" autofocus><br><button class="btn" onclick="semakPin()" style="width:100%;padding:14px">🔓 LOGIN</button><p id="salahPin" style="color:red;display:none">❌ Wrong PIN.</p></div>
 </div></div>
 <div class="sidebar">
 <h2>☰ MENU</h2><small>👋 Welcome</small>
@@ -284,10 +283,11 @@ function jamSemasa(){
 }
 setInterval(jamSemasa,1000); jamSemasa();
 function getPin(){return localStorage.getItem('kkom_pin')||''}
-function semakKunciAwal(){ if(getPin()){document.getElementById('bahSetPin').classList.add('hide');document.getElementById('bahMasukPin').classList.remove('hide')} else{document.getElementById('bahSetPin').classList.remove('hide');document.getElementById('bahMasukPin').classList.add('hide')} }
+function fokusPin(){ setTimeout(()=>{ let el=null; if(getPin()){ el=document.getElementById('pinMasuk'); } else { el=document.getElementById('pinBaru'); } if(el){ el.focus(); el.select(); } },50); }
+function semakKunciAwal(){ if(getPin()){document.getElementById('bahSetPin').classList.add('hide');document.getElementById('bahMasukPin').classList.remove('hide')} else{document.getElementById('bahSetPin').classList.remove('hide');document.getElementById('bahMasukPin').classList.add('hide')} fokusPin(); }
 function setPin(){ let p=document.getElementById('pinBaru').value.trim(); if(p.length<4){alert('PIN must be 4-6 digits.');return} localStorage.setItem('kkom_pin',p); document.getElementById('kunci').style.display='none'; }
-function semakPin(){ let p=document.getElementById('pinMasuk').value.trim(); if(p===getPin()&&p!==''){document.getElementById('kunci').style.display='none';document.getElementById('salahPin').style.display='none'} else{document.getElementById('salahPin').style.display='block'} }
-function kunciApp(){document.getElementById('kunci').style.display='flex';semakKunciAwal();document.getElementById('pinMasuk').value='';document.getElementById('pinMasuk').focus()}
+function semakPin(){ let p=document.getElementById('pinMasuk').value.trim(); if(p===getPin()&&p!==''){document.getElementById('kunci').style.display='none';document.getElementById('salahPin').style.display='none'} else{document.getElementById('salahPin').style.display='block'; document.getElementById('pinMasuk').select(); document.getElementById('pinMasuk').focus();} }
+function kunciApp(){document.getElementById('kunci').style.display='flex';semakKunciAwal();document.getElementById('pinMasuk').value='';fokusPin();}
 function tukarPin(){ let lama=document.getElementById('pinLama').value.trim(); let baru=document.getElementById('pinBaru2').value.trim(); if(lama!==getPin()){document.getElementById('msgPin').innerHTML='<p style="color:red">❌ Old PIN wrong.</p>';return} if(baru.length<4){document.getElementById('msgPin').innerHTML='<p style="color:red">❌ New PIN must be 4-6 digits.</p>';return} localStorage.setItem('kkom_pin',baru); document.getElementById('msgPin').innerHTML='<div class="ok">✅ PIN changed.</div>'; document.getElementById('pinLama').value=''; document.getElementById('pinBaru2').value=''; }
 function show(id,btn){['utama','carian','tambah','darah','fup','mo','semua','hari','statistik','import','tetapan'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==id));document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');renderAll(); if(id==='statistik') kemaskiniStatistik();}
 function save(){try{localStorage.setItem('kkom_baru_v1',JSON.stringify(data))}catch(e){alert('Data too large. Export to Excel for backup.')}}
