@@ -17,6 +17,7 @@ header h1{margin:0;font-size:26px;letter-spacing:.3px;text-shadow:0 2px 0 #0003}
 .cards{display:flex;gap:12px;flex-wrap:wrap}.card{flex:1;min-width:130px;padding:18px 12px;border-radius:20px;text-align:center;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.12),0 12px 24px #0002}
 .card:nth-child(1){background:linear-gradient(135deg,#ec4899,#be185d)}.card:nth-child(2){background:linear-gradient(135deg,#f97316,#ea580c)}.card:nth-child(3){background:linear-gradient(135deg,#8b5cf6,#6d28d9)}.card:nth-child(4){background:linear-gradient(135deg,#06b6d4,#0891b2)}.card:nth-child(5){background:linear-gradient(135deg,#22c55e,#15803d)}
 .card b{font-size:30px;display:block;text-shadow:0 2px 0 #0002}.card span{font-size:13px;opacity:.95}
+.card small{font-size:11px;opacity:.9;display:block;margin-top:4px}
 .box{background:#fff;padding:18px;border-radius:20px;margin-top:16px;box-shadow:0 6px 0 #e5e7eb,0 10px 24px #0001}
 input,select{padding:11px;font-size:15px;border:2px solid #e5e7eb;border-radius:12px;max-width:100%;background:#f9fafb}
 button.btn{background:linear-gradient(135deg,#0b6e4f,#0284c7);color:#fff;border:0;padding:11px 18px;border-radius:12px;cursor:pointer;font-size:15px;box-shadow:0 4px 0 #065f46}button.btn:active{transform:translateY(2px)}
@@ -101,11 +102,11 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <div class="wrap">
 <div id="utama">
 <div class="cards">
-<div class="card"><b id="tTotal">0</b><span>💖 Total Records</span></div>
-<div class="card"><b id="tDarah">0</b><span>🩸 Blood Taking</span></div>
-<div class="card"><b id="tFup">0</b><span>📋 Follow-up</span></div>
-<div class="card"><b id="tMO">0</b><span>🩺 MO</span></div>
-<div class="card"><b id="tHari">0</b><span>📅 Today</span></div>
+<div class="card"><b id="tTotal">0</b><span>💖 Total Records Appointment</span><small id="dTotal">-</small></div>
+<div class="card"><b id="tDarah">0</b><span>🩸 Blood Taking Appointment</span><small id="dDarah">-</small></div>
+<div class="card"><b id="tFup">0</b><span>📋 Follow-Up Appointment</span><small id="dFup">-</small></div>
+<div class="card"><b id="tMO">0</b><span>🩺 Medical Officer Appointment</span><small id="dMO">-</small></div>
+<div class="card"><b id="tHari">0</b><span>📅 Appointment For Tomorrow</span><small id="dEsok">-</small></div>
 </div>
 <div class="box"><b>📌 Follow-up - By Category</b><p id="ringkasUlangan"></p></div>
 <div class="box"><b>📌 Summary</b><p id="ringkasUtama"></p><p id="infoAutoPadam" style="font-size:13px;color:#666;margin:6px 0 0"></p>
@@ -426,14 +427,18 @@ function parseSatuFail(wb, asalFail){
 function tambahData(barisBaru){let tambah=0,duplikat=0,ganti=0;barisBaru.forEach(b=>{ if(bezaHari(b.iso)<-7) return; let samaSebiji=data.some(d=>samaTemujanji(d,b)&&d.iso===b.iso);if(samaSebiji){duplikat++;return}let lamaIdx=data.findIndex(d=>samaTemujanji(d,b)&&d.iso!==b.iso);if(lamaIdx!==-1){if(b.iso>data[lamaIdx].iso){data[lamaIdx]=b;ganti++}else{duplikat++}return}data.push(b); tambah++});return{tambah,duplikat,ganti}}
 function kira(){
   let hariIni=new Date();let hStr=String(hariIni.getDate()).padStart(2,'0')+'/'+String(hariIni.getMonth()+1).padStart(2,'0')+'/'+hariIni.getFullYear();
-  document.getElementById('tTotal').innerText=data.length;
-  document.getElementById('tDarah').innerText=data.filter(d=>d.jenis==='Darah').length;
-  document.getElementById('tFup').innerText=data.filter(d=>d.jenis==='F/UP').length;
-  document.getElementById('tMO').innerText=data.filter(d=>d.jenis==='MO').length;
-  document.getElementById('tHari').innerText=data.filter(d=>d.tarikh===hStr).length;
+  let esok=new Date(hariIni);esok.setDate(esok.getDate()+1);let eStr=String(esok.getDate()).padStart(2,'0')+'/'+String(esok.getMonth()+1).padStart(2,'0')+'/'+esok.getFullYear();
+  let hariIniData=data.filter(d=>d.tarikh===hStr);
+  document.getElementById('tTotal').innerText=hariIniData.length;
+  document.getElementById('tDarah').innerText=hariIniData.filter(d=>d.jenis==='Darah').length;
+  document.getElementById('tFup').innerText=hariIniData.filter(d=>d.jenis==='F/UP').length;
+  document.getElementById('tMO').innerText=hariIniData.filter(d=>d.jenis==='MO').length;
+  document.getElementById('tHari').innerText=data.filter(d=>d.tarikh===eStr).length;
+  let setTarikh=(id,txt)=>{let el=document.getElementById(id); if(el) el.textContent=txt;};
+  setTarikh('dTotal','📅 '+hStr); setTarikh('dDarah','📅 '+hStr); setTarikh('dFup','📅 '+hStr); setTarikh('dMO','📅 '+hStr); setTarikh('dEsok','📅 '+eStr);
   let fup=data.filter(d=>d.jenis==='F/UP');let hitung=k=>fup.filter(d=>d.kategori===k).length;
   document.getElementById('ringkasUlangan').innerHTML=catShow('Pesakit NCD')+': <b>'+hitung('Pesakit NCD')+'</b> &nbsp;|&nbsp; Dressing: <b>'+hitung('Dressing')+'</b> &nbsp;|&nbsp; '+catShow('Pemasangan CBD')+': <b>'+hitung('Pemasangan CBD')+'</b> &nbsp;|&nbsp; '+catShow('Penukaran NG Tube')+': <b>'+hitung('Penukaran NG Tube')+'</b> &nbsp;|&nbsp; '+catShow('Lain-lain')+': <b>'+hitung('Lain-lain')+'</b> &nbsp;|&nbsp; 🩺 MO: <b>'+data.filter(d=>d.jenis==='MO').length+'</b>';
-  document.getElementById('ringkasUtama').innerHTML='Today ('+hStr+'): <b>'+data.filter(d=>d.tarikh===hStr).length+'</b> people. Total: '+'<b>'+data.length+'</b>.';
+  document.getElementById('ringkasUtama').innerHTML='Today ('+hStr+'): <b>'+hariIniData.length+'</b> people. Tomorrow ('+eStr+'): <b>'+data.filter(d=>d.tarikh===eStr).length+'</b> people. Total All: '+'<b>'+data.length+'</b>.';
 }
 function buatTable(arr, tunjukKat){
   if(!arr.length) return 'No data.';
