@@ -42,7 +42,44 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 #kunci{position:fixed;inset:0;background:linear-gradient(135deg,#065f46,#0284c7,#7c3aed);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
 .kotakKunci{background:#fff;width:100%;max-width:380px;padding:28px;border-radius:24px;text-align:center;box-shadow:0 20px 50px #0005}
 .kotakKunci input{width:100%;text-align:center;font-size:22px;letter-spacing:8px;margin:14px 0}
-@media(max-width:700px){body{flex-direction:column}.sidebar{width:100%;height:auto;position:relative}.sidebar button{display:inline-block;width:auto}header h1{font-size:21px}header::after{display:none}.jam{font-size:14px}}
+/* ===== FIX HANDPHONE - KEMAS, TAK TERPOTONG ===== */
+@media(max-width:700px){
+  body{flex-direction:column;overflow-x:hidden}
+  .sidebar{width:100%;height:auto;position:relative;padding:12px;overflow-x:hidden}
+  .sidebar button{display:inline-block;width:auto;margin:3px 3px 6px 0;padding:10px 12px;font-size:13px}
+  header{padding:18px 14px 16px;border-radius:0 0 20px 20px}
+  header h1{font-size:19px;line-height:1.35;word-break:break-word}
+  header p{font-size:14px}
+  header::after{display:none}
+  .jam{font-size:13px;padding:8px 12px;max-width:100%;white-space:normal;line-height:1.4;text-align:center}
+  .wrap{padding:10px}
+  .box{padding:14px 12px;border-radius:16px;margin-top:12px;overflow:hidden}
+  .box>b{font-size:16px;line-height:1.4;display:block}
+  .box p{word-break:break-word}
+  /* Button Portrait / Landscape / Export - jangan float, susun bawah tajuk */
+  .box>span{float:none!important;display:flex!important;flex-wrap:wrap;gap:6px;margin-top:10px;width:100%}
+  .box>span button.btn{flex:1 1 auto;padding:9px 10px!important;font-size:13px!important;margin:0!important;white-space:nowrap}
+  .box>span button.btn:last-child{flex-basis:100%}
+  /* Card home - 2 sebaris, kemas */
+  .cards{gap:8px}
+  .card{flex:1 1 calc(50% - 8px);min-width:0;padding:14px 8px}
+  .card b{font-size:24px}
+  .card span{font-size:12px}
+  .card:last-child{flex-basis:100%}
+  /* Borang - 1 lajur penuh */
+  .row{flex-direction:column;gap:0}
+  .row>div{min-width:0;width:100%}
+  input,select{font-size:16px}
+  /* Table - boleh swipe, tak terpotong */
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-left:-12px;margin-right:-12px;padding:0 12px 6px;max-width:calc(100vw - 20px)}
+  .scroll::after{content:"← Swipe untuk tengok sebelah kanan →";display:block;text-align:center;font-size:11px;color:#999;margin-top:6px;white-space:nowrap}
+  table{min-width:780px;margin-top:8px}
+  th,td{font-size:12px;padding:6px 5px}
+  /* Chip follow-up - kemas */
+  button.chip{padding:8px 11px;font-size:12px;margin:2px}
+  /* Butang besar bawah borang - penuh */
+  #tambah .box>button.btn{width:100%;margin-bottom:8px}
+}
 @media print{
   body{display:block!important;background:#fff!important;min-height:0}
   .sidebar,#kunci,button,button.btn,button.mini,button.chip,input,select,label,.tick-box,.hari-box,.ringkasan-box,.hide{display:none!important}
@@ -549,13 +586,7 @@ function gerakPetak(arah){
 document.getElementById('tambah').addEventListener('keydown', function(e){
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='ArrowDown'){
     let t=e.target; if(!t) return;
-    if(t.tagName==='SELECT' && (e.key==='ArrowUp'||e.key==='ArrowDown')){
-      if(!t.closest || !t.closest('#tambah')) return;
-      // Biar dropdown buka dulu kalau baru tekan - kalau dah terbuka, biar browser handle. Kita handle bila Alt tidak ditekan dan dropdown tidak terbuka: gerak petak
-      // Untuk elak keliru, Arrow Up/Down pada SELECT kita gerak petak juga, sebab dropdown boleh buka dengan Alt+Down / Space
-    }
     if(t.tagName==='SELECT' && e.altKey) return;
-    // Jangan kacau typing dalam input text yang perlukan arrow kiri/kanan untuk gerak cursor - hanya gerak bila cursor di hujung
     if(t.tagName==='INPUT' && t.type==='text' && (e.key==='ArrowLeft'||e.key==='ArrowRight')){
       let pos=t.selectionStart||0; let len=(t.value||'').length;
       if(e.key==='ArrowLeft' && pos>0) return;
@@ -565,13 +596,11 @@ document.getElementById('tambah').addEventListener('keydown', function(e){
     e.preventDefault(); gerakPetak(e.key);
   }
   if(e.key==='Tab'){
-    // Biar Tab jalan natural, tapi pastikan fokus tidak keluar dari #tambah bila Shift+Tab di petak pertama / Tab di petak terakhir - loop dalam borang
     let senarai=senaraiPetakTambah(); let idx=senarai.indexOf(document.activeElement);
     if(e.shiftKey && idx===0){ e.preventDefault(); senarai[senarai.length-1].focus(); }
     else if(!e.shiftKey && idx===senarai.length-1){ e.preventDefault(); senarai[0].focus(); }
   }
 });
-// Tekan Enter dalam borang New Appointment = Save
 document.addEventListener('keydown', function(e){
   if(e.key !== 'Enter') return;
   var t = e.target;
