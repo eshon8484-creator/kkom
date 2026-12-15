@@ -2,6 +2,7 @@
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KLINIK KOMUNITI SUNGAI TULAI - Appointment Records</title>
 <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style id="printStyle"></style>
 <style>
 *{box-sizing:border-box}body{font-family:'Segoe UI',Arial;margin:0;background:linear-gradient(180deg,#e8fdf5,#eef2ff);display:flex;min-height:100vh}
 .sidebar{width:235px;flex-shrink:0;background:linear-gradient(180deg,#ffffff,#e0f2fe);padding:16px;position:sticky;top:0;height:100vh;box-shadow:4px 0 20px #0002;overflow-y:auto}
@@ -40,15 +41,13 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 #kunci{position:fixed;inset:0;background:linear-gradient(135deg,#065f46,#0284c7,#7c3aed);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
 .kotakKunci{background:#fff;width:100%;max-width:380px;padding:28px;border-radius:24px;text-align:center;box-shadow:0 20px 50px #0005}
 .kotakKunci input{width:100%;text-align:center;font-size:22px;letter-spacing:8px;margin:14px 0}
-#printModal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:none;align-items:center;justify-content:center;padding:20px}
-#printModal.tunjuk{display:flex}
-.printKotak{background:#fff;width:100%;max-width:380px;padding:22px;border-radius:20px;text-align:center;box-shadow:0 20px 50px #0005}
-.printKotak button{width:100%;margin:6px 0;padding:14px;font-size:16px;border-radius:12px;border:0;cursor:pointer}
 @media(max-width:700px){body{flex-direction:column}.sidebar{width:100%;height:auto;position:relative}.sidebar button{display:inline-block;width:auto}header h1{font-size:21px}header::after{display:none}.jam{font-size:14px}}
 @media print{
   body{display:block!important;background:#fff!important;min-height:0}
-  .sidebar,#kunci,#printModal,button,button.btn,button.mini,button.chip,input,select,label,.tick-box,.hari-box,.ringkasan-box,.hide{display:none!important}
+  .sidebar,#kunci,button,button.btn,button.mini,button.chip,input,select,label,.tick-box,.hari-box,.ringkasan-box,.hide{display:none!important}
   .main{width:100%!important;flex:none!important}
+  .wrap>div{display:none!important}
+  .wrap>div[data-print="1"]{display:block!important}
   header{background:#fff!important;color:#000!important;box-shadow:none!important;border-bottom:2px solid #0b6e4f!important;border-radius:0!important;padding:8px 0 10px!important}
   header::after{display:none!important}
   header h1{color:#000!important;text-shadow:none!important;font-size:20px!important}
@@ -56,21 +55,31 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
   .jam{display:inline-block!important;background:#fff!important;border:1px solid #ccc!important;color:#000!important;font-size:12px!important;padding:4px 10px!important}
   .wrap{padding:0!important;max-width:none!important}
   .cards{display:none!important}
-  .box{background:#fff!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;border-radius:0!important}
+  .box{background:#fff!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;border-radius:0!important;page-break-inside:auto!important}
   .box p{margin:4px 0!important;font-size:12px!important}
   .scroll{overflow:visible!important}
-  table{width:100%!important;min-width:0!important;margin-top:6px!important;font-size:10px!important}
-  th,td{padding:4px 5px!important;font-size:10px!important;border:1px solid #999!important;word-break:break-word}
+  table{width:100%!important;min-width:0!important;margin-top:6px!important;table-layout:auto!important}
+  thead{display:table-header-group!important} tr{page-break-inside:avoid!important;break-inside:avoid!important}
+  th,td{padding:4px 5px!important;line-height:1.3!important;border:1px solid #999!important;word-break:break-word}
   th{background:#0b6e4f!important;color:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
   td:last-child{display:none!important}
   table tr th:last-child,table tr td:last-child{display:none!important}
   .pill{padding:1px 6px!important;font-size:9px!important;border:1px solid #999!important}
-  .stat-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+  #statistik .box{page-break-inside:avoid!important}
+  .stat-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:6px!important}
+  .stat-grid .box{border:1px solid #ccc!important;padding:8px!important;border-radius:8px!important}
+  .stat-grid .box b{font-size:12px!important}
+  .stat-grid .box p{font-size:11px!important}
   .stat-grid canvas{max-height:155px!important;height:155px!important;width:100%!important}
   .stat-grid .stat-full{grid-column:1/span 2!important}
+  .stat-grid .stat-full canvas{max-height:140px!important;height:140px!important}
+  #statRingkasan{font-size:13px!important;margin:4px 0!important}
+  body.print-portrait table{font-size:9px!important}
+  body.print-portrait th,body.print-portrait td{font-size:9px!important;padding:3px 4px!important}
+  body.print-landscape table{font-size:10px!important}
+  body.print-landscape th,body.print-landscape td{font-size:10px!important;padding:4px 5px!important}
 }
 </style></head><body>
-<div id="printModal"><div class="printKotak"><div style="font-size:40px">🖨️</div><h3 style="margin:8px 0 4px">Print - Pilih Orientation</h3><p style="color:#666;font-size:13px;margin:0 0 12px">Hanya table yang awak buka sekarang akan dicetak. Tiada page kosong.</p><button style="background:linear-gradient(135deg,#0b6e4f,#059669);color:#fff" onclick="cetakPilih('portrait')">📄 Portrait - Tegak<br><small style="font-weight:normal">Sesuai senarai pendek / jimat kertas</small></button><button style="background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff" onclick="cetakPilih('landscape')">📄 Landscape - Melintang<br><small style="font-weight:normal">Sesuai table lebar, semua column muat</small></button><button style="background:#e5e7eb" onclick="tutupCetak()">❌ Cancel</button></div></div>
 <div id="kunci"><div class="kotakKunci">
 <div style="font-size:48px">🏥</div><h2 style="margin:8px 0 0">KLINIK KOMUNITI<br>SUNGAI TULAI</h2><p style="color:#666;margin:6px 0">Appointment Records<br><span id="jamKunci"></span></p>
 <div id="bahSetPin"><p><b>Set PIN (first time)</b><br><small>Only you know this PIN.</small></p><input id="pinBaru" type="password" inputmode="numeric" placeholder="••••" maxlength="6" autofocus><br><button class="btn" onclick="setPin()" style="width:100%;padding:14px">🔒 SET PIN & LOGIN</button></div>
@@ -129,10 +138,10 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <br><button class="btn" onclick="simpanBaru()" style="padding:14px 28px;font-size:17px">💾 SAVE APPOINTMENT</button> <button class="btn" style="background:#666" onclick="kosongBorang()">🧹 Clear</button>
 <div id="msgTambah"></div>
 </div></div>
-<div id="darah" class="hide"><div class="box"><b>🩸 Blood Taking Appointment</b> <button class="btn" onclick="bukaCetak()" style="float:right">🖨️ Print</button><p id="infoDarah"></p>
+<div id="darah" class="hide"><div class="box"><b>🩸 Blood Taking Appointment</b> <span style="float:right"><button class="btn" onclick="cetakPilih('portrait')" style="padding:8px 12px;font-size:13px">🖨️ Portrait</button> <button class="btn" onclick="cetakPilih('landscape')" style="padding:8px 12px;font-size:13px">🖨️ Landscape</button></span><p id="infoDarah"></p>
 <input id="cariDarah" placeholder="🔍 Search in Blood Taking - name / IC / phone..." style="width:100%" oninput="renderAll()">
 <div id="listDarah" class="scroll"></div></div></div>
-<div id="fup" class="hide"><div class="box"><b>📋 Follow-up Appointment</b> <button class="btn" onclick="bukaCetak()" style="float:right">🖨️ Print</button>
+<div id="fup" class="hide"><div class="box"><b>📋 Follow-up Appointment</b> <span style="float:right"><button class="btn" onclick="cetakPilih('portrait')" style="padding:8px 12px;font-size:13px">🖨️ Portrait</button> <button class="btn" onclick="cetakPilih('landscape')" style="padding:8px 12px;font-size:13px">🖨️ Landscape</button></span>
 <input id="cariFup" placeholder="🔍 Search in Follow-up - name / IC / phone / diagnosis..." style="width:100%;margin-bottom:8px" oninput="renderAll()">
 <p style="color:#666">Tap to filter by category:</p>
 <button class="chip on" onclick="tapFup('',this)">All</button>
@@ -142,12 +151,12 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <button class="chip" onclick="tapFup('Penukaran NG Tube',this)">NG Tube Change</button>
 <button class="chip" onclick="tapFup('Lain-lain',this)">Others</button>
 <p id="infoFup"></p><div id="listFup" class="scroll"></div></div></div>
-<div id="mo" class="hide"><div class="box"><b>🩺 Medical Officer Appointment</b> <button class="btn" onclick="bukaCetak()" style="float:right">🖨️ Print</button><p id="infoMO"></p>
+<div id="mo" class="hide"><div class="box"><b>🩺 Medical Officer Appointment</b> <span style="float:right"><button class="btn" onclick="cetakPilih('portrait')" style="padding:8px 12px;font-size:13px">🖨️ Portrait</button> <button class="btn" onclick="cetakPilih('landscape')" style="padding:8px 12px;font-size:13px">🖨️ Landscape</button></span><p id="infoMO"></p>
 <input id="cariMO" placeholder="🔍 Search in Medical Officer - name / IC / phone / diagnosis..." style="width:100%" oninput="renderAll()">
 <div id="listMO" class="scroll"></div></div></div>
-<div id="semua" class="hide"><div class="box"><b>🗂️ All Records</b> <button class="btn" onclick="bukaCetak()" style="float:right">🖨️ Print</button> <button class="btn" onclick="exportExcel()" style="float:right;margin-right:8px">📤 Export</button><p id="infoSemua"></p><div id="listSemua" class="scroll"></div></div></div>
-<div id="hari" class="hide"><div class="box"><b>📅 Today & Tomorrow</b> <button class="btn" onclick="bukaCetak()" style="float:right">🖨️ Print</button><p id="infoHari"></p><div id="listHari" class="scroll"></div></div></div>
-<div id="statistik" class="hide"><div class="box"><b>📊 Statistics - Monthly & Yearly</b> <button class="btn" onclick="bukaCetak()" style="float:right">🖨️ Print</button><p style="color:#666">Select month / year and chart type. Age & Gender are calculated automatically from IC No.</p>
+<div id="semua" class="hide"><div class="box"><b>🗂️ All Records</b> <span style="float:right"><button class="btn" onclick="cetakPilih('portrait')" style="padding:8px 12px;font-size:13px">🖨️ Portrait</button> <button class="btn" onclick="cetakPilih('landscape')" style="padding:8px 12px;font-size:13px">🖨️ Landscape</button></span> <button class="btn" onclick="exportExcel()" style="float:right;margin-right:8px">📤 Export</button><p id="infoSemua"></p><div id="listSemua" class="scroll"></div></div></div>
+<div id="hari" class="hide"><div class="box"><b>📅 Today & Tomorrow</b> <span style="float:right"><button class="btn" onclick="cetakPilih('portrait')" style="padding:8px 12px;font-size:13px">🖨️ Portrait</button> <button class="btn" onclick="cetakPilih('landscape')" style="padding:8px 12px;font-size:13px">🖨️ Landscape</button></span><p id="infoHari"></p><div id="listHari" class="scroll"></div></div></div>
+<div id="statistik" class="hide"><div class="box"><b>📊 Statistics - Monthly & Yearly</b> <span style="float:right"><button class="btn" onclick="cetakPilih('portrait')" style="padding:8px 12px;font-size:13px">🖨️ Portrait</button> <button class="btn" onclick="cetakPilih('landscape')" style="padding:8px 12px;font-size:13px">🖨️ Landscape</button></span><p style="color:#666">Select month / year and chart type. Age & Gender are calculated automatically from IC No.</p>
 <div class="row"><div><label>Period</label><select id="statTempoh" onchange="kemaskiniStatistik()"><option value="bulan">Monthly - Select Month</option><option value="tahun">Yearly - Select Year</option></select></div><div><label>Month</label><input id="statBulan" type="month" onchange="kemaskiniStatistik()"></div><div><label>Year</label><select id="statTahun" onchange="kemaskiniStatistik()"><option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option><option value="2028">2028</option></select></div><div><label>Chart Type</label><select id="statJenisGraf" onchange="kemaskiniStatistik()"><option value="bar">Bar Chart</option><option value="pie">Pie Chart</option><option value="line">Line Chart</option><option value="doughnut">Doughnut Chart</option></select></div></div>
 <p id="statRingkasan" style="font-size:15px;font-weight:bold"></p>
 <div class="stat-grid">
@@ -181,30 +190,19 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <script>
 let data=[]; let tapisFup=''; let chartJenis=null, chartJantina=null, chartUmur=null, chartFollowCat=null, chartNCD=null;
 let LIMIT_HARI = 15;
-function bukaCetak(){document.getElementById('printModal').classList.add('tunjuk')}
-function tutupCetak(){document.getElementById('printModal').classList.remove('tunjuk')}
 function cetakPilih(orient){
-  tutupCetak();
+  document.body.classList.remove('print-portrait','print-landscape');
+  document.body.classList.add('print-'+orient);
+  let st=document.getElementById('printStyle');
+  if(orient==='portrait'){ st.textContent='@page{size:A4 portrait;margin:10mm}'; }
+  else{ st.textContent='@page{size:A4 landscape;margin:10mm}'; }
+  document.querySelectorAll('.wrap>div').forEach(d=>d.removeAttribute('data-print'));
   let aktif=null;
-  ['darah','fup','mo','semua','hari','carian','statistik'].forEach(id=>{let el=document.getElementById(id); if(el && !el.classList.contains('hide')) aktif=el;});
-  if(!aktif){ window.print(); return; }
-  if(aktif.id==='statistik'){ document.body.classList.remove('print-portrait','print-landscape'); document.body.classList.add('print-'+orient); setTimeout(()=>{window.print()},150); return; }
-  let box=aktif.querySelector('.box');
-  if(!box){ window.print(); return; }
-  let clone=box.cloneNode(true);
-  clone.querySelectorAll('button,input,select,label').forEach(e=>e.remove());
-  clone.querySelectorAll('table tr th:last-child, table tr td:last-child').forEach(e=>e.remove());
-  let tajuk=(box.querySelector('b')?box.querySelector('b').textContent:'Appointment Records');
-  let info=(box.querySelector('p')?box.querySelector('p').textContent:'');
-  let jam=document.getElementById('jamAtas')?document.getElementById('jamAtas').textContent:'';
-  let w=window.open('','_blank');
-  if(!w){ alert('Please allow pop-up for this site to print.'); window.print(); return; }
-  let saiz = orient==='portrait' ? 'A4 portrait' : 'A4 landscape';
-  let fsize = orient==='portrait' ? '9px' : '10px';
-  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+tajuk+'</title><style>@page{size:'+saiz+';margin:10mm}body{font-family:Arial;margin:0;font-size:'+fsize+'}h2{margin:0 0 2px;font-size:18px}h2+p{margin:0 0 8px;color:#333;font-size:12px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #999;padding:4px 5px;text-align:left;font-size:'+fsize+';line-height:1.3}th{background:#0b6e4f;color:#fff}.pill{padding:1px 6px;border:1px solid #999;border-radius:999px;font-size:9px}thead{display:table-header-group}tr{page-break-inside:avoid}</style></head><body><h2>🏥 KLINIK KOMUNITI SUNGAI TULAI</h2><p>'+tajuk+' | '+info+' | '+jam+'</p>'+clone.innerHTML+'<p style="font-size:11px;color:#666;margin-top:10px">Printed from KKOM Appointment Records</p></body></html>');
-  w.document.close(); w.focus();
-  setTimeout(()=>{w.print();},400);
+  ['darah','fup','mo','semua','hari','carian','statistik','utama'].forEach(id=>{let el=document.getElementById(id); if(el && !el.classList.contains('hide')) aktif=el;});
+  if(aktif) aktif.setAttribute('data-print','1');
+  setTimeout(()=>{window.print()},100);
 }
+window.addEventListener('afterprint',()=>{document.querySelectorAll('.wrap>div').forEach(d=>d.removeAttribute('data-print'));});
 function catShow(c){let m={'Pesakit NCD':'NCD Patient','Pemasangan CBD':'CBD Insertion','Penukaran NG Tube':'NG Tube Change','Lain-lain':'Others','Dressing':'Dressing'};return m[c]||c}
 function normalKategori(k){let s=String(k||'').trim();let m={'NCD Patient':'Pesakit NCD','Pesakit NCD':'Pesakit NCD','CBD Insertion':'Pemasangan CBD','Pemasangan CBD':'Pemasangan CBD','NG Tube Change':'Penukaran NG Tube','Penukaran NG Tube':'Penukaran NG Tube','Others':'Lain-lain','Lain-lain':'Lain-lain','Dressing':'Dressing','Medical Officer Appointment':'','Blood Taking Appointment':''};if(m.hasOwnProperty(s)) return m[s];return s}
 function normalJantina(j){let s=String(j||'').trim().toUpperCase();if(s==='LELAKI'||s==='MALE'||s==='M') return 'MALE';if(s==='PEREMPUAN'||s==='FEMALE'||s==='F') return 'FEMALE';return s}
