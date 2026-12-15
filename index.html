@@ -483,6 +483,19 @@ document.getElementById('failFup').addEventListener('change',e=>handleFile(e,'Fo
 document.getElementById('pinMasuk').addEventListener('keydown',e=>{if(e.key==='Enter') semakPin()});
 document.getElementById('pinBaru').addEventListener('keydown',e=>{if(e.key==='Enter') setPin()});
 document.getElementById('pinBaru2').addEventListener('keydown',e=>{if(e.key==='Enter') tukarPin()});
+// Tekan Enter dalam borang New Appointment = Save
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Enter') return;
+  var t = e.target;
+  if(!t || !t.closest) return;
+  if(!t.closest('#tambah')) return;
+  if(document.getElementById('tambah').classList.contains('hide')) return;
+  if(t.tagName === 'TEXTAREA') return;
+  if(t.type === 'checkbox') return;
+  if(t.tagName === 'BUTTON') return;
+  e.preventDefault();
+  simpanBaru();
+});
 semakKunciAwal(); load(); tukarJenis();
 setTimeout(()=>{syncGoogle(false)},1500);
 </script></body></html>
