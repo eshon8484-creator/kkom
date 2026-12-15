@@ -187,6 +187,9 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 let data=[]; let tapisFup=''; let chartJenis=null, chartJantina=null, chartUmur=null, chartFollowCat=null, chartNCD=null;
 let LIMIT_HARI = 15;
 function catShow(c){let m={'Pesakit NCD':'NCD Patient','Pemasangan CBD':'CBD Insertion','Penukaran NG Tube':'NG Tube Change','Lain-lain':'Others','Dressing':'Dressing'};return m[c]||c}
+function normalKategori(k){let s=String(k||'').trim();let m={'NCD Patient':'Pesakit NCD','Pesakit NCD':'Pesakit NCD','CBD Insertion':'Pemasangan CBD','Pemasangan CBD':'Pemasangan CBD','NG Tube Change':'Penukaran NG Tube','Penukaran NG Tube':'Penukaran NG Tube','Others':'Lain-lain','Lain-lain':'Lain-lain','Dressing':'Dressing','Medical Officer Appointment':'','Blood Taking Appointment':''};if(m.hasOwnProperty(s)) return m[s];return s}
+function fmtTel(v){let s=String(v||'').replace(/[^0-9]/g,'');if(!s) return String(v||'').trim();if(s.length>=9&&s.length<=10&&s.charAt(0)==='1') s='0'+s;if(s.length===11&&s.startsWith('011')) return s.slice(0,3)+'-'+s.slice(3);if(s.length===10&&s.startsWith('01')) return s.slice(0,3)+'-'+s.slice(3);return s}
+function bersihkanDuplikat(){let seen={};let bersih=[];let buang=0;data.forEach(d=>{let k=(d.nama||'')+'|'+(d.kp||'')+'|'+(d.iso||'')+'|'+(d.jenis||'')+'|'+normalKategori(d.kategori||'');if(seen[k]){let lama=seen[k];if((d.tel||'').length>(lama.tel||'').length) {let idx=bersih.indexOf(lama);if(idx!==-1) bersih[idx]=d;} buang++;return} d.kategori=normalKategori(d.kategori||'');seen[k]=d;bersih.push(d)});data=bersih;return buang}
 function kategoriPapar(r){ if(r.jenis==='Darah') return 'Blood Taking Appointment'; if(r.jenis==='MO') return 'Medical Officer Appointment'; return catShow(r.kategori||'Lain-lain'); }
 function jenisShow(j){if(j==='MO') return 'Medical Officer Appointment'; if(j==='Darah') return 'Blood Taking Appointment'; return 'Follow-up Appointment';}
 const SHEET_ID='1zNDJ4N71hNv1dES2pW5IeUUHUK1tubINg0nl7MV8JDs';
@@ -244,6 +247,7 @@ function parseRowsBaru(rows){
     let jenis='F/UP'; if(jenisRaw.includes('DARAH')||jenisRaw.includes('BLOOD')) jenis='Darah'; else if(jenisRaw.includes('MEDICAL')||jenisRaw.includes('DOKTOR')||jenisRaw==='MO'||jenisRaw.includes('OFFICER')) jenis='MO';
     let diag=cDiag!==-1?String(r[cDiag]||'').trim():'';
     let kat=cKat!==-1?String(r[cKat]||'').trim():'';
+    kat=normalKategori(kat);
     if(jenis==='F/UP'&&!kat) kat=tekaKategori(diag,'');
     if(jenis!=='F/UP') kat='';
     let kpVal=cKp!==-1?fmtKP(r[cKp]):'';
@@ -251,7 +255,7 @@ function parseRowsBaru(rows){
     if(!jantina && kpVal) jantina=jantinaDariKPString(kpVal);
     let umurVal=cUmur!==-1?String(r[cUmur]||'').trim():'';
     if(!umurVal && kpVal) { let u=umurDariKPString(kpVal); if(u!=='') umurVal=String(u); }
-    keluar.push({tarikh:tarikh,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:cTel!==-1?String(r[cTel]||'').trim():'',alamat:cAlamat!==-1?String(r[cAlamat]||'').trim():'',diagnosis:(jenis==='F/UP'||jenis==='MO')?diag:'',spesimen:jenis==='Darah'?diag:'',catatan:'',masa:cMasa!==-1?String(r[cMasa]||'').trim():'',jenis:jenis,kategori:kat,fail:'Google Sheet KKOM_SYNC',jantina:jantina,umur:umurVal});
+    keluar.push({tarikh:tarikh,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:cTel!==-1?fmtTel(r[cTel]):'',alamat:cAlamat!==-1?String(r[cAlamat]||'').trim():'',diagnosis:(jenis==='F/UP'||jenis==='MO')?diag:'',spesimen:jenis==='Darah'?diag:'',catatan:'',masa:cMasa!==-1?String(r[cMasa]||'').trim():'',jenis:jenis,kategori:kat,fail:'Google Sheet KKOM_SYNC',jantina:jantina,umur:umurVal});
   }
   return keluar;
 }
@@ -265,9 +269,10 @@ async function syncGoogle(manual){
     let url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/export?format=csv&gid=0&cache='+Date.now();
     let res=await fetch(url); if(!res.ok) throw new Error('Sheet cannot be read - make sure Share Anyone can view');
     let teks=await res.text(); let rows=parseCSVteks(teks); let semua=parseRowsBaru(rows);
-    let r1=tambahData(semua); let hapusLama=bersihkanRekodLama(); save(); kira(); cari(); renderAll(); kemaskiniRingkasanTarikh(); kemaskiniStatistik();
+    let r1=tambahData(semua); let hapusDup=bersihkanDuplikat(); let hapusLama=bersihkanRekodLama(); save(); kira(); cari(); renderAll(); kemaskiniRingkasanTarikh(); kemaskiniStatistik();
     let now=new Date().toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'});
     let done='✅ Done! Pulled: '+semua.length+' (new '+r1.tambah+', replaced '+r1.ganti+') • Total: '+data.length+' • '+now;
+    if(hapusDup>0) done+='<br>🧹 Removed '+hapusDup+' duplicate(s).';
     if(hapusLama>0) done+='<br>🧹 Auto-deleted '+hapusLama+' old records (>7 days past).';
     if(semua.length===0) done+='<br><span style="color:red">⚠️ Sheet read but 0 rows.</span><br>Header: '+(rows[0]||[]).join(' | ');
     if(st)st.innerHTML='<div class="ok">'+done+'</div>'; if(side)side.textContent='Last sync: '+now+' • Total: '+data.length;
@@ -297,8 +302,8 @@ function namaRosak(n){let u=n.trim().toUpperCase();return u===''||u==='PH'||u===
 function bezaHari(iso){let hariIni=new Date(); hariIni.setHours(0,0,0,0);let t=new Date(iso+'T00:00:00'); if(isNaN(t)) return 9999;return Math.round((t-hariIni)/86400000)}
 function bersihkanRekodLama(){ let sebelum=data.length; data=data.filter(d=>bezaHari(d.iso)>=-7); return sebelum-data.length; }
 function tekaKategori(diag,catat){let s=((diag||'')+' '+(catat||'')).toUpperCase();if(s.includes('DRESSING')||s.includes('WOUND')||s.includes('LUKA')) return 'Dressing';if(s.includes('CBD')||s.includes('CATHETER')||s.includes('FOLLEY')||s.includes('FOLEY')) return 'Pemasangan CBD';if(s.includes('NG TUBE')||s.includes('NASOGASTRIC')||s.includes(' NGT')||s.includes('NGTUBE')) return 'Penukaran NG Tube';if(s.includes('HPT')||s.includes('DM')||s.includes('DLP')||s.includes('HLP')||s.includes('HTN')||s.includes('DIABET')||s.includes('GOUT')||s.includes('KBB')||s.includes('BA')||s.includes('COAD')) return 'Pesakit NCD';return 'Lain-lain'}
-function samaTemujanji(a,b){let samaOrang = a.nama===b.nama && (a.kp&&b.kp ? a.kp===b.kp : true);return samaOrang && a.jenis===b.jenis && (a.kategori||'')===(b.kategori||'')}
-function load(){try{let s=JSON.parse(localStorage.getItem('kkom_baru_v1'));if(s&&s.length){data=s.filter(d=>!namaRosak(d.nama));data.forEach(d=>{if(d.jenis==='F/UP'&&!d.kategori) d.kategori=tekaKategori(d.diagnosis,d.catat); if(d.jenis!=='F/UP') d.kategori=''; if(d.umur==null) d.umur=''; if(d.jantina==null) d.jantina=''; if(!d.umur && d.kp){let u=umurDariKPString(d.kp); if(u!=='') d.umur=String(u);} if(!d.jantina && d.kp){let j=jantinaDariKPString(d.kp); if(j) d.jantina=j;} }); let hapus=bersihkanRekodLama(); save(); if(hapus>0){ let el=document.getElementById('infoAutoPadam'); if(el) el.innerHTML='🧹 Auto-deleted <b>'+hapus+'</b> records that were more than 7 days past.'; } kira(); cari(); renderAll()}}catch(e){}}
+function samaTemujanji(a,b){let samaOrang = a.nama===b.nama && (a.kp&&b.kp ? a.kp===b.kp : true);return samaOrang && a.jenis===b.jenis && normalKategori(a.kategori||'')===normalKategori(b.kategori||'')}
+function load(){try{let s=JSON.parse(localStorage.getItem('kkom_baru_v1'));if(s&&s.length){data=s.filter(d=>!namaRosak(d.nama));data.forEach(d=>{if(d.jenis==='F/UP'&&!d.kategori) d.kategori=tekaKategori(d.diagnosis,d.catat); if(d.jenis!=='F/UP') d.kategori=''; d.kategori=normalKategori(d.kategori); if(d.tel) d.tel=fmtTel(d.tel); if(d.umur==null) d.umur=''; if(d.jantina==null) d.jantina=''; if(!d.umur && d.kp){let u=umurDariKPString(d.kp); if(u!=='') d.umur=String(u);} if(!d.jantina && d.kp){let j=jantinaDariKPString(d.kp); if(j) d.jantina=j;} }); let hapusDup=bersihkanDuplikat(); let hapus=bersihkanRekodLama(); save(); if(hapusDup>0){ let el=document.getElementById('infoAutoPadam'); if(el) el.innerHTML='🧹 Removed <b>'+hapusDup+'</b> duplicate record(s).'; } else if(hapus>0){ let el=document.getElementById('infoAutoPadam'); if(el) el.innerHTML='🧹 Auto-deleted <b>'+hapus+'</b> records that were more than 7 days past.'; } kira(); cari(); renderAll()}}catch(e){}}
 function fmtKP(v){if(v==null||v==='')return'';let s=String(v).replace(/[^0-9]/g,'');if(s.length===12)return s.slice(0,6)+'-'+s.slice(6,8)+'-'+s.slice(8);return String(v).trim()}
 function fmtTarikh(v){if(!v)return'';if(v instanceof Date)return String(v.getDate()).padStart(2,'0')+'/'+String(v.getMonth()+1).padStart(2,'0')+'/'+v.getFullYear();if(typeof v==='number'&&v>40000&&v<60000){let d=new Date(Math.round((v-25569)*86400*1000));return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}let s=String(v).trim();if(s.startsWith('Date(')){let m=s.match(/Date\((\d+),(\d+),(\d+)/);if(m) return String(m[3]).padStart(2,'0')+'/'+String(Number(m[2])+1).padStart(2,'0')+'/'+m[1];}if(typeof v==='string'&&v.includes('-')&&v.split('-').length===3&&v.startsWith('20')){let a=v.split('-');return a[2].slice(0,2)+'/'+a[1]+'/'+a[0]}if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)){let a=s.split('/');return a[0].padStart(2,'0')+'/'+a[1].padStart(2,'0')+'/'+a[2];}return s}
 function isoDariPaparan(p){if(!p)return'';let a=p.split('/');if(a.length!==3)return'';return a[2]+'-'+a[1]+'-'+a[0]}
@@ -343,8 +348,8 @@ function simpanBaru(){
   let iso=document.getElementById('nTarikh').value;let nama=document.getElementById('nNama').value.trim().toUpperCase();let jenis=document.getElementById('nJenis').value;
   if(!iso||!nama){document.getElementById('msgTambah').innerHTML='<p style="color:red">❌ Please fill Date and Name first.</p>';return}
   if(namaRosak(nama)){document.getElementById('msgTambah').innerHTML='<p style="color:red">❌ That name is invalid.</p>';return}
-  let kp=fmtKP(document.getElementById('nKp').value.trim());let tel=document.getElementById('nTel').value.trim();let masa=document.getElementById('nMasa').value;let jantina=document.getElementById('nJantina').value;if(!jantina && kp) jantina=jantinaDariKPString(kp);let umurRaw=umurDariKPString(kp);let umur=umurRaw===''?'':String(umurRaw);
-  let diag=jenis==='Darah'?kumpulTick('darahChk','nDarahLain'):kumpulTick('diagChk','nDiagLain');let alamat=document.getElementById('nAlamat').value.trim();let kat=jenis==='F/UP'?document.getElementById('nKategori').value:'';
+  let kp=fmtKP(document.getElementById('nKp').value.trim());let tel=fmtTel(document.getElementById('nTel').value.trim());let masa=document.getElementById('nMasa').value;let jantina=document.getElementById('nJantina').value;if(!jantina && kp) jantina=jantinaDariKPString(kp);let umurRaw=umurDariKPString(kp);let umur=umurRaw===''?'':String(umurRaw);
+  let diag=jenis==='Darah'?kumpulTick('darahChk','nDarahLain'):kumpulTick('diagChk','nDiagLain');let alamat=document.getElementById('nAlamat').value.trim();let kat=jenis==='F/UP'?normalKategori(document.getElementById('nKategori').value):'';
   let baru={tarikh:paparanDariIso(iso),iso:iso,nama:nama,kp:kp,tel:tel,alamat:alamat,diagnosis:(jenis==='F/UP'||jenis==='MO')?diag:'',spesimen:jenis==='Darah'?diag:'',catatan:'',masa:masa,jenis:jenis,kategori:kat,fail:'Key-in Manual',jantina:jantina,umur:umur};
   let samaSebiji=data.some(d=>samaTemujanji(d,baru)&&d.iso===iso);
   if(samaSebiji){document.getElementById('msgTambah').innerHTML='<p style="color:red">⚠️ Already exists - same patient, date, list & category.</p>';return}
@@ -420,11 +425,11 @@ function parseSatuFail(wb, asalFail){
       let nama=String(r[colNama]||'').trim();if(!nama||namaRosak(nama))continue;if(!tarikhSemasa)continue;let iso=isoDariPaparan(tarikhSemasa);
       let diag=colDiag!==-1?String(r[colDiag]||'').trim():''; let catat=colCatat!==-1?String(r[colCatat]||'').trim():'';
       let kpVal=fmtKP(r[colKP]); let u=umurDariKPString(kpVal); let jantinaExcel=jantinaDariKPString(kpVal);
-      keluar.push({tarikh:tarikhSemasa,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:colTel!==-1?String(r[colTel]||'').trim():'',alamat:colAlamat!==-1?String(r[colAlamat]||'').trim():'',diagnosis:diag,spesimen:colSpes!==-1?String(r[colSpes]||'').trim():'',catatan:catat,masa:colMasa!==-1?String(r[colMasa]||'').trim():'',jenis:jenis,kategori:jenis==='F/UP'?tekaKategori(diag,catat):'',fail:asalFail,jantina:jantinaExcel,umur:u===''?'':String(u)});
+      keluar.push({tarikh:tarikhSemasa,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:colTel!==-1?fmtTel(r[colTel]):'',alamat:colAlamat!==-1?String(r[colAlamat]||'').trim():'',diagnosis:diag,spesimen:colSpes!==-1?String(r[colSpes]||'').trim():'',catatan:catat,masa:colMasa!==-1?String(r[colMasa]||'').trim():'',jenis:jenis,kategori:jenis==='F/UP'?tekaKategori(diag,catat):'',fail:asalFail,jantina:jantinaExcel,umur:u===''?'':String(u)});
     }
   }); return keluar;
 }
-function tambahData(barisBaru){let tambah=0,duplikat=0,ganti=0;barisBaru.forEach(b=>{ if(bezaHari(b.iso)<-7) return; let samaSebiji=data.some(d=>samaTemujanji(d,b)&&d.iso===b.iso);if(samaSebiji){duplikat++;return}let lamaIdx=data.findIndex(d=>samaTemujanji(d,b)&&d.iso!==b.iso);if(lamaIdx!==-1){if(b.iso>data[lamaIdx].iso){data[lamaIdx]=b;ganti++}else{duplikat++}return}data.push(b); tambah++});return{tambah,duplikat,ganti}}
+function tambahData(barisBaru){let tambah=0,duplikat=0,ganti=0;barisBaru.forEach(b=>{ b.kategori=normalKategori(b.kategori||''); if(b.tel) b.tel=fmtTel(b.tel); if(bezaHari(b.iso)<-7) return; let samaSebiji=data.some(d=>samaTemujanji(d,b)&&d.iso===b.iso);if(samaSebiji){duplikat++;return}let lamaIdx=data.findIndex(d=>samaTemujanji(d,b)&&d.iso!==b.iso);if(lamaIdx!==-1){if(b.iso>data[lamaIdx].iso){data[lamaIdx]=b;ganti++}else{duplikat++}return}data.push(b); tambah++});return{tambah,duplikat,ganti}}
 function kira(){
   let hariIni=new Date();let hStr=String(hariIni.getDate()).padStart(2,'0')+'/'+String(hariIni.getMonth()+1).padStart(2,'0')+'/'+hariIni.getFullYear();
   let esok=new Date(hariIni);esok.setDate(esok.getDate()+1);let eStr=String(esok.getDate()).padStart(2,'0')+'/'+String(esok.getMonth()+1).padStart(2,'0')+'/'+esok.getFullYear();
@@ -482,7 +487,7 @@ function exportExcel(){
   [...data].sort((a,b)=>a.iso.localeCompare(b.iso)).forEach(d=>rows.push([d.tarikh,d.nama,d.kp,d.jantina||'',d.umur||'',d.tel,d.diagnosis,d.spesimen,kategoriPapar(d),d.alamat,d.catat,d.masa,bezaHari(d.iso),jenisShow(d.jenis)]));
   let ws=XLSX.utils.aoa_to_sheet(rows); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'List'); XLSX.writeFile(wb,'KKOM_TULAI_New.xlsx');
 }
-function handleFile(e,label){let f=e.target.files[0];if(!f)return;document.getElementById('importStatus').innerHTML='⏳ Reading '+label+'...';let rd=new FileReader();rd.onload=function(){try{let wb=XLSX.read(rd.result,{type:'array'});let baris=parseSatuFail(wb,label);let r=tambahData(baris);let hapusLama=bersihkanRekodLama();save();kira();cari();renderAll();kemaskiniRingkasanTarikh();kemaskiniStatistik();document.getElementById('importStatus').innerHTML+='<br>✅ '+label+': Added new '+'<b>'+r.tambah+'</b>, replaced date '+'<b>'+r.ganti+'</b>, duplicate skipped '+'<b>'+r.duplikat+'</b>. Current total: '+'<b>'+data.length+'</b>'+(hapusLama>0?'<br>🧹 Auto-deleted '+hapusLama+' old records.':'')}catch(err){document.getElementById('importStatus').innerHTML+='<br>❌ Failed '+label+': '+err.message}};rd.readAsArrayBuffer(f)}
+function handleFile(e,label){let f=e.target.files[0];if(!f)return;document.getElementById('importStatus').innerHTML='⏳ Reading '+label+'...';let rd=new FileReader();rd.onload=function(){try{let wb=XLSX.read(rd.result,{type:'array'});let baris=parseSatuFail(wb,label);let r=tambahData(baris);let hapusDup=bersihkanDuplikat();let hapusLama=bersihkanRekodLama();save();kira();cari();renderAll();kemaskiniRingkasanTarikh();kemaskiniStatistik();document.getElementById('importStatus').innerHTML+='<br>✅ '+label+': Added new '+'<b>'+r.tambah+'</b>, replaced date '+'<b>'+r.ganti+'</b>, duplicate skipped '+'<b>'+r.duplikat+'</b>. Current total: '+'<b>'+data.length+'</b>'+(hapusDup>0?'<br>🧹 Removed '+hapusDup+' duplicate(s).':'')+(hapusLama>0?'<br>🧹 Auto-deleted '+hapusLama+' old records.':'')}catch(err){document.getElementById('importStatus').innerHTML+='<br>❌ Failed '+label+': '+err.message}};rd.readAsArrayBuffer(f)}
 document.getElementById('failDarah').addEventListener('change',e=>handleFile(e,'Blood'));
 document.getElementById('failFup').addEventListener('change',e=>handleFile(e,'Follow-up'));
 document.getElementById('pinMasuk').addEventListener('keydown',e=>{if(e.key==='Enter') semakPin()});
