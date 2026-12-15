@@ -21,6 +21,7 @@ header h1{margin:0;font-size:26px;letter-spacing:.3px;text-shadow:0 2px 0 #0003}
 .card small{font-size:11px;opacity:.9;display:block;margin-top:4px}
 .box{background:#fff;padding:18px;border-radius:20px;margin-top:16px;box-shadow:0 6px 0 #e5e7eb,0 10px 24px #0001}
 input,select{padding:11px;font-size:15px;border:2px solid #e5e7eb;border-radius:12px;max-width:100%;background:#f9fafb}
+input:focus,select:focus,button:focus{outline:3px solid #0b6e4f;outline-offset:1px}
 button.btn{background:linear-gradient(135deg,#0b6e4f,#0284c7);color:#fff;border:0;padding:11px 18px;border-radius:12px;cursor:pointer;font-size:15px;box-shadow:0 4px 0 #065f46}button.btn:active{transform:translateY(2px)}
 button.mini{padding:5px 8px;font-size:16px;border-radius:8px;border:0;cursor:pointer;background:#ef4444;color:#fff}
 button.chip{padding:9px 14px;border-radius:999px;border:2px solid #0b6e4f;background:#fff;color:#0b6e4f;cursor:pointer;font-size:13px;margin:3px}button.chip.on{background:#0b6e4f;color:#fff}
@@ -122,7 +123,7 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <br><br>
 <label style="display:inline">Appointment Date:</label> <input id="fTarikh" type="date" onchange="cari()"> <button class="btn" onclick="document.getElementById('q').value='';document.getElementById('fTarikh').value='';cari()">🧹 Clear</button>
 <p id="hasilCari">Type to search...</p><div id="listCari" class="scroll"></div></div></div>
-<div id="tambah" class="hide"><div class="box"><b>➕ New Appointment</b><p style="color:#666">Fill in for the next appointment.</p>
+<div id="tambah" class="hide"><div class="box"><b>➕ New Appointment</b><p style="color:#666">Fill in for the next appointment. <br><small>⌨️ Gerak: <b>Tab</b> = petak seterusnya &nbsp;|&nbsp; <b>← → ↑ ↓</b> = gerak kiri / kanan / atas / bawah</small></p>
 <div style="background:#eff6ff;padding:12px;border-radius:12px;font-size:13px">📌 <b>Date Change Rule:</b> If same patient, same list, same category - but different date, old date will be replaced with new date.</div>
 <div class="row"><div><label>Appointment Date *</label><input id="nTarikh" type="date" onchange="kiraHariBorang()" oninput="kiraHariBorang()">
 <div id="boxHariBorang" class="hari-box">No. of Days : <span id="teksHariBorang"></span></div>
@@ -511,6 +512,65 @@ document.getElementById('failFup').addEventListener('change',e=>handleFile(e,'Fo
 document.getElementById('pinMasuk').addEventListener('keydown',e=>{if(e.key==='Enter') semakPin()});
 document.getElementById('pinBaru').addEventListener('keydown',e=>{if(e.key==='Enter') setPin()});
 document.getElementById('pinBaru2').addEventListener('keydown',e=>{if(e.key==='Enter') tukarPin()});
+// ===== NAVIGASI KEYBOARD - NEW APPOINTMENT SAHAJA (Arrow + Tab) =====
+function senaraiPetakTambah(){
+  let semua=Array.from(document.querySelectorAll('#tambah input, #tambah select, #tambah button'));
+  return semua.filter(el=>{
+    if(el.disabled) return false;
+    if(el.closest('.hide')) return false;
+    if(el.type==='hidden') return false;
+    if(el.offsetParent===null && getComputedStyle(el).position!=='fixed') return false;
+    return true;
+  });
+}
+function gerakPetak(arah){
+  let senarai=senaraiPetakTambah(); if(!senarai.length) return;
+  let aktif=document.activeElement; let idx=senarai.indexOf(aktif);
+  if(idx===-1){ senarai[0].focus(); return; }
+  let r=aktif.getBoundingClientRect(); let cx=r.left+r.width/2; let cy=r.top+r.height/2;
+  let calon=null; let skorTerbaik=Infinity;
+  if(arah==='ArrowRight'||arah==='ArrowLeft'){
+    let step = arah==='ArrowRight'?1:-1;
+    let next=idx+step;
+    if(next>=0 && next<senarai.length){ senarai[next].focus(); senarai[next].select&&senarai[next].select(); return; }
+    return;
+  }
+  if(arah==='ArrowDown'||arah==='ArrowUp'){
+    senarai.forEach((el,i)=>{
+      if(i===idx) return;
+      let er=el.getBoundingClientRect(); let ex=er.left+er.width/2; let ey=er.top+er.height/2;
+      let dy=ey-cy; if(arah==='ArrowDown' && dy<8) return; if(arah==='ArrowUp' && dy>-8) return;
+      let skor=Math.abs(dy)*3+Math.abs(ex-cx);
+      if(skor<skorTerbaik){ skorTerbaik=skor; calon=el; }
+    });
+    if(calon){ calon.focus(); if(calon.select && calon.type!=='checkbox' && calon.tagName!=='BUTTON') calon.select(); }
+  }
+}
+document.getElementById('tambah').addEventListener('keydown', function(e){
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='ArrowDown'){
+    let t=e.target; if(!t) return;
+    if(t.tagName==='SELECT' && (e.key==='ArrowUp'||e.key==='ArrowDown')){
+      if(!t.closest || !t.closest('#tambah')) return;
+      // Biar dropdown buka dulu kalau baru tekan - kalau dah terbuka, biar browser handle. Kita handle bila Alt tidak ditekan dan dropdown tidak terbuka: gerak petak
+      // Untuk elak keliru, Arrow Up/Down pada SELECT kita gerak petak juga, sebab dropdown boleh buka dengan Alt+Down / Space
+    }
+    if(t.tagName==='SELECT' && e.altKey) return;
+    // Jangan kacau typing dalam input text yang perlukan arrow kiri/kanan untuk gerak cursor - hanya gerak bila cursor di hujung
+    if(t.tagName==='INPUT' && t.type==='text' && (e.key==='ArrowLeft'||e.key==='ArrowRight')){
+      let pos=t.selectionStart||0; let len=(t.value||'').length;
+      if(e.key==='ArrowLeft' && pos>0) return;
+      if(e.key==='ArrowRight' && pos<len) return;
+    }
+    if(t.type==='date' && (e.key==='ArrowLeft'||e.key==='ArrowRight')) return;
+    e.preventDefault(); gerakPetak(e.key);
+  }
+  if(e.key==='Tab'){
+    // Biar Tab jalan natural, tapi pastikan fokus tidak keluar dari #tambah bila Shift+Tab di petak pertama / Tab di petak terakhir - loop dalam borang
+    let senarai=senaraiPetakTambah(); let idx=senarai.indexOf(document.activeElement);
+    if(e.shiftKey && idx===0){ e.preventDefault(); senarai[senarai.length-1].focus(); }
+    else if(!e.shiftKey && idx===senarai.length-1){ e.preventDefault(); senarai[0].focus(); }
+  }
+});
 // Tekan Enter dalam borang New Appointment = Save
 document.addEventListener('keydown', function(e){
   if(e.key !== 'Enter') return;
