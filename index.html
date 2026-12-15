@@ -314,7 +314,7 @@ function kemaskiniRingkasanTarikh(){
   else{status='🟢 Still empty';kelas='hijau'}
   let h='<b>📋 Appointments on '+papar+'</b><br><span style="font-size:22px;font-weight:bold">'+total+' / '+LIMIT_HARI+' people</span> &nbsp; '+status+'<br><span style="font-size:13px;color:#555">🩸 Blood: <b>'+jDarah+'</b> &nbsp;|&nbsp; 📋 Follow-up: <b>'+jFup+'</b> &nbsp;|&nbsp; 🩺 MO: <b>'+jMO+'</b></span>';
   if(!total){h+='<div style="margin-top:8px;color:#666">No appointments yet on this date.</div>'}
-  else{h+='<div class="ringkasan-list">'+senarai.map((d,i)=>{let label=d.jenis==='Darah'?'🩸 '+(d.spesimen||'Blood'): d.jenis==='MO'?'🩺 '+(d.diagnosis||'MO'): '📋 '+catShow(d.kategori||'Lain-lain')+(d.diagnosis?' - '+d.diagnosis:'');return '<div class="ringkasan-item"><span>'+(i+1)+'.</span><span class="ringkasan-nama">'+d.nama+'</span><span>'+(d.masa||'-')+'</span><span>'+label+'</span></div>'}).join('')+'</div>'}
+  else{h+='<div class="ringkasan-list">'+senarai.map((d,i)=>{let label=kategoriPapar(d);let ikon=d.jenis==='Darah'?'🩸 ': d.jenis==='MO'?'🩺 ':'📋 ';return '<div class="ringkasan-item"><span>'+(i+1)+'.</span><span class="ringkasan-nama">'+d.nama+'</span><span>'+(d.masa||'-')+'</span><span>'+ikon+label+'</span></div>'}).join('')+'</div>'}
   box.className='ringkasan-box tunjuk '+kelas; box.innerHTML=h;
 }
 function kiraHariBorang(){
