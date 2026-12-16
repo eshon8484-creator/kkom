@@ -241,22 +241,22 @@ function catShow(c){let m={'Pesakit NCD':'NCD Patient','Pemasangan CBD':'CBD Ins
 function normalKategori(k){let s=String(k||'').trim();let m={'NCD Patient':'Pesakit NCD','Pesakit NCD':'Pesakit NCD','CBD Insertion':'Pemasangan CBD','Pemasangan CBD':'Pemasangan CBD','NG Tube Change':'Penukaran NG Tube','Penukaran NG Tube':'Penukaran NG Tube','Others':'Lain-lain','Lain-lain':'Lain-lain','Dressing':'Dressing','Medical Officer Appointment':'','Blood Taking Appointment':''};if(m.hasOwnProperty(s)) return m[s];return s}
 function normalJantina(j){let s=String(j||'').trim().toUpperCase();if(s==='LELAKI'||s==='MALE'||s==='M') return 'MALE';if(s==='PEREMPUAN'||s==='FEMALE'||s==='F') return 'FEMALE';return s}
 function fmtTel(v){
-  let raw=String(v||'');
-  if(raw.includes(',') || raw.length>20){
-    let m=raw.match(/01[0-9][-\s]?[0-9]{7,8}/);
-    if(m) return m[0].replace(/\s/g,'');
-    let m2=raw.match(/01[0-9]{8,9}/);
-    if(m2) return m2[0];
+  let raw=String(v||'').trim();
+  if(!raw) return '';
+  let m=raw.match(/01[0-9][-\s]?[0-9]{7,8}/);
+  if(m) {
+    let s=m[0].replace(/[\s]/g,'');
+    if(s.length===11&&s.startsWith('011')) return s.slice(0,3)+'-'+s.slice(3);
+    if(s.length===10&&s.startsWith('01')) return s.slice(0,3)+'-'+s.slice(3);
+    return s;
   }
   let s=raw.replace(/[^0-9]/g,'');
-  if(!s) return raw.trim();
-  if(s.length>11){
-    let m=s.match(/01[0-9]{8,9}/);
-    if(m) s=m[0]; else s=s.slice(-11);
-  }
+  if(!s) return '';
+  if(!s.startsWith('01')) return '';
   if(s.length>=9&&s.length<=10&&s.charAt(0)==='1') s='0'+s;
   if(s.length===11&&s.startsWith('011')) return s.slice(0,3)+'-'+s.slice(3);
   if(s.length===10&&s.startsWith('01')) return s.slice(0,3)+'-'+s.slice(3);
+  if(s.length>11) s=s.slice(0,11);
   return s;
 }
 function cuciRekodRosak(d){
@@ -271,7 +271,7 @@ function cuciRekodRosak(d){
     else d.kategori=tekaKategori(d.diagnosis,d.catat);
   } else { d.kategori=normalKategori(d.kategori||''); }
   if(d.jenis!=='F/UP') d.kategori='';
-  if(d.tel) d.tel=fmtTel(d.tel);
+  if(d.tel) d.tel=fmtTel(d.tel); else d.tel='';
   let al=String(d.alamat||'');
   if(al.includes(',') && /\d{2}\/\d{2}\/\d{4}/.test(al)){
     if(al.toUpperCase().includes('SG TULAI')) d.alamat='SG TULAI';
