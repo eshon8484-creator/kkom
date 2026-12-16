@@ -1,4 +1,3 @@
-html
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KLINIK KOMUNITI SUNGAI TULAI - Appointment Records</title>
 <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
@@ -71,7 +70,7 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
   .row>div{min-width:0;width:100%}
   input,select{font-size:16px}
   .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-left:-12px;margin-right:-12px;padding:0 12px 6px;max-width:calc(100vw - 20px)}
-  .scroll::after{content:"← Swipe untuk tengok sebelah kanan →";display:block;text-align:center;font-size:11px;color:#999;margin-top:6px;white-space:nowrap}
+  .scroll::after{content:"← Swipe to see more →";display:block;text-align:center;font-size:11px;color:#999;margin-top:6px;white-space:nowrap}
   table{min-width:780px;margin-top:8px}
   th,td{font-size:12px;padding:6px 5px}
   button.chip{padding:8px 11px;font-size:12px;margin:2px}
@@ -157,8 +156,8 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <br><br>
 <label style="display:inline">Appointment Date:</label> <input id="fTarikh" type="date" onchange="cari()"> <button class="btn" onclick="document.getElementById('q').value='';document.getElementById('fTarikh').value='';cari()">🧹 Clear</button>
 <p id="hasilCari">Type to search...</p><div id="listCari" class="scroll"></div></div></div>
-<div id="tambah" class="hide"><div class="box"><b>➕ New Appointment</b><p style="color:#666">Fill in for the next appointment. <br><small>⌨️ Gerak: <b>Tab</b> = petak seterusnya &nbsp;|&nbsp; <b>← → ↑ ↓</b> = gerak kiri / kanan / atas / bawah</small></p>
-<div id="editBanner" class="edit-banner">✏️ <b>EDIT MODE</b> — Awak sedang edit rekod <b id="editNamaLabel"></b>. Tekan <b>UPDATE</b> untuk simpan, atau <b>Cancel Edit</b> kalau tak jadi. <button class="btn" onclick="batalEdit()" style="background:#dc2626;padding:8px 12px;font-size:13px;margin-left:6px">❌ Cancel Edit</button></div>
+<div id="tambah" class="hide"><div class="box"><b>➕ New Appointment</b><p style="color:#666">Fill in for the next appointment. <br><small>⌨️ Move: <b>Tab</b> = next box &nbsp;|&nbsp; <b>← → ↑ ↓</b> = move left / right / up / down</small></p>
+<div id="editBanner" class="edit-banner">✏️ <b>EDIT MODE</b> — You are editing the record for <b id="editNamaLabel"></b>. Press <b>UPDATE</b> to save, or <b>Cancel Edit</b> if you do not want to continue. <button class="btn" onclick="batalEdit()" style="background:#dc2626;padding:8px 12px;font-size:13px;margin-left:6px">❌ Cancel Edit</button></div>
 <div style="background:#eff6ff;padding:12px;border-radius:12px;font-size:13px">📌 <b>Date Change Rule:</b> If same patient, same list, same category - but different date, old date will be replaced with new date.</div>
 <div class="row"><div><label>Appointment Date *</label><input id="nTarikh" type="date" onchange="kiraHariBorang()" oninput="kiraHariBorang()">
 <div id="boxHariBorang" class="hari-box">No. of Days : <span id="teksHariBorang"></span></div>
@@ -300,7 +299,7 @@ function parseRowsBaru(rows){
     let jenisRaw=String(r[cJenis]||'').trim().toUpperCase();
     let jenis='F/UP'; if(jenisRaw.includes('DARAH')||jenisRaw.includes('BLOOD')) jenis='Darah'; else if(jenisRaw.includes('MEDICAL')||jenisRaw.includes('DOKTOR')||jenisRaw==='MO'||jenisRaw.includes('OFFICER')) jenis='MO';
     let diag=cDiag!==-1?String(r[cDiag]||'').trim():'';
-    let kat=cKat!==-1?String(r||'').trim():'';
+    let kat=cKat!==-1?String(r[cKat]||'').trim():'';
     kat=normalKategori(kat);
     if(jenis==='F/UP'&&!kat) kat=tekaKategori(diag,'');
     if(jenis!=='F/UP') kat='';
@@ -309,7 +308,7 @@ function parseRowsBaru(rows){
     if(!jantina && kpVal) jantina=jantinaDariKPString(kpVal);
     let umurVal=cUmur!==-1?String(r[cUmur]||'').trim():'';
     if(!umurVal && kpVal) { let u=umurDariKPString(kpVal); if(u!=='') umurVal=String(u); }
-    keluar.push({tarikh:tarikh,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:cTel!==-1?fmtTel(r):'',alamat:cAlamat!==-1?String(r[cAlamat]||'').trim():'',diagnosis:(jenis==='F/UP'||jenis==='MO')?diag:'',spesimen:jenis==='Darah'?diag:'',catatan:'',masa:cMasa!==-1?String(r[cMasa]||'').trim():'',jenis:jenis,kategori:kat,fail:'Google Sheet KKOM_SYNC',jantina:jantina,umur:umurVal});
+    keluar.push({tarikh:tarikh,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:cTel!==-1?fmtTel(r[cTel]):'',alamat:cAlamat!==-1?String(r[cAlamat]||'').trim():'',diagnosis:(jenis==='F/UP'||jenis==='MO')?diag:'',spesimen:jenis==='Darah'?diag:'',catatan:'',masa:cMasa!==-1?String(r[cMasa]||'').trim():'',jenis:jenis,kategori:kat,fail:'Google Sheet KKOM_SYNC',jantina:jantina,umur:umurVal});
   }
   return keluar;
 }
@@ -445,7 +444,6 @@ function simpanBaru(){
   if(namaRosak(nama)){document.getElementById('msgTambah').innerHTML='<p style="color:red">❌ That name is invalid.</p>';return}
   let kp=fmtKP(document.getElementById('nKp').value.trim());let tel=fmtTel(document.getElementById('nTel').value.trim());let masa=document.getElementById('nMasa').value;let jantina=normalJantina(document.getElementById('nJantina').value);if(!jantina && kp) jantina=jantinaDariKPString(kp);let umurRaw=umurDariKPString(kp);let umur=umurRaw===''?'':String(umurRaw);
   let diag=jenis==='Darah'?kumpulTick('darahChk','nDarahLain'):kumpulTick('diagChk','nDiagLain');let alamat=document.getElementById('nAlamat').value.trim();let kat=jenis==='F/UP'?normalKategori(document.getElementById('nKategori').value):'';
-  // ===== EDIT MODE =====
   if(editIndex>=0 && data[editIndex]){
     let lama=data[editIndex];
     let dikemaskini={tarikh:paparanDariIso(iso),iso:iso,nama:nama,kp:kp,tel:tel,alamat:alamat,diagnosis:(jenis==='F/UP'||jenis==='MO')?diag:'',spesimen:jenis==='Darah'?diag:'',catatan:'',masa:masa,jenis:jenis,kategori:kat,fail:lama.fail||'Edited Manual',jantina:jantina,umur:umur};
@@ -620,7 +618,7 @@ function gerakPetak(arah){
   if(arah==='ArrowRight'||arah==='ArrowLeft'){
     let step = arah==='ArrowRight'?1:-1;
     let next=idx+step;
-    if(next>=0 && next<senarai.length){ senarai.focus(); senarai.select&&senarai.select(); return; }
+    if(next>=0 && next<senarai.length){ senarai[next].focus(); senarai[next].select&&senarai[next].select(); return; }
     return;
   }
   if(arah==='ArrowDown'||arah==='ArrowUp'){
