@@ -44,7 +44,6 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 .kotakKunci{background:#fff;width:100%;max-width:380px;padding:28px;border-radius:24px;text-align:center;box-shadow:0 20px 50px #0005}
 .kotakKunci input{width:100%;text-align:center;font-size:22px;letter-spacing:8px;margin:14px 0}
 .edit-banner{background:#eff6ff;border:2px solid #0284c7;padding:12px;border-radius:12px;margin-bottom:12px;display:none;font-size:14px}.edit-banner.tunjuk{display:block}
-/* ===== FIX HANDPHONE - KEMAS, TAK TERPOTONG ===== */
 @media(max-width:700px){
   body{flex-direction:column;overflow-x:hidden}
   .sidebar{width:100%;height:auto;position:relative;padding:12px;overflow-x:hidden}
@@ -241,7 +240,51 @@ window.addEventListener('afterprint',()=>{document.querySelectorAll('.wrap>div')
 function catShow(c){let m={'Pesakit NCD':'NCD Patient','Pemasangan CBD':'CBD Insertion','Penukaran NG Tube':'NG Tube Change','Lain-lain':'Others','Dressing':'Dressing'};return m[c]||c}
 function normalKategori(k){let s=String(k||'').trim();let m={'NCD Patient':'Pesakit NCD','Pesakit NCD':'Pesakit NCD','CBD Insertion':'Pemasangan CBD','Pemasangan CBD':'Pemasangan CBD','NG Tube Change':'Penukaran NG Tube','Penukaran NG Tube':'Penukaran NG Tube','Others':'Lain-lain','Lain-lain':'Lain-lain','Dressing':'Dressing','Medical Officer Appointment':'','Blood Taking Appointment':''};if(m.hasOwnProperty(s)) return m[s];return s}
 function normalJantina(j){let s=String(j||'').trim().toUpperCase();if(s==='LELAKI'||s==='MALE'||s==='M') return 'MALE';if(s==='PEREMPUAN'||s==='FEMALE'||s==='F') return 'FEMALE';return s}
-function fmtTel(v){let s=String(v||'').replace(/[^0-9]/g,'');if(!s) return String(v||'').trim();if(s.length>=9&&s.length<=10&&s.charAt(0)==='1') s='0'+s;if(s.length===11&&s.startsWith('011')) return s.slice(0,3)+'-'+s.slice(3);if(s.length===10&&s.startsWith('01')) return s.slice(0,3)+'-'+s.slice(3);return s}
+function fmtTel(v){
+  let raw=String(v||'');
+  if(raw.includes(',') || raw.length>20){
+    let m=raw.match(/01[0-9][-\s]?[0-9]{7,8}/);
+    if(m) return m[0].replace(/\s/g,'');
+    let m2=raw.match(/01[0-9]{8,9}/);
+    if(m2) return m2[0];
+  }
+  let s=raw.replace(/[^0-9]/g,'');
+  if(!s) return raw.trim();
+  if(s.length>11){
+    let m=s.match(/01[0-9]{8,9}/);
+    if(m) s=m[0]; else s=s.slice(-11);
+  }
+  if(s.length>=9&&s.length<=10&&s.charAt(0)==='1') s='0'+s;
+  if(s.length===11&&s.startsWith('011')) return s.slice(0,3)+'-'+s.slice(3);
+  if(s.length===10&&s.startsWith('01')) return s.slice(0,3)+'-'+s.slice(3);
+  return s;
+}
+function cuciRekodRosak(d){
+  if(!d) return d;
+  let katRaw=String(d.kategori||'');
+  if(katRaw.includes(',') || katRaw.length>30){
+    let u=katRaw.toUpperCase();
+    if(u.includes('DRESSING')) d.kategori='Dressing';
+    else if(u.includes('CBD')||u.includes('CATHETER')) d.kategori='Pemasangan CBD';
+    else if(u.includes('NG TUBE')||u.includes('NGT')) d.kategori='Penukaran NG Tube';
+    else if(u.includes('NCD')||u.includes('F/UP')) d.kategori='Pesakit NCD';
+    else d.kategori=tekaKategori(d.diagnosis,d.catat);
+  } else { d.kategori=normalKategori(d.kategori||''); }
+  if(d.jenis!=='F/UP') d.kategori='';
+  if(d.tel) d.tel=fmtTel(d.tel);
+  let al=String(d.alamat||'');
+  if(al.includes(',') && /\d{2}\/\d{2}\/\d{4}/.test(al)){
+    if(al.toUpperCase().includes('SG TULAI')) d.alamat='SG TULAI';
+    else { let parts=al.split(','); d.alamat=parts[parts.length-1].trim().slice(0,40); }
+  }
+  if(d.catat && String(d.catat).includes(',') && /\d{2}\/\d{2}\/\d{4}/.test(String(d.catat))) d.catat='';
+  let diag=String(d.diagnosis||'');
+  if(diag.includes(',') && /\d{2}\/\d{2}\/\d{4}/.test(diag) && diag.length>80){
+    let mm=diag.match(/(HYPERTENSION|DIABETES MELLITUS|HYPERLIPIDEMIA|ASTHMA)/g);
+    if(mm) d.diagnosis=[...new Set(mm)].join(', ');
+  }
+  return d;
+}
 function bersihkanDuplikat(){let seen={};let bersih=[];let buang=0;data.forEach(d=>{let k=(d.nama||'')+'|'+(d.kp||'')+'|'+(d.iso||'')+'|'+(d.jenis||'')+'|'+normalKategori(d.kategori||'');if(seen[k]){let lama=seen[k];if((d.tel||'').length>(lama.tel||'').length) {let idx=bersih.indexOf(lama);if(idx!==-1) bersih[idx]=d;} buang++;return} d.kategori=normalKategori(d.kategori||'');seen[k]=d;bersih.push(d)});data=bersih;return buang}
 function kategoriPapar(r){ if(r.jenis==='Darah') return 'Blood Taking Appointment'; if(r.jenis==='MO') return 'Medical Officer Appointment'; return catShow(r.kategori||'Lain-lain'); }
 function jenisShow(j){if(j==='MO') return 'Medical Officer Appointment'; if(j==='Darah') return 'Blood Taking Appointment'; return 'Follow-up Appointment';}
@@ -308,7 +351,8 @@ function parseRowsBaru(rows){
     if(!jantina && kpVal) jantina=jantinaDariKPString(kpVal);
     let umurVal=cUmur!==-1?String(r[cUmur]||'').trim():'';
     if(!umurVal && kpVal) { let u=umurDariKPString(kpVal); if(u!=='') umurVal=String(u); }
-    keluar.push({tarikh:tarikh,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:cTel!==-1?fmtTel(r[cTel]):'',alamat:cAlamat!==-1?String(r[cAlamat]||'').trim():'',diagnosis:(jenis==='F/UP'||jenis==='MO')?diag:'',spesimen:jenis==='Darah'?diag:'',catatan:'',masa:cMasa!==-1?String(r[cMasa]||'').trim():'',jenis:jenis,kategori:kat,fail:'Google Sheet KKOM_SYNC',jantina:jantina,umur:umurVal});
+    let rec={tarikh:tarikh,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:cTel!==-1?fmtTel(r[cTel]):'',alamat:cAlamat!==-1?String(r[cAlamat]||'').trim():'',diagnosis:(jenis==='F/UP'||jenis==='MO')?diag:'',spesimen:jenis==='Darah'?diag:'',catatan:'',masa:cMasa!==-1?String(r[cMasa]||'').trim():'',jenis:jenis,kategori:kat,fail:'Google Sheet KKOM_SYNC',jantina:jantina,umur:umurVal};
+    keluar.push(cuciRekodRosak(rec));
   }
   return keluar;
 }
@@ -322,6 +366,7 @@ async function syncGoogle(manual){
     let url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/export?format=csv&gid=0&cache='+Date.now();
     let res=await fetch(url); if(!res.ok) throw new Error('Sheet cannot be read - make sure Share Anyone can view');
     let teks=await res.text(); let rows=parseCSVteks(teks); let semua=parseRowsBaru(rows);
+    data.forEach(d=>cuciRekodRosak(d));
     let r1=tambahData(semua); let hapusDup=bersihkanDuplikat(); let hapusLama=bersihkanRekodLama(); save(); kira(); cari(); renderAll(); kemaskiniRingkasanTarikh(); kemaskiniStatistik();
     let now=new Date().toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'});
     let done='✅ Done! Pulled: '+semua.length+' (new '+r1.tambah+', replaced '+r1.ganti+') • Total: '+data.length+' • '+now;
@@ -356,7 +401,7 @@ function bezaHari(iso){let hariIni=new Date(); hariIni.setHours(0,0,0,0);let t=n
 function bersihkanRekodLama(){ let sebelum=data.length; data=data.filter(d=>bezaHari(d.iso)>=-7); return sebelum-data.length; }
 function tekaKategori(diag,catat){let s=((diag||'')+' '+(catat||'')).toUpperCase();if(s.includes('DRESSING')||s.includes('WOUND')||s.includes('LUKA')) return 'Dressing';if(s.includes('CBD')||s.includes('CATHETER')||s.includes('FOLLEY')||s.includes('FOLEY')) return 'Pemasangan CBD';if(s.includes('NG TUBE')||s.includes('NASOGASTRIC')||s.includes(' NGT')||s.includes('NGTUBE')) return 'Penukaran NG Tube';if(s.includes('HPT')||s.includes('DM')||s.includes('DLP')||s.includes('HLP')||s.includes('HTN')||s.includes('DIABET')||s.includes('GOUT')||s.includes('KBB')||s.includes('BA')||s.includes('COAD')) return 'Pesakit NCD';return 'Lain-lain'}
 function samaTemujanji(a,b){let samaOrang = a.nama===b.nama && (a.kp&&b.kp ? a.kp===b.kp : true);return samaOrang && a.jenis===b.jenis && normalKategori(a.kategori||'')===normalKategori(b.kategori||'')}
-function load(){try{let s=JSON.parse(localStorage.getItem('kkom_baru_v1'));if(s&&s.length){data=s.filter(d=>!namaRosak(d.nama));data.forEach(d=>{if(d.jenis==='F/UP'&&!d.kategori) d.kategori=tekaKategori(d.diagnosis,d.catat); if(d.jenis!=='F/UP') d.kategori=''; d.kategori=normalKategori(d.kategori); if(d.tel) d.tel=fmtTel(d.tel); d.jantina=normalJantina(d.jantina||''); if(d.umur==null) d.umur=''; if(d.jantina==null) d.jantina=''; if(!d.umur && d.kp){let u=umurDariKPString(d.kp); if(u!=='') d.umur=String(u);} if(!d.jantina && d.kp){let j=jantinaDariKPString(d.kp); if(j) d.jantina=j;} }); let hapusDup=bersihkanDuplikat(); let hapus=bersihkanRekodLama(); save(); if(hapusDup>0){ let el=document.getElementById('infoAutoPadam'); if(el) el.innerHTML='🧹 Removed <b>'+hapusDup+'</b> duplicate record(s).'; } else if(hapus>0){ let el=document.getElementById('infoAutoPadam'); if(el) el.innerHTML='🧹 Auto-deleted <b>'+hapus+'</b> records that were more than 7 days past.'; } kira(); cari(); renderAll()}}catch(e){}}
+function load(){try{let s=JSON.parse(localStorage.getItem('kkom_baru_v1'));if(s&&s.length){data=s.filter(d=>!namaRosak(d.nama));data.forEach(d=>{cuciRekodRosak(d); if(d.jenis==='F/UP'&&!d.kategori) d.kategori=tekaKategori(d.diagnosis,d.catat); if(d.jenis!=='F/UP') d.kategori=''; d.kategori=normalKategori(d.kategori); if(d.tel) d.tel=fmtTel(d.tel); d.jantina=normalJantina(d.jantina||''); if(d.umur==null) d.umur=''; if(d.jantina==null) d.jantina=''; if(!d.umur && d.kp){let u=umurDariKPString(d.kp); if(u!=='') d.umur=String(u);} if(!d.jantina && d.kp){let j=jantinaDariKPString(d.kp); if(j) d.jantina=j;} }); let hapusDup=bersihkanDuplikat(); let hapus=bersihkanRekodLama(); save(); if(hapusDup>0){ let el=document.getElementById('infoAutoPadam'); if(el) el.innerHTML='🧹 Removed <b>'+hapusDup+'</b> duplicate record(s).'; } else if(hapus>0){ let el=document.getElementById('infoAutoPadam'); if(el) el.innerHTML='🧹 Auto-deleted <b>'+hapus+'</b> records that were more than 7 days past.'; } kira(); cari(); renderAll()}}catch(e){}}
 function fmtKP(v){if(v==null||v==='')return'';let s=String(v).replace(/[^0-9]/g,'');if(s.length===12)return s.slice(0,6)+'-'+s.slice(6,8)+'-'+s.slice(8);return String(v).trim()}
 function fmtTarikh(v){if(!v)return'';if(v instanceof Date)return String(v.getDate()).padStart(2,'0')+'/'+String(v.getMonth()+1).padStart(2,'0')+'/'+v.getFullYear();if(typeof v==='number'&&v>40000&&v<60000){let d=new Date(Math.round((v-25569)*86400*1000));return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}let s=String(v).trim();if(s.startsWith('Date(')){let m=s.match(/Date\((\d+),(\d+),(\d+)/);if(m) return String(m[3]).padStart(2,'0')+'/'+String(Number(m[2])+1).padStart(2,'0')+'/'+m[1];}if(typeof v==='string'&&v.includes('-')&&v.split('-').length===3&&v.startsWith('20')){let a=v.split('-');return a[2].slice(0,2)+'/'+a[1]+'/'+a[0]}if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)){let a=s.split('/');return a[0].padStart(2,'0')+'/'+a[1].padStart(2,'0')+'/'+a[2];}return s}
 function isoDariPaparan(p){if(!p)return'';let a=p.split('/');if(a.length!==3)return'';return a[2]+'-'+a[1]+'-'+a[0]}
@@ -447,6 +492,7 @@ function simpanBaru(){
   if(editIndex>=0 && data[editIndex]){
     let lama=data[editIndex];
     let dikemaskini={tarikh:paparanDariIso(iso),iso:iso,nama:nama,kp:kp,tel:tel,alamat:alamat,diagnosis:(jenis==='F/UP'||jenis==='MO')?diag:'',spesimen:jenis==='Darah'?diag:'',catatan:'',masa:masa,jenis:jenis,kategori:kat,fail:lama.fail||'Edited Manual',jantina:jantina,umur:umur};
+    cuciRekodRosak(dikemaskini);
     data[editIndex]=dikemaskini;
     data.sort((a,b)=>a.iso.localeCompare(b.iso));save(); kira(); cari(); renderAll(); kemaskiniStatistik();
     hantarKeSheet({tarikh:dikemaskini.tarikh,nama:dikemaskini.nama,kp:dikemaskini.kp,tel:dikemaskini.tel,masa:dikemaskini.masa,jenis:jenis==='MO'?'Medical Officer Appointment':dikemaskini.jenis,kategori:kategoriPapar(dikemaskini),diagnosis:dikemaskini.diagnosis,spesimen:dikemaskini.spesimen,alamat:dikemaskini.alamat,jantina:dikemaskini.jantina,umur:dikemaskini.umur});
@@ -530,11 +576,11 @@ function parseSatuFail(wb, asalFail){
       let nama=String(r[colNama]||'').trim();if(!nama||namaRosak(nama))continue;if(!tarikhSemasa)continue;let iso=isoDariPaparan(tarikhSemasa);
       let diag=colDiag!==-1?String(r[colDiag]||'').trim():''; let catat=colCatat!==-1?String(r[colCatat]||'').trim():'';
       let kpVal=fmtKP(r[colKP]); let u=umurDariKPString(kpVal); let jantinaExcel=jantinaDariKPString(kpVal);
-      keluar.push({tarikh:tarikhSemasa,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:colTel!==-1?fmtTel(r[colTel]):'',alamat:colAlamat!==-1?String(r[colAlamat]||'').trim():'',diagnosis:diag,spesimen:colSpes!==-1?String(r[colSpes]||'').trim():'',catatan:catat,masa:colMasa!==-1?String(r[colMasa]||'').trim():'',jenis:jenis,kategori:jenis==='F/UP'?tekaKategori(diag,catat):'',fail:asalFail,jantina:jantinaExcel,umur:u===''?'':String(u)});
+      keluar.push(cuciRekodRosak({tarikh:tarikhSemasa,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:colTel!==-1?fmtTel(r[colTel]):'',alamat:colAlamat!==-1?String(r[colAlamat]||'').trim():'',diagnosis:diag,spesimen:colSpes!==-1?String(r[colSpes]||'').trim():'',catatan:catat,masa:colMasa!==-1?String(r[colMasa]||'').trim():'',jenis:jenis,kategori:jenis==='F/UP'?tekaKategori(diag,catat):'',fail:asalFail,jantina:jantinaExcel,umur:u===''?'':String(u)}));
     }
   }); return keluar;
 }
-function tambahData(barisBaru){let tambah=0,duplikat=0,ganti=0;barisBaru.forEach(b=>{ b.kategori=normalKategori(b.kategori||''); b.jantina=normalJantina(b.jantina||''); if(b.tel) b.tel=fmtTel(b.tel); if(bezaHari(b.iso)<-7) return; let samaSebiji=data.some(d=>samaTemujanji(d,b)&&d.iso===b.iso);if(samaSebiji){duplikat++;return}let lamaIdx=data.findIndex(d=>samaTemujanji(d,b)&&d.iso!==b.iso);if(lamaIdx!==-1){if(b.iso>data[lamaIdx].iso){data[lamaIdx]=b;ganti++}else{duplikat++}return}data.push(b); tambah++});return{tambah,duplikat,ganti}}
+function tambahData(barisBaru){let tambah=0,duplikat=0,ganti=0;barisBaru.forEach(b=>{ cuciRekodRosak(b); b.kategori=normalKategori(b.kategori||''); b.jantina=normalJantina(b.jantina||''); if(b.tel) b.tel=fmtTel(b.tel); if(bezaHari(b.iso)<-7) return; let samaSebiji=data.some(d=>samaTemujanji(d,b)&&d.iso===b.iso);if(samaSebiji){duplikat++;return}let lamaIdx=data.findIndex(d=>samaTemujanji(d,b)&&d.iso!==b.iso);if(lamaIdx!==-1){if(b.iso>data[lamaIdx].iso){data[lamaIdx]=b;ganti++}else{duplikat++}return}data.push(b); tambah++});return{tambah,duplikat,ganti}}
 function kira(){
   let hariIni=new Date();let hStr=String(hariIni.getDate()).padStart(2,'0')+'/'+String(hariIni.getMonth()+1).padStart(2,'0')+'/'+hariIni.getFullYear();
   let esok=new Date(hariIni);esok.setDate(esok.getDate()+1);let eStr=String(esok.getDate()).padStart(2,'0')+'/'+String(esok.getMonth()+1).padStart(2,'0')+'/'+esok.getFullYear();
@@ -598,7 +644,6 @@ document.getElementById('failFup').addEventListener('change',e=>handleFile(e,'Fo
 document.getElementById('pinMasuk').addEventListener('keydown',e=>{if(e.key==='Enter') semakPin()});
 document.getElementById('pinBaru').addEventListener('keydown',e=>{if(e.key==='Enter') setPin()});
 document.getElementById('pinBaru2').addEventListener('keydown',e=>{if(e.key==='Enter') tukarPin()});
-// ===== NAVIGASI KEYBOARD - NEW APPOINTMENT SAHAJA (Arrow + Tab) =====
 function senaraiPetakTambah(){
   let semua=Array.from(document.querySelectorAll('#tambah input, #tambah select, #tambah button'));
   return semua.filter(el=>{
