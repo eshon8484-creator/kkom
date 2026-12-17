@@ -397,7 +397,6 @@ async function syncGoogle(manual){
   }catch(e){ let err='❌ Sync failed: '+e.message; if(st)st.innerHTML='<div class="warn">'+err+'</div>'; if(side)side.textContent=err; }
   syncJalan=false;
 }
-// --- NCD REGISTER (lazy-load, permanent, one row per IC) ---
 function saveNCD(){ try{ localStorage.setItem('kkom_ncd_v1', JSON.stringify(ncdData)); }catch(e){} }
 function loadNCDCache(){ try{ let s=JSON.parse(localStorage.getItem('kkom_ncd_v1')); if(s&&s.length) ncdData=s; }catch(e){} }
 function parseNCDRows(rows){
@@ -785,4 +784,9 @@ document.getElementById('failDarah').addEventListener('change',e=>handleFile(e,'
 document.getElementById('failFup').addEventListener('change',e=>handleFile(e,'Follow-up File'));
 let nD=new Date(); let statBulanEl=document.getElementById('statBulan'); if(statBulanEl) statBulanEl.value=nD.getFullYear()+'-'+String(nD.getMonth()+1).padStart(2,'0');
 semakKunciAwal(); load(); loadNCDCache(); kira(); cari(); renderAll(); tukarJenis(); kemaskiniStatistik();
+// ENTER = LOGIN (PIN)
+document.getElementById('pinMasuk').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); semakPin(); } });
+document.getElementById('pinBaru').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); setPin(); } });
+document.getElementById('pinLama').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tukarPin(); } });
+document.getElementById('pinBaru2').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tukarPin(); } });
 </script></body></html>
