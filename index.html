@@ -130,6 +130,7 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <button onclick="show('semua',this)">🗂️ All Records</button>
 <button onclick="show('hari',this)">📅 Today</button>
 <button onclick="show('statistik',this)">📊 Statistics</button>
+<button onclick="show('ncd',this)">💙 NCD Register</button>
 <button onclick="show('import',this)">📥 Import / Sync</button>
 <button onclick="show('tetapan',this)">⚙️ Owner Settings</button>
 <button class="kunci" onclick="kunciApp()">🔒 Lock App</button>
@@ -202,6 +203,19 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <div class="box"><b>5. NCD Diagnosis Breakdown (NCD Patients Only - Follow-up)</b><canvas id="chartNCD" height="200"></canvas><p id="teksNCD"></p><p style="font-size:12px;color:#666">Priority: Diabetes &gt; Hypertension &gt; Hyperlipidemia &gt; Asthma &gt; Others. Each patient counted once only.<br>Example: Hypertension + Hyperlipidemia = Hypertension. Hypertension + Diabetes + Hyperlipidemia = Diabetes.</p></div>
 </div>
 </div></div>
+<div id="ncd" class="hide"><div class="box"><b>💙 NCD Register - Permanent</b><span style="float:right"><button class="btn" onclick="cetakPilih('portrait')" style="padding:8px 12px;font-size:13px">🖨️ Portrait</button> <button class="btn" onclick="exportNCD()" style="padding:8px 12px;font-size:13px">📤 Export</button></span><p style="color:#666">One person = one row (key = IC No.). Permanent data - never auto-deleted. Filter by Area to print by area.</p>
+<button class="btn" onclick="syncNCD(true)" style="padding:12px 18px">🔄 SYNC NCD_REGISTER</button> <span id="ncdSyncStatus" style="font-size:13px;color:#666"></span>
+<div class="row" style="margin-top:12px"><div><label>Search</label><input id="cariNCD" placeholder="Type name / IC / phone / diagnosis..." oninput="renderNCD()"></div><div><label>Filter by Area</label><select id="ncdKawasanFilter" onchange="renderNCD()"><option value="">All Areas</option></select></div></div>
+<p id="infoNCD"></p><div id="listNCD" class="scroll"></div>
+<hr><b>➕ Add / Update NCD Patient</b><p style="color:#666;font-size:13px">If IC already exists, it will UPDATE the same row - no duplicate.</p>
+<div class="row"><div><label>Name *</label><input id="ncdNama" placeholder="EXAMPLE: ALI AK ABU" style="text-transform:uppercase"></div><div><label>IC No. *</label><input id="ncdKp" placeholder="600101-13-1234" oninput="kiraUmurNCD()"></div></div>
+<div class="row"><div><label>Gender</label><select id="ncdJantina"><option value="">-- Select --</option><option value="MALE">MALE</option><option value="FEMALE">FEMALE</option></select></div><div><label>Age</label><input id="ncdUmur" readonly style="background:#eef2ff;font-weight:bold" placeholder="Auto"></div></div>
+<div class="row"><div><label>Phone No.</label><input id="ncdTel" placeholder="013-1234567"></div><div><label>Area *</label><input id="ncdKawasan" placeholder="e.g. SG TULAI" style="text-transform:uppercase" list="listKawasanNCD"><datalist id="listKawasanNCD"></datalist></div></div>
+<div class="row"><div><label>Address</label><input id="ncdAlamat" placeholder="Full address"></div><div><label>Register Date</label><input id="ncdTarikh" type="date"></div></div>
+<label>NCD Diagnosis - Tick</label><div class="tick-box"><label><input type="checkbox" name="ncdDiagChk" value="HYPERTENSION"> HYPERTENSION</label><label><input type="checkbox" name="ncdDiagChk" value="DIABETES MELLITUS"> DIABETES MELLITUS</label><label><input type="checkbox" name="ncdDiagChk" value="HYPERLIPIDEMIA"> HYPERLIPIDEMIA</label><label><input type="checkbox" name="ncdDiagChk" value="ASTHMA"> ASTHMA</label><label><input type="checkbox" name="ncdDiagChk" value="LAIN-LAIN"> OTHERS</label><input id="ncdDiagLain" placeholder="WRITE OTHER DIAGNOSIS..." style="text-transform:uppercase"></div>
+<label>Notes</label><input id="ncdCatatan" placeholder="Notes...">
+<br><button class="btn" onclick="simpanNCD()" style="padding:14px 24px">💾 SAVE NCD PATIENT</button> <button class="btn" style="background:#666" onclick="kosongNCD()">🧹 Clear</button><div id="msgNCD"></div>
+</div></div>
 <div id="import" class="hide"><div class="box"><b>📥 Import / Sync Google Sheet</b>
 <p>Sync from Google Sheet (KKOM_SYNC) - 1 sheet only.</p>
 <button class="btn" onclick="syncGoogle(true)" style="padding:14px 22px;font-size:16px">🔄 SYNC NOW - Google Sheet KKOM_SYNC</button>
@@ -219,12 +233,13 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <label>New PIN (4-6 digits)</label><input id="pinBaru2" type="password" placeholder="New PIN">
 <br><br><button class="btn" onclick="tukarPin()">🔑 Change PIN</button> <button class="btn" style="background:#dc2626" onclick="kunciApp()">🔒 Lock App Now</button>
 <p id="msgPin"></p>
-<div style="background:#fef3c7;padding:14px;border-radius:12px;margin-top:14px;font-size:13px;line-height:1.6"><b>📱 How to open on GitHub:</b><br>1. Upload this HTML file to kkom repo on GitHub.<br>2. Settings > Pages > Branch main > Save.<br>3. Open GitHub link - PIN is still required.<br>4. Data follows Google Sheet KKOM_SYNC - press Sync to tally.</div>
+<div style="background:#fef3c7;padding:14px;border-radius:12px;margin-top:14px;font-size:13px;line-height:1.6"><b>📱 How to open on GitHub:</b><br>1. Upload this HTML file to kkom repo on GitHub.<br>2. Settings > Pages > Branch main > Save.<br>3. Open GitHub link - PIN is still required.<br>4. Data follows Google Sheet KKOM_SYNC - press Sync to tally.<br>5. For NCD: In same Google Sheet file, add a new tab named exactly <b>NCD_REGISTER</b> with header: Nama | No KP | Jantina | Umur | Alamat | Kawasan | No Telefon | Diagnosis NCD | Tarikh Daftar | Catatan</div>
 </div></div>
 </div></div>
 <script>
 let data=[]; let tapisFup=''; let chartJenis=null, chartJantina=null, chartUmur=null, chartFollowCat=null, chartNCD=null;
 let LIMIT_HARI = 15; let editIndex = -1; let senaraiAuto=[]; let SIMPAN_HARI = 120;
+let ncdData=[]; let ncdLoaded=false; let ncdSyncJalan=false; let ncdEditKp='';
 function cetakPilih(orient){
   document.body.classList.remove('print-portrait','print-landscape');
   document.body.classList.add('print-'+orient);
@@ -233,7 +248,7 @@ function cetakPilih(orient){
   else{ st.textContent='@page{size:A4 landscape;margin:10mm}'; }
   document.querySelectorAll('.wrap>div').forEach(d=>d.removeAttribute('data-print'));
   let aktif=null;
-  ['darah','fup','mo','semua','hari','carian','statistik','utama'].forEach(id=>{let el=document.getElementById(id); if(el && !el.classList.contains('hide')) aktif=el;});
+  ['darah','fup','mo','semua','hari','carian','statistik','utama','ncd'].forEach(id=>{let el=document.getElementById(id); if(el && !el.classList.contains('hide')) aktif=el;});
   if(aktif) aktif.setAttribute('data-print','1');
   setTimeout(()=>{window.print()},100);
 }
@@ -311,6 +326,7 @@ function jantinaDariKPString(kpRaw){
   return (last%2===1)?'MALE':'FEMALE';
 }
 function kiraUmurDariKP(){ let kp=document.getElementById('nKp').value; let umur=umurDariKPString(kp); document.getElementById('nUmur').value = umur===''?'':umur+' YEARS'; let j=jantinaDariKPString(kp); if(j) document.getElementById('nJantina').value=j; }
+function kiraUmurNCD(){ let kp=document.getElementById('ncdKp').value; let umur=umurDariKPString(kp); document.getElementById('ncdUmur').value = umur===''?'':umur+' YEARS'; let j=jantinaDariKPString(kp); if(j) document.getElementById('ncdJantina').value=j; }
 function kumpulanUmur(umur){ if(umur===''||umur==null||isNaN(umur)) return 'Unknown'; umur=Number(umur); if(umur<20) return '< 20 Years'; if(umur<=35) return '20 - 35 Years'; if(umur<=59) return '36 - 59 Years'; if(umur<=74) return '60 - 74 Years'; return '> 75 Years'; }
 function parseCSVteks(teks){
   let rows=[]; let row=[]; let cur=''; let dalamQuote=false;
@@ -381,6 +397,97 @@ async function syncGoogle(manual){
   }catch(e){ let err='❌ Sync failed: '+e.message; if(st)st.innerHTML='<div class="warn">'+err+'</div>'; if(side)side.textContent=err; }
   syncJalan=false;
 }
+// --- NCD REGISTER (lazy-load, permanent, one row per IC) ---
+function saveNCD(){ try{ localStorage.setItem('kkom_ncd_v1', JSON.stringify(ncdData)); }catch(e){} }
+function loadNCDCache(){ try{ let s=JSON.parse(localStorage.getItem('kkom_ncd_v1')); if(s&&s.length) ncdData=s; }catch(e){} }
+function parseNCDRows(rows){
+  let out=[]; if(!rows||rows.length<1) return out;
+  let h=(rows[0]||[]).map(x=>String(x||'').toUpperCase().trim());
+  let cNama=h.findIndex(x=>x.includes('NAMA')||x.includes('NAME'));
+  let cKp=h.findIndex(x=>x.includes('KP')||x.includes('IC'));
+  let cJ=h.findIndex(x=>x.includes('JANTINA')||x.includes('GENDER'));
+  let cU=h.findIndex(x=>x.includes('UMUR')||x.includes('AGE'));
+  let cAl=h.findIndex(x=>x.includes('ALAMAT')||x.includes('ADDRESS'));
+  let cKw=h.findIndex(x=>x.includes('KAWASAN')||x.includes('AREA'));
+  let cTel=h.findIndex(x=>x.includes('TELEFON')||x.includes('TEL')||x.includes('PHONE'));
+  let cD=h.findIndex(x=>x.includes('DIAGNOSIS'));
+  let cT=h.findIndex(x=>x.includes('TARIKH')||x.includes('DATE'));
+  let cC=h.findIndex(x=>x.includes('CATATAN')||x.includes('NOTES'));
+  if(cNama===-1||cKp===-1) return out;
+  for(let i=1;i<rows.length;i++){ let r=rows[i]; if(!r) continue; let nama=String(r[cNama]||'').trim(); if(!nama||namaRosak(nama)) continue; let kp=fmtKP(r[cKp]); if(!kp) continue;
+    let j=cJ!==-1?normalJantina(r[cJ]):''; if(!j) j=jantinaDariKPString(kp);
+    let u=cU!==-1?String(r[cU]||'').trim():''; if(!u){ let uu=umurDariKPString(kp); if(uu!=='') u=String(uu); }
+    out.push({nama:nama.toUpperCase(),kp:kp,jantina:j,umur:fmtUmur(u),alamat:cAl!==-1?String(r[cAl]||'').trim():'',kawasan:(cKw!==-1?String(r[cKw]||'').trim():'').toUpperCase()||'SG TULAI',tel:cTel!==-1?fmtTel(r[cTel]):'',diagnosis:cD!==-1?String(r[cD]||'').trim():'',tarikh:cT!==-1?fmtTarikh(r[cT]):'',catatan:cC!==-1?String(r[cC]||'').trim():''});
+  }
+  return out;
+}
+async function syncNCD(manual){
+  if(ncdSyncJalan) return; ncdSyncJalan=true;
+  let st=document.getElementById('ncdSyncStatus'); if(st) st.textContent='⏳ Syncing NCD_REGISTER...';
+  try{
+    let url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&sheet=NCD_REGISTER&cache='+Date.now();
+    let res=await fetch(url); if(!res.ok) throw new Error('NCD_REGISTER tab not found. Create tab named exactly NCD_REGISTER');
+    let teks=await res.text(); let rows=parseCSVteks(teks); let baru=parseNCDRows(rows);
+    if(!baru.length && rows.length>1) throw new Error('NCD_REGISTER read but 0 valid rows. Check header: Nama | No KP');
+    let map={}; ncdData.forEach(d=>{ if(d.kp) map[d.kp]=d; });
+    baru.forEach(d=>{ map[d.kp]=d; });
+    ncdData=Object.values(map).sort((a,b)=>a.nama.localeCompare(b.nama));
+    ncdLoaded=true; saveNCD(); renderNCD();
+    if(st) st.textContent='✅ NCD synced: '+ncdData.length+' patients • '+new Date().toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){ if(st) st.textContent='❌ '+e.message; loadNCDCache(); renderNCD(); }
+  ncdSyncJalan=false;
+}
+function renderNCD(){
+  let q=(document.getElementById('cariNCD')?document.getElementById('cariNCD').value.toLowerCase():'');
+  let kw=(document.getElementById('ncdKawasanFilter')?document.getElementById('ncdKawasanFilter').value:'');
+  let kawasanSet=[...new Set(ncdData.map(d=>d.kawasan).filter(Boolean))].sort();
+  let sel=document.getElementById('ncdKawasanFilter'); if(sel){ let cur=sel.value; sel.innerHTML='<option value="">All Areas</option>'+kawasanSet.map(k=>'<option value="'+k+'">'+k+'</option>').join(''); sel.value=cur; }
+  let dl=document.getElementById('listKawasanNCD'); if(dl) dl.innerHTML=kawasanSet.map(k=>'<option value="'+k+'">').join('');
+  let tapis=ncdData.filter(d=>{ if(kw && d.kawasan!==kw) return false; if(q && !(d.nama+' '+d.kp+' '+d.tel+' '+d.diagnosis+' '+d.alamat+' '+d.kawasan).toLowerCase().includes(q)) return false; return true; });
+  let info=document.getElementById('infoNCD'); if(info) info.innerHTML='Total NCD (permanent): <b>'+ncdData.length+'</b> &nbsp;|&nbsp; Showing: <b>'+tapis.length+'</b>'+(kw?' &nbsp;|&nbsp; Area: <b>'+kw+'</b>':'');
+  let el=document.getElementById('listNCD'); if(!el) return;
+  if(!tapis.length){ el.innerHTML=ncdLoaded?'No NCD data. Press SYNC NCD_REGISTER.':'Press SYNC NCD_REGISTER to load.'; return; }
+  let h='<table><tr><th>No</th><th>Name</th><th>IC No.</th><th>Gender</th><th>Age</th><th>Area</th><th>Address</th><th>Phone</th><th>NCD Diagnosis</th><th>Register Date</th><th>Notes</th><th>✏️ / 🗑️</th></tr>';
+  tapis.forEach((d,i)=>{ let ri=ncdData.indexOf(d); h+='<tr><td>'+(i+1)+'</td><td><b>'+d.nama+'</b></td><td>'+d.kp+'</td><td>'+(d.jantina||'-')+'</td><td>'+fmtUmur(d.umur||'-')+'</td><td><b>'+(d.kawasan||'-')+'</b></td><td>'+(d.alamat||'')+'</td><td>'+(d.tel||'')+'</td><td>'+(d.diagnosis||'')+'</td><td>'+(d.tarikh||'')+'</td><td>'+(d.catatan||'')+'</td><td><button class="mini edit" onclick="editNCD('+ri+')">✏️</button><button class="mini" onclick="padamNCD('+ri+')">🗑️</button></td></tr>'; });
+  el.innerHTML=h+'</table>';
+}
+function kumpulNCDDiag(){
+  let p=[]; document.querySelectorAll('input[name="ncdDiagChk"]:checked').forEach(c=>{ if(c.value!=='LAIN-LAIN') p.push(c.value); });
+  let lain=document.getElementById('ncdDiagLain').value.trim().toUpperCase();
+  let ada=document.querySelector('input[name="ncdDiagChk"][value="LAIN-LAIN"]');
+  if(ada && ada.checked){ if(lain) p.push('LAIN-LAIN: '+lain); else p.push('LAIN-LAIN'); } else if(lain) p.push(lain);
+  return p.join(', ');
+}
+function setNCDDiag(nilai){
+  document.querySelectorAll('input[name="ncdDiagChk"]').forEach(c=>c.checked=false); document.getElementById('ncdDiagLain').value='';
+  if(!nilai) return; let parts=String(nilai).split(',').map(s=>s.trim().toUpperCase()).filter(Boolean); let lain=[];
+  parts.forEach(p=>{ let cb=document.querySelector('input[name="ncdDiagChk"][value="'+p+'"]'); if(cb){cb.checked=true;return;} if(p.startsWith('LAIN-LAIN:')){ document.querySelector('input[name="ncdDiagChk"][value="LAIN-LAIN"]').checked=true; lain.push(p.replace('LAIN-LAIN:','').trim()); return; } if(p==='LAIN-LAIN'){ document.querySelector('input[name="ncdDiagChk"][value="LAIN-LAIN"]').checked=true; return; } lain.push(p); });
+  if(lain.length) document.getElementById('ncdDiagLain').value=lain.join(', ');
+}
+function simpanNCD(){
+  let nama=document.getElementById('ncdNama').value.trim().toUpperCase();
+  let kp=fmtKP(document.getElementById('ncdKp').value.trim());
+  let kawasan=document.getElementById('ncdKawasan').value.trim().toUpperCase();
+  if(!nama||!kp){ document.getElementById('msgNCD').innerHTML='<p style="color:red">❌ Fill Name and IC first.</p>'; return; }
+  if(!kawasan){ document.getElementById('msgNCD').innerHTML='<p style="color:red">❌ Fill Area (e.g. SG TULAI).</p>'; return; }
+  let j=normalJantina(document.getElementById('ncdJantina').value); if(!j) j=jantinaDariKPString(kp);
+  let uu=umurDariKPString(kp); let umur=uu===''?'':String(uu);
+  let rec={nama:nama,kp:kp,jantina:j,umur:umur,alamat:document.getElementById('ncdAlamat').value.trim(),kawasan:kawasan,tel:fmtTel(document.getElementById('ncdTel').value.trim()),diagnosis:kumpulNCDDiag(),tarikh:fmtTarikh(document.getElementById('ncdTarikh').value||new Date()),catatan:document.getElementById('ncdCatatan').value.trim()};
+  if(!rec.tarikh) rec.tarikh=fmtTarikh(new Date());
+  let idx=ncdData.findIndex(d=>d.kp===kp);
+  if(idx!==-1){ ncdData[idx]=rec; document.getElementById('msgNCD').innerHTML='<div class="ok">✅ Updated NCD: <b>'+nama+'</b> (same IC - no duplicate).</div>'; }
+  else { ncdData.push(rec); document.getElementById('msgNCD').innerHTML='<div class="ok">✅ Added NCD: <b>'+nama+'</b>. Total now: <b>'+ncdData.length+'</b><br><small>⚠️ Also add this row in Google Sheet tab NCD_REGISTER so it stays after Sync.</small></div>'; }
+  ncdData.sort((a,b)=>a.nama.localeCompare(b.nama)); saveNCD(); renderNCD(); kosongNCD(true);
+}
+function kosongNCD(keepMsg){ ['ncdNama','ncdKp','ncdTel','ncdKawasan','ncdAlamat','ncdCatatan','ncdDiagLain','ncdUmur'].forEach(id=>{let e=document.getElementById(id); if(e) e.value=''}); document.getElementById('ncdJantina').value=''; document.getElementById('ncdTarikh').value=''; document.querySelectorAll('input[name="ncdDiagChk"]').forEach(c=>c.checked=false); ncdEditKp=''; if(!keepMsg) document.getElementById('msgNCD').innerHTML=''; }
+function editNCD(i){ let r=ncdData[i]; if(!r) return; document.getElementById('ncdNama').value=r.nama; document.getElementById('ncdKp').value=r.kp; document.getElementById('ncdJantina').value=r.jantina||''; document.getElementById('ncdUmur').value=fmtUmur(r.umur||''); document.getElementById('ncdTel').value=r.tel||''; document.getElementById('ncdKawasan').value=r.kawasan||''; document.getElementById('ncdAlamat').value=r.alamat||''; document.getElementById('ncdCatatan').value=r.catatan||''; setNCDDiag(r.diagnosis||''); document.getElementById('msgNCD').innerHTML='<div class="warn">✏️ Editing <b>'+r.nama+'</b> - press SAVE to update same IC.</div>'; window.scrollTo(0,document.body.scrollHeight); }
+function padamNCD(i){ let r=ncdData[i]; if(!r) return; if(!confirm('Delete NCD record '+r.nama+' ? This is permanent data.')) return; ncdData.splice(i,1); saveNCD(); renderNCD(); }
+function exportNCD(){
+  if(!ncdData.length) return alert('No NCD data');
+  let rows=[['Name','IC No.','Gender','Age','Address','Area','Phone','NCD Diagnosis','Register Date','Notes']];
+  ncdData.forEach(d=>rows.push([d.nama,d.kp,d.jantina,fmtUmur(d.umur||''),d.alamat,d.kawasan,d.tel,d.diagnosis,d.tarikh,d.catatan]));
+  let ws=XLSX.utils.aoa_to_sheet(rows); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'NCD_REGISTER'); XLSX.writeFile(wb,'NCD_REGISTER.xlsx');
+}
 function jamSemasa(){
   let n=new Date(); let hariEN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][n.getDay()]; let hari=hariEN;
   let t=String(n.getDate()).padStart(2,'0')+'/'+String(n.getMonth()+1).padStart(2,'0')+'/'+n.getFullYear();
@@ -397,7 +504,7 @@ function setPin(){ let p=document.getElementById('pinBaru').value.trim(); if(p.l
 function semakPin(){ let p=document.getElementById('pinMasuk').value.trim(); if(p===getPin()&&p!==''){document.getElementById('kunci').style.display='none';document.getElementById('salahPin').style.display='none'} else{document.getElementById('salahPin').style.display='block'; document.getElementById('pinMasuk').select(); document.getElementById('pinMasuk').focus();} }
 function kunciApp(){document.getElementById('kunci').style.display='flex';semakKunciAwal();document.getElementById('pinMasuk').value='';fokusPin();}
 function tukarPin(){ let lama=document.getElementById('pinLama').value.trim(); let baru=document.getElementById('pinBaru2').value.trim(); if(lama!==getPin()){document.getElementById('msgPin').innerHTML='<p style="color:red">❌ Old PIN wrong.</p>';return} if(baru.length<4){document.getElementById('msgPin').innerHTML='<p style="color:red">❌ New PIN must be 4-6 digits.</p>';return} localStorage.setItem('kkom_pin',baru); document.getElementById('msgPin').innerHTML='<div class="ok">✅ PIN changed.</div>'; document.getElementById('pinLama').value=''; document.getElementById('pinBaru2').value=''; }
-function show(id,btn){['utama','carian','tambah','darah','fup','mo','semua','hari','statistik','import','tetapan'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==id));document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');renderAll(); if(id==='statistik') kemaskiniStatistik();}
+function show(id,btn){['utama','carian','tambah','darah','fup','mo','semua','hari','statistik','ncd','import','tetapan'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==id));document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');renderAll(); if(id==='statistik') kemaskiniStatistik(); if(id==='ncd'){ loadNCDCache(); renderNCD(); if(!ncdLoaded){ syncNCD(false); } }}
 function save(){try{localStorage.setItem('kkom_baru_v1',JSON.stringify(data))}catch(e){alert('Data too large. Export to Excel for backup.')}}
 function namaRosak(n){let u=n.trim().toUpperCase();return u===''||u==='PH'||u==='BLOOD TAKING'||u.startsWith('PH -')||u.startsWith('PH-')||u==='NAMA PESAKIT'||u==='NAMA'}
 function bezaHari(iso){let hariIni=new Date(); hariIni.setHours(0,0,0,0);let t=new Date(iso+'T00:00:00'); if(isNaN(t)) return 9999;return Math.round((t-hariIni)/86400000)}
@@ -673,75 +780,9 @@ function exportExcel(){
   [...data].sort((a,b)=>a.iso.localeCompare(b.iso)).forEach(d=>rows.push([d.tarikh,d.nama,d.kp,normalJantina(d.jantina||''),fmtUmur(d.umur||''),d.tel,d.diagnosis,d.spesimen,kategoriPapar(d),d.alamat,d.catat,d.masa,bezaHari(d.iso),jenisShow(d.jenis)]));
   let ws=XLSX.utils.aoa_to_sheet(rows); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'List'); XLSX.writeFile(wb,'KKOM_TULAI_New.xlsx');
 }
-function handleFile(e,label){let f=e.target.files[0];if(!f)return;document.getElementById('importStatus').innerHTML='⏳ Reading '+label+'...';let rd=new FileReader();rd.onload=function(){try{let wb=XLSX.read(rd.result,{type:'array'});let baris=parseSatuFail(wb,label);let r=tambahData(baris);let hapusDup=bersihkanDuplikat();let hapusLama=bersihkanRekodLama();save();kira();cari();renderAll();kemaskiniRingkasanTarikh();kemaskiniStatistik();document.getElementById('importStatus').innerHTML+='<br>✅ '+label+': Added new '+'<b>'+r.tambah+'</b>, replaced date '+'<b>'+r.ganti+'</b>, duplicate skipped '+'<b>'+r.duplikat+'</b>. Current total: '+'<b>'+data.length+'</b>'+(hapusDup>0?'<br>🧹 Removed '+hapusDup+' duplicate(s).':'')+(hapusLama>0?'<br>🧹 Auto-deleted '+hapusLama+' old records (>4 months).':'')}catch(err){document.getElementById('importStatus').innerHTML+='<br>❌ Failed '+label+': '+err.message}};rd.readAsArrayBuffer(f)}
-document.getElementById('failDarah').addEventListener('change',e=>handleFile(e,'Blood'));
-document.getElementById('failFup').addEventListener('change',e=>handleFile(e,'Follow-up'));
-document.getElementById('pinMasuk').addEventListener('keydown',e=>{if(e.key==='Enter') semakPin()});
-document.getElementById('pinBaru').addEventListener('keydown',e=>{if(e.key==='Enter') setPin()});
-document.getElementById('pinBaru2').addEventListener('keydown',e=>{if(e.key==='Enter') tukarPin()});
-function senaraiPetakTambah(){
-  let semua=Array.from(document.querySelectorAll('#tambah input, #tambah select, #tambah button'));
-  return semua.filter(el=>{
-    if(el.disabled) return false;
-    if(el.closest('.hide')) return false;
-    if(el.type==='hidden') return false;
-    if(el.offsetParent===null && getComputedStyle(el).position!=='fixed') return false;
-    return true;
-  });
-}
-function gerakPetak(arah){
-  let senarai=senaraiPetakTambah(); if(!senarai.length) return;
-  let aktif=document.activeElement; let idx=senarai.indexOf(aktif);
-  if(idx===-1){ senarai[0].focus(); return; }
-  let r=aktif.getBoundingClientRect(); let cx=r.left+r.width/2; let cy=r.top+r.height/2;
-  let calon=null; let skorTerbaik=Infinity;
-  if(arah==='ArrowRight'||arah==='ArrowLeft'){
-    let step = arah==='ArrowRight'?1:-1;
-    let next=idx+step;
-    if(next>=0 && next<senarai.length){ senarai[next].focus(); senarai[next].select&&senarai[next].select(); return; }
-    return;
-  }
-  if(arah==='ArrowDown'||arah==='ArrowUp'){
-    senarai.forEach((el,i)=>{
-      if(i===idx) return;
-      let er=el.getBoundingClientRect(); let ex=er.left+er.width/2; let ey=er.top+er.height/2;
-      let dy=ey-cy; if(arah==='ArrowDown' && dy<8) return; if(arah==='ArrowUp' && dy>-8) return;
-      let skor=Math.abs(dy)*3+Math.abs(ex-cx);
-      if(skor<skorTerbaik){ skorTerbaik=skor; calon=el; }
-    });
-    if(calon){ calon.focus(); if(calon.select && calon.type!=='checkbox' && calon.tagName!=='BUTTON') calon.select(); }
-  }
-}
-document.getElementById('tambah').addEventListener('keydown', function(e){
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='ArrowDown'){
-    let t=e.target; if(!t) return;
-    if(t.tagName==='SELECT' && e.altKey) return;
-    if(t.tagName==='INPUT' && t.type==='text' && (e.key==='ArrowLeft'||e.key==='ArrowRight')){
-      let pos=t.selectionStart||0; let len=(t.value||'').length;
-      if(e.key==='ArrowLeft' && pos>0) return;
-      if(e.key==='ArrowRight' && pos<len) return;
-    }
-    if(t.type==='date' && (e.key==='ArrowLeft'||e.key==='ArrowRight')) return;
-    e.preventDefault(); gerakPetak(e.key);
-  }
-  if(e.key==='Tab'){
-    let senarai=senaraiPetakTambah(); let idx=senarai.indexOf(document.activeElement);
-    if(e.shiftKey && idx===0){ e.preventDefault(); senarai[senarai.length-1].focus(); }
-    else if(!e.shiftKey && idx===senarai.length-1){ e.preventDefault(); senarai[0].focus(); }
-  }
-});
-document.addEventListener('keydown', function(e){
-  if(e.key !== 'Enter') return;
-  var t = e.target;
-  if(!t || !t.closest) return;
-  if(!t.closest('#tambah')) return;
-  if(document.getElementById('tambah').classList.contains('hide')) return;
-  if(t.tagName === 'TEXTAREA') return;
-  if(t.type === 'checkbox') return;
-  if(t.tagName === 'BUTTON') return;
-  e.preventDefault();
-  simpanBaru();
-});
-semakKunciAwal(); load(); tukarJenis();
-setTimeout(()=>{syncGoogle(false)},1500);
+function handleFile(e,label){let f=e.target.files[0];if(!f)return;document.getElementById('importStatus').innerHTML='⏳ Reading '+label+'...';let rd=new FileReader();rd.onload=function(){try{let wb=XLSX.read(rd.result,{type:'array'});let semua=parseSatuFail(wb,label);let r=tambahData(semua);bersihkanDuplikat();let hapus=bersihkanRekodLama();save();kira();cari();renderAll();kemaskiniStatistik();document.getElementById('importStatus').innerHTML='<div class="ok">✅ '+label+': '+semua.length+' rows read. Added '+r.tambah+', replaced '+r.ganti+', duplicate '+r.duplikat+'. Total: '+data.length+'. Auto-deleted '+hapus+' old.</div>'}catch(err){document.getElementById('importStatus').innerHTML='<p style="color:red">❌ '+err.message+'</p>'}};rd.readAsArrayBuffer(f)}
+document.getElementById('failDarah').addEventListener('change',e=>handleFile(e,'Blood Taking File'));
+document.getElementById('failFup').addEventListener('change',e=>handleFile(e,'Follow-up File'));
+let nD=new Date(); let statBulanEl=document.getElementById('statBulan'); if(statBulanEl) statBulanEl.value=nD.getFullYear()+'-'+String(nD.getMonth()+1).padStart(2,'0');
+semakKunciAwal(); load(); loadNCDCache(); kira(); cari(); renderAll(); tukarJenis(); kemaskiniStatistik();
 </script></body></html>
