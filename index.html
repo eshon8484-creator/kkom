@@ -485,40 +485,68 @@ function kawasanAuto(alamat,asal){
   let bersih=s=>String(s||'').toUpperCase()
     .replace(/\bSUNGAI\b/g,'SG').replace(/\bKAMPUNG\b/g,'KG')
     .replace(/\./g,' ').replace(/\s+/g,' ').trim();
+  let potong=s=>{
+    let kata=s.replace(/\b\d{5}\b/g,'')
+      .replace(/\b(SARIKEI|SARAWAK|MALAYSIA)\b/g,'')
+      .replace(/^NO\s*\d+[A-Z]?\s*/,'').replace(/\s+/g,' ').trim().split(' ').filter(Boolean);
+    let mula=kata.findIndex(k=>['SG','KG','TAMAN','RH'].includes(k));
+    if(mula===-1) return kata.join(' ');
+    kata=kata.slice(mula);
+    if(kata[0]==='RH') return kata.slice(0,2).join(' ');
+    if(kata[0]==='SG') return kata.slice(0,2).join(' ');
+    return kata.slice(0,3).join(' ');
+  };
   let a=bersih(alamat), asalBersih=bersih(asal);
-  if(asalBersih && asalBersih!=='SG TULAI') return asalBersih;
+  if(asalBersih && asalBersih!=='SG TULAI') return potong(asalBersih);
   if(!a) return asalBersih||'SG TULAI';
   let bahagian=a.split(',').map(s=>s.trim()).filter(Boolean);
   let pilih=bahagian.find(s=>/\b(SG|KG|TAMAN|RH)\b/.test(s))||bahagian[bahagian.length-1]||a;
-  pilih=pilih.replace(/\b\d{5}\b/g,'')
-    .replace(/\b(SARIKEI|SARAWAK|MALAYSIA)\b/g,'')
-    .replace(/^NO\s*\d+[A-Z]?\s*/,'').replace(/\s+/g,' ').trim();
-  let kata=pilih.split(' ').filter(Boolean);
-  let mula=kata.findIndex(k=>['SG','KG','TAMAN','RH'].includes(k));
-  if(mula!==-1) kata=kata.slice(mula,mula+3);
-  return kata.join(' ').trim()||asalBersih||'SG TULAI';
+  return potong(pilih)||asalBersih||'SG TULAI';
 }
 function tarikDariAppointment(){
   if(!data.length){ alert('No appointment data. Press SYNC first in Import / Sync.'); return; }
-  let baru=0, skip=0, skipBukanNCD=0, betulkan=0;
-  data.forEach(d=>{
+  let ikutKp={};
+  [...data].sort((a,b)=>(a.iso||'').localeCompare(b.iso||'')).forEach(d=>{ if(d.kp) ikutKp[d.kp]=d; });
+  let baru=0, dikemaskini=0, skipBukanNCD=0, skipTiadaKp=0, namaSama=[];
+  Object.values(ikutKp).forEach(d=>{
     let diag=(d.diagnosis||'')+' '+(d.spesimen||'');
     let u=' '+diag.toUpperCase()+' ';
     let isNCD = u.includes('HYPERTENSION')||u.includes('DIABETES')||u.includes('HYPERLIPIDEMIA')||u.includes('ASTHMA')||u.includes('HPT')||u.includes(' DM ')||u.includes('HLP')||u.includes('DLP')||u.includes('HTN');
     if(!isNCD){ skipBukanNCD++; return; }
-    if(!d.kp){ skip++; return; }
+    if(!d.kp){ skipTiadaKp++; return; }
     let kawasan=kawasanAuto(d.alamat,'');
     let sedia=ncdData.find(x=>x.kp===d.kp);
+    if(!sedia){
+      let samaNama=ncdData.filter(x=>x.nama===(d.nama||'').toUpperCase());
+      if(samaNama.length===1) sedia=samaNama[0];
+      else if(samaNama.length>1){ namaSama.push(d.nama); return; }
+    }
     if(sedia){
-      if(sedia.kawasan!==kawasan){ sedia.kawasan=kawasan; betulkan++; }
-      skip++; return;
+      let berubah=false;
+      let set=(k,v)=>{ if(v && sedia[k]!==v){ sedia[k]=v; berubah=true; } };
+      set('nama',(d.nama||'').toUpperCase());
+      set('kp',d.kp);
+      set('tel',d.tel||'');
+      set('alamat',d.alamat||'');
+      set('kawasan',kawasan);
+      set('jantina',d.jantina||jantinaDariKPString(d.kp)||'');
+      let uu=umurDariKPString(d.kp); if(uu!=='') set('umur',String(uu));
+      if(d.diagnosis){
+        let gabung=[...new Set(((sedia.diagnosis||'')+','+d.diagnosis).split(',').map(s=>s.trim().toUpperCase()).filter(Boolean))].join(', ');
+        set('diagnosis',gabung);
+      }
+      if(berubah) dikemaskini++;
+      return;
     }
     ncdData.push({nama:(d.nama||'').toUpperCase(),kp:d.kp,jantina:d.jantina||jantinaDariKPString(d.kp)||'',umur:d.umur||'',alamat:d.alamat||'',kawasan:kawasan,tel:d.tel||'',diagnosis:d.diagnosis||'',tarikh:d.tarikh||'',catatan:'From Appointment - '+jenisShow(d.jenis)});
     baru++;
   });
   ncdData.sort((a,b)=>a.nama.localeCompare(b.nama));
   saveNCD(); renderNCD();
-  alert('✅ Done!\nNewly added: '+baru+' patients\nArea auto-corrected: '+betulkan+' patients\nAlready exists / no IC (skipped): '+skip+' patients\nTotal NCD now: '+ncdData.length+' patients\n\n⚠️ Please Export and paste into Google Sheet tab NCD_REGISTER, so the corrected areas are saved permanently.');
+  let mesej='✅ Done!\nNewly added: '+baru+' patients\nUpdated from Appointment: '+dikemaskini+' patients\nNot NCD (skipped): '+skipBukanNCD+'\nTotal NCD now: '+ncdData.length+' patients';
+  if(namaSama.length) mesej+='\n\n⚠️ Same name, IC not matched, NOT updated:\n'+namaSama.join('\n');
+  mesej+='\n\n⚠️ Please Export and paste into Google Sheet tab NCD_REGISTER, so the updates are saved permanently.';
+  alert(mesej);
 }
 function exportNCD(){
   if(!ncdData.length) return alert('No NCD data');
