@@ -416,7 +416,7 @@ function parseNCDRows(rows){
   for(let i=1;i<rows.length;i++){ let r=rows[i]; if(!r) continue; let nama=String(r[cNama]||'').trim(); if(!nama||namaRosak(nama)) continue; let kp=fmtKP(r[cKp]); if(!kp) continue;
     let j=cJ!==-1?normalJantina(r[cJ]):''; if(!j) j=jantinaDariKPString(kp);
     let u=cU!==-1?String(r[cU]||'').trim():''; if(!u){ let uu=umurDariKPString(kp); if(uu!=='') u=String(uu); }
-    out.push({nama:nama.toUpperCase(),kp:kp,jantina:j,umur:fmtUmur(u),alamat:cAl!==-1?String(r[cAl]||'').trim():'',kawasan:(cKw!==-1?String(r[cKw]||'').trim():'').toUpperCase()||'SG TULAI',tel:cTel!==-1?fmtTel(r[cTel]):'',diagnosis:cD!==-1?String(r[cD]||'').trim():'',tarikh:cT!==-1?fmtTarikh(r[cT]):'',catatan:cC!==-1?String(r[cC]||'').trim():''});
+    out.push({nama:nama.toUpperCase(),kp:kp,jantina:j,umur:fmtUmur(u),alamat:cAl!==-1?String(r[cAl]||'').trim():'',kawasan:kawasanAuto(cAl!==-1?String(r[cAl]||'').trim():'',cKw!==-1?String(r[cKw]||'').trim():''),tel:cTel!==-1?fmtTel(r[cTel]):'',diagnosis:cD!==-1?String(r[cD]||'').trim():'',tarikh:cT!==-1?fmtTarikh(r[cT]):'',catatan:cC!==-1?String(r[cC]||'').trim():''});
   }
   return out;
 }
@@ -466,9 +466,9 @@ function setNCDDiag(nilai){
 function simpanNCD(){
   let nama=document.getElementById('ncdNama').value.trim().toUpperCase();
   let kp=fmtKP(document.getElementById('ncdKp').value.trim());
-  let kawasan=document.getElementById('ncdKawasan').value.trim().toUpperCase();
+  let kawasan=kawasanAuto(document.getElementById('ncdAlamat').value.trim(),document.getElementById('ncdKawasan').value.trim());
   if(!nama||!kp){ document.getElementById('msgNCD').innerHTML='<p style="color:red">❌ Fill Name and IC first.</p>'; return; }
-  if(!kawasan){ document.getElementById('msgNCD').innerHTML='<p style="color:red">❌ Fill Area (e.g. SG TULAI).</p>'; return; }
+  
   let j=normalJantina(document.getElementById('ncdJantina').value); if(!j) j=jantinaDariKPString(kp);
   let uu=umurDariKPString(kp); let umur=uu===''?'':String(uu);
   let rec={nama:nama,kp:kp,jantina:j,umur:umur,alamat:document.getElementById('ncdAlamat').value.trim(),kawasan:kawasan,tel:fmtTel(document.getElementById('ncdTel').value.trim()),diagnosis:kumpulNCDDiag(),tarikh:fmtTarikh(document.getElementById('ncdTarikh').value||new Date()),catatan:document.getElementById('ncdCatatan').value.trim()};
@@ -481,27 +481,44 @@ function simpanNCD(){
 function kosongNCD(keepMsg){ ['ncdNama','ncdKp','ncdTel','ncdKawasan','ncdAlamat','ncdCatatan','ncdDiagLain','ncdUmur'].forEach(id=>{let e=document.getElementById(id); if(e) e.value=''}); document.getElementById('ncdJantina').value=''; document.getElementById('ncdTarikh').value=''; document.querySelectorAll('input[name="ncdDiagChk"]').forEach(c=>c.checked=false); ncdEditKp=''; if(!keepMsg) document.getElementById('msgNCD').innerHTML=''; }
 function editNCD(i){ let r=ncdData[i]; if(!r) return; document.getElementById('ncdNama').value=r.nama; document.getElementById('ncdKp').value=r.kp; document.getElementById('ncdJantina').value=r.jantina||''; document.getElementById('ncdUmur').value=fmtUmur(r.umur||''); document.getElementById('ncdTel').value=r.tel||''; document.getElementById('ncdKawasan').value=r.kawasan||''; document.getElementById('ncdAlamat').value=r.alamat||''; document.getElementById('ncdCatatan').value=r.catatan||''; setNCDDiag(r.diagnosis||''); document.getElementById('msgNCD').innerHTML='<div class="warn">✏️ Editing <b>'+r.nama+'</b> - press SAVE to update same IC.</div>'; window.scrollTo(0,document.body.scrollHeight); }
 function padamNCD(i){ let r=ncdData[i]; if(!r) return; if(!confirm('Delete NCD record '+r.nama+' ? This is permanent data.')) return; ncdData.splice(i,1); saveNCD(); renderNCD(); }
+function kawasanAuto(alamat,asal){
+  let bersih=s=>String(s||'').toUpperCase()
+    .replace(/\bSUNGAI\b/g,'SG').replace(/\bKAMPUNG\b/g,'KG')
+    .replace(/\./g,' ').replace(/\s+/g,' ').trim();
+  let a=bersih(alamat), asalBersih=bersih(asal);
+  if(asalBersih && asalBersih!=='SG TULAI') return asalBersih;
+  if(!a) return asalBersih||'SG TULAI';
+  let bahagian=a.split(',').map(s=>s.trim()).filter(Boolean);
+  let pilih=bahagian.find(s=>/\b(SG|KG|TAMAN|RH)\b/.test(s))||bahagian[bahagian.length-1]||a;
+  pilih=pilih.replace(/\b\d{5}\b/g,'')
+    .replace(/\b(SARIKEI|SARAWAK|MALAYSIA)\b/g,'')
+    .replace(/^NO\s*\d+[A-Z]?\s*/,'').replace(/\s+/g,' ').trim();
+  let kata=pilih.split(' ').filter(Boolean);
+  let mula=kata.findIndex(k=>['SG','KG','TAMAN','RH'].includes(k));
+  if(mula!==-1) kata=kata.slice(mula,mula+3);
+  return kata.join(' ').trim()||asalBersih||'SG TULAI';
+}
 function tarikDariAppointment(){
   if(!data.length){ alert('No appointment data. Press SYNC first in Import / Sync.'); return; }
-  let baru=0, skip=0, skipBukanNCD=0;
+  let baru=0, skip=0, skipBukanNCD=0, betulkan=0;
   data.forEach(d=>{
     let diag=(d.diagnosis||'')+' '+(d.spesimen||'');
     let u=' '+diag.toUpperCase()+' ';
     let isNCD = u.includes('HYPERTENSION')||u.includes('DIABETES')||u.includes('HYPERLIPIDEMIA')||u.includes('ASTHMA')||u.includes('HPT')||u.includes(' DM ')||u.includes('HLP')||u.includes('DLP')||u.includes('HTN');
     if(!isNCD){ skipBukanNCD++; return; }
     if(!d.kp){ skip++; return; }
-    if(ncdData.some(x=>x.kp===d.kp)){ skip++; return; }
-    let alamat=(d.alamat||'').toUpperCase();
-    let kawasan='SG TULAI';
-    if(alamat.includes('KG BARU')) kawasan='KG BARU';
-    else if(alamat.includes('TAMAN SERI')) kawasan='TAMAN SERI';
-    else if(alamat.includes('SG TULAI')) kawasan='SG TULAI';
+    let kawasan=kawasanAuto(d.alamat,'');
+    let sedia=ncdData.find(x=>x.kp===d.kp);
+    if(sedia){
+      if(sedia.kawasan!==kawasan){ sedia.kawasan=kawasan; betulkan++; }
+      skip++; return;
+    }
     ncdData.push({nama:(d.nama||'').toUpperCase(),kp:d.kp,jantina:d.jantina||jantinaDariKPString(d.kp)||'',umur:d.umur||'',alamat:d.alamat||'',kawasan:kawasan,tel:d.tel||'',diagnosis:d.diagnosis||'',tarikh:d.tarikh||'',catatan:'From Appointment - '+jenisShow(d.jenis)});
     baru++;
   });
   ncdData.sort((a,b)=>a.nama.localeCompare(b.nama));
   saveNCD(); renderNCD();
-  alert('✅ Done!\nNewly added: '+baru+' patients\nAlready exists / no IC (skipped): '+skip+' patients\nTotal NCD now: '+ncdData.length+' patients\n\n⚠️ Please also add the new ones in Google Sheet tab NCD_REGISTER, so they are not lost when you SYNC.');
+  alert('✅ Done!\nNewly added: '+baru+' patients\nArea auto-corrected: '+betulkan+' patients\nAlready exists / no IC (skipped): '+skip+' patients\nTotal NCD now: '+ncdData.length+' patients\n\n⚠️ Please Export and paste into Google Sheet tab NCD_REGISTER, so the corrected areas are saved permanently.');
 }
 function exportNCD(){
   if(!ncdData.length) return alert('No NCD data');
