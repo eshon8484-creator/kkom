@@ -204,7 +204,7 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 </div>
 </div></div>
 <div id="ncd" class="hide"><div class="box"><b>💙 NCD Register - Permanent</b><span style="float:right"><button class="btn" onclick="cetakPilih('portrait')" style="padding:8px 12px;font-size:13px">🖨️ Portrait</button> <button class="btn" onclick="exportNCD()" style="padding:8px 12px;font-size:13px">📤 Export</button></span><p style="color:#666">One person = one row (key = IC No.). Permanent data - never auto-deleted. Filter by Area to print by area.</p>
-<button class="btn" onclick="syncNCD(true)" style="padding:12px 18px">🔄 SYNC NCD_REGISTER</button> <span id="ncdSyncStatus" style="font-size:13px;color:#666"></span>
+<button class="btn" onclick="syncNCD(true)" style="padding:12px 18px">🔄 SYNC NCD_REGISTER</button> <button class="btn" onclick="tarikDariAppointment()" style="padding:12px 18px;background:#7c3aed">⬇️ Tarik dari Appointment</button> <span id="ncdSyncStatus" style="font-size:13px;color:#666"></span>
 <div class="row" style="margin-top:12px"><div><label>Search</label><input id="cariNCD" placeholder="Type name / IC / phone / diagnosis..." oninput="renderNCD()"></div><div><label>Filter by Area</label><select id="ncdKawasanFilter" onchange="renderNCD()"><option value="">All Areas</option></select></div></div>
 <p id="infoNCD"></p><div id="listNCD" class="scroll"></div>
 <hr><b>➕ Add / Update NCD Patient</b><p style="color:#666;font-size:13px">If IC already exists, it will UPDATE the same row - no duplicate.</p>
@@ -481,6 +481,28 @@ function simpanNCD(){
 function kosongNCD(keepMsg){ ['ncdNama','ncdKp','ncdTel','ncdKawasan','ncdAlamat','ncdCatatan','ncdDiagLain','ncdUmur'].forEach(id=>{let e=document.getElementById(id); if(e) e.value=''}); document.getElementById('ncdJantina').value=''; document.getElementById('ncdTarikh').value=''; document.querySelectorAll('input[name="ncdDiagChk"]').forEach(c=>c.checked=false); ncdEditKp=''; if(!keepMsg) document.getElementById('msgNCD').innerHTML=''; }
 function editNCD(i){ let r=ncdData[i]; if(!r) return; document.getElementById('ncdNama').value=r.nama; document.getElementById('ncdKp').value=r.kp; document.getElementById('ncdJantina').value=r.jantina||''; document.getElementById('ncdUmur').value=fmtUmur(r.umur||''); document.getElementById('ncdTel').value=r.tel||''; document.getElementById('ncdKawasan').value=r.kawasan||''; document.getElementById('ncdAlamat').value=r.alamat||''; document.getElementById('ncdCatatan').value=r.catatan||''; setNCDDiag(r.diagnosis||''); document.getElementById('msgNCD').innerHTML='<div class="warn">✏️ Editing <b>'+r.nama+'</b> - press SAVE to update same IC.</div>'; window.scrollTo(0,document.body.scrollHeight); }
 function padamNCD(i){ let r=ncdData[i]; if(!r) return; if(!confirm('Delete NCD record '+r.nama+' ? This is permanent data.')) return; ncdData.splice(i,1); saveNCD(); renderNCD(); }
+function tarikDariAppointment(){
+  if(!data.length){ alert('Tiada data appointment. Tekan SYNC dulu kat Import / Sync.'); return; }
+  let baru=0, skip=0, skipBukanNCD=0;
+  data.forEach(d=>{
+    let diag=(d.diagnosis||'')+' '+(d.spesimen||'');
+    let u=' '+diag.toUpperCase()+' ';
+    let isNCD = u.includes('HYPERTENSION')||u.includes('DIABETES')||u.includes('HYPERLIPIDEMIA')||u.includes('ASTHMA')||u.includes('HPT')||u.includes(' DM ')||u.includes('HLP')||u.includes('DLP')||u.includes('HTN');
+    if(!isNCD){ skipBukanNCD++; return; }
+    if(!d.kp){ skip++; return; }
+    if(ncdData.some(x=>x.kp===d.kp)){ skip++; return; }
+    let alamat=(d.alamat||'').toUpperCase();
+    let kawasan='SG TULAI';
+    if(alamat.includes('KG BARU')) kawasan='KG BARU';
+    else if(alamat.includes('TAMAN SERI')) kawasan='TAMAN SERI';
+    else if(alamat.includes('SG TULAI')) kawasan='SG TULAI';
+    ncdData.push({nama:(d.nama||'').toUpperCase(),kp:d.kp,jantina:d.jantina||jantinaDariKPString(d.kp)||'',umur:d.umur||'',alamat:d.alamat||'',kawasan:kawasan,tel:d.tel||'',diagnosis:d.diagnosis||'',tarikh:d.tarikh||'',catatan:'Dari Appointment - '+jenisShow(d.jenis)});
+    baru++;
+  });
+  ncdData.sort((a,b)=>a.nama.localeCompare(b.nama));
+  saveNCD(); renderNCD();
+  alert('✅ Siap!\nBaru ditambah: '+baru+' orang\nDah ada / tiada IC (skip): '+skip+' orang\nTotal NCD sekarang: '+ncdData.length+' orang\n\n⚠️ Lepas ni tambah jugak yang baru tu dalam Google Sheet tab NCD_REGISTER, supaya tak hilang bila SYNC.');
+}
 function exportNCD(){
   if(!ncdData.length) return alert('No NCD data');
   let rows=[['Name','IC No.','Gender','Age','Address','Area','Phone','NCD Diagnosis','Register Date','Notes']];
@@ -782,11 +804,10 @@ function exportExcel(){
 function handleFile(e,label){let f=e.target.files[0];if(!f)return;document.getElementById('importStatus').innerHTML='⏳ Reading '+label+'...';let rd=new FileReader();rd.onload=function(){try{let wb=XLSX.read(rd.result,{type:'array'});let semua=parseSatuFail(wb,label);let r=tambahData(semua);bersihkanDuplikat();let hapus=bersihkanRekodLama();save();kira();cari();renderAll();kemaskiniStatistik();document.getElementById('importStatus').innerHTML='<div class="ok">✅ '+label+': '+semua.length+' rows read. Added '+r.tambah+', replaced '+r.ganti+', duplicate '+r.duplikat+'. Total: '+data.length+'. Auto-deleted '+hapus+' old.</div>'}catch(err){document.getElementById('importStatus').innerHTML='<p style="color:red">❌ '+err.message+'</p>'}};rd.readAsArrayBuffer(f)}
 document.getElementById('failDarah').addEventListener('change',e=>handleFile(e,'Blood Taking File'));
 document.getElementById('failFup').addEventListener('change',e=>handleFile(e,'Follow-up File'));
-let nD=new Date(); let statBulanEl=document.getElementById('statBulan'); if(statBulanEl) statBulanEl.value=nD.getFullYear()+'-'+String(nD.getMonth()+1).padStart(2,'0');
-semakKunciAwal(); load(); loadNCDCache(); kira(); cari(); renderAll(); tukarJenis(); kemaskiniStatistik();
-// ENTER = LOGIN (PIN)
 document.getElementById('pinMasuk').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); semakPin(); } });
 document.getElementById('pinBaru').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); setPin(); } });
-document.getElementById('pinLama').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tukarPin(); } });
 document.getElementById('pinBaru2').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tukarPin(); } });
-</script></body></html>
+let nD=new Date(); let statBulanEl=document.getElementById('statBulan'); if(statBulanEl) statBulanEl.value=nD.getFullYear()+'-'+String(nD.getMonth()+1).padStart(2,'0');
+semakKunciAwal(); load(); loadNCDCache(); kira(); cari(); renderAll(); tukarJenis(); kemaskiniStatistik();
+</script>
+</html>
