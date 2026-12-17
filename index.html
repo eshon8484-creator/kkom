@@ -156,7 +156,7 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <br><br>
 <label style="display:inline">Appointment Date:</label> <input id="fTarikh" type="date" onchange="cari()"> <button class="btn" onclick="document.getElementById('q').value='';document.getElementById('fTarikh').value='';cari()">🧹 Clear</button>
 <p id="hasilCari">Type to search...</p><div id="listCari" class="scroll"></div></div></div>
-<div id="tambah" class="hide"><div class="box"><b>➕ New Appointment</b><p style="color:#666">Fill in for the next appointment. <br><small>⌨️ Move: <b>Tab</b> = next box &nbsp;|&nbsp; <b>← → ↑ ↓</b> = move left / right / up / down</small><br><small>✨ <b>NEW:</b> Taip nama lama → tekan nama dia → IC, Phone, Diagnosis & Alamat auto masuk! Rekod simpan 4 bulan untuk auto-isi.</small></p>
+<div id="tambah" class="hide"><div class="box"><b>➕ New Appointment</b><p style="color:#666">Fill in for the next appointment. <br><small>⌨️ Move: <b>Tab</b> = next box &nbsp;|&nbsp; <b>← → ↑ ↓</b> = move left / right / up / down</small><br><small>✨ <b>NEW:</b> Type previous name → tap their name → IC, Phone, Diagnosis & Address auto-filled! Records kept for 4 months for auto-fill.</small></p>
 <div id="editBanner" class="edit-banner">✏️ <b>EDIT MODE</b> — You are editing the record for <b id="editNamaLabel"></b>. Press <b>UPDATE</b> to save, or <b>Cancel Edit</b> if you do not want to continue. <button class="btn" onclick="batalEdit()" style="background:#dc2626;padding:8px 12px;font-size:13px;margin-left:6px">❌ Cancel Edit</button></div>
 <div style="background:#eff6ff;padding:12px;border-radius:12px;font-size:13px">📌 <b>Date Change Rule:</b> If same patient, same list, same category - but different date, old date will be replaced with new date.</div>
 <div class="row"><div><label>Appointment Date *</label><input id="nTarikh" type="date" onchange="kiraHariBorang()" oninput="kiraHariBorang()">
@@ -164,7 +164,7 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <div id="ringkasanTarikh" class="ringkasan-box"></div>
 </div><div><label>Add To List *</label><select id="nJenis" onchange="tukarJenis()"><option value="Darah">🩸 Blood Taking Appointment</option><option value="F/UP">📋 Follow-up Appointment</option><option value="MO">🩺 Medical Officer Appointment</option></select></div></div>
 <div id="boxKategori" class="hide"><label>Follow-up Category *</label><select id="nKategori"><option value="Pesakit NCD">NCD Patient</option><option value="Dressing">Dressing</option><option value="Pemasangan CBD">CBD Insertion</option><option value="Penukaran NG Tube">NG Tube Change</option><option value="Lain-lain">Others</option></select></div>
-<div class="row"><div><label>Patient Name *</label><div class="auto-wrap"><input id="nNama" placeholder="EXAMPLE: ALI AK ABU" style="text-transform:uppercase" autocomplete="off" oninput="cariPesakitLama()"><div id="autoPesakit" class="auto-list"></div></div><small style="color:#0b6e4f;font-weight:normal">✨ Taip 2 huruf ke atas — nama lama akan keluar, tekan untuk auto-isi.</small></div><div><label>IC No.</label><input id="nKp" placeholder="600101-13-1234" oninput="kiraUmurDariKP()"></div></div>
+<div class="row"><div><label>Patient Name *</label><div class="auto-wrap"><input id="nNama" placeholder="EXAMPLE: ALI AK ABU" style="text-transform:uppercase" autocomplete="off" oninput="cariPesakitLama()"><div id="autoPesakit" class="auto-list"></div></div><small style="color:#0b6e4f;font-weight:normal">✨ Type 2 letters or more — previous names will appear, tap to auto-fill.</small></div><div><label>IC No.</label><input id="nKp" placeholder="600101-13-1234" oninput="kiraUmurDariKP()"></div></div>
 <div class="row"><div><label>Gender</label><select id="nJantina"><option value="">-- Select Gender --</option><option value="MALE">MALE</option><option value="FEMALE">FEMALE</option></select></div><div><label>Age</label><input id="nUmur" placeholder="Auto" readonly style="background:#eef2ff;font-weight:bold"></div></div>
 <div class="row"><div><label>Phone No.</label><input id="nTel" placeholder="013-1234567"></div><div><label>Time *</label><select id="nMasa"><option value="">-- Select Time --</option><option value="8.00 AM">8.00 AM</option><option value="9.00 AM">9.00 AM</option><option value="10.00 AM">10.00 AM</option><option value="11.00 AM">11.00 AM</option><option value="12.00 PM">12.00 PM</option><option value="1.00 PM">1.00 PM</option><option value="2.00 PM">2.00 PM</option><option value="3.00 PM">3.00 PM</option><option value="4.00 PM">4.00 PM</option><option value="5.00 PM">5.00 PM</option><option value="6.00 PM">6.00 PM</option></select></div></div>
 <div id="boxDiagnosis"><label>Diagnosis - Tick (can select more than 1)</label><div class="tick-box"><label><input type="checkbox" name="diagChk" value="HYPERTENSION"> HYPERTENSION</label><label><input type="checkbox" name="diagChk" value="DIABETES MELLITUS"> DIABETES MELLITUS</label><label><input type="checkbox" name="diagChk" value="HYPERLIPIDEMIA"> HYPERLIPIDEMIA</label><label><input type="checkbox" name="diagChk" value="ASTHMA"> ASTHMA</label><label><input type="checkbox" name="diagChk" value="LAIN-LAIN"> OTHERS</label><input id="nDiagLain" placeholder="WRITE OTHER DIAGNOSIS HERE... (e.g. GOUT, CKD)" style="text-transform:uppercase"></div></div>
@@ -260,8 +260,10 @@ function fmtTel(v){
   if(s.length>11) s=s.slice(0,11);
   return s;
 }
+function fmtUmur(u){ return String(u||'').replace(/TAHUN/g,'YEARS').replace(/Tahun/g,'Years'); }
 function cuciRekodRosak(d){
   if(!d) return d;
+  if(d.umur) d.umur=fmtUmur(d.umur);
   let katRaw=String(d.kategori||'');
   if(katRaw.includes(',') || katRaw.length>30){
     let u=katRaw.toUpperCase();
@@ -308,7 +310,7 @@ function jantinaDariKPString(kpRaw){
   let last=parseInt(s.slice(-1),10); if(isNaN(last)) return '';
   return (last%2===1)?'MALE':'FEMALE';
 }
-function kiraUmurDariKP(){ let kp=document.getElementById('nKp').value; let umur=umurDariKPString(kp); document.getElementById('nUmur').value = umur===''?'':umur+' TAHUN'; let j=jantinaDariKPString(kp); if(j) document.getElementById('nJantina').value=j; }
+function kiraUmurDariKP(){ let kp=document.getElementById('nKp').value; let umur=umurDariKPString(kp); document.getElementById('nUmur').value = umur===''?'':umur+' YEARS'; let j=jantinaDariKPString(kp); if(j) document.getElementById('nJantina').value=j; }
 function kumpulanUmur(umur){ if(umur===''||umur==null||isNaN(umur)) return 'Unknown'; umur=Number(umur); if(umur<20) return '< 20 Years'; if(umur<=35) return '20 - 35 Years'; if(umur<=59) return '36 - 59 Years'; if(umur<=74) return '60 - 74 Years'; return '> 75 Years'; }
 function parseCSVteks(teks){
   let rows=[]; let row=[]; let cur=''; let dalamQuote=false;
@@ -352,7 +354,7 @@ function parseRowsBaru(rows){
     if(!jantina && kpVal) jantina=jantinaDariKPString(kpVal);
     let umurVal=cUmur!==-1?String(r[cUmur]||'').trim():'';
     if(!umurVal && kpVal) { let u=umurDariKPString(kpVal); if(u!=='') umurVal=String(u); }
-    let rec={tarikh:tarikh,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:cTel!==-1?fmtTel(r[cTel]):'',alamat:cAlamat!==-1?String(r[cAlamat]||'').trim():'',diagnosis:(jenis==='F/UP'||jenis==='MO')?diag:'',spesimen:jenis==='Darah'?diag:'',catatan:'',masa:cMasa!==-1?String(r[cMasa]||'').trim():'',jenis:jenis,kategori:kat,fail:'Google Sheet KKOM_SYNC',jantina:jantina,umur:umurVal};
+    let rec={tarikh:tarikh,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:cTel!==-1?fmtTel(r[cTel]):'',alamat:cAlamat!==-1?String(r[cAlamat]||'').trim():'',diagnosis:(jenis==='F/UP'||jenis==='MO')?diag:'',spesimen:jenis==='Darah'?diag:'',catatan:'',masa:cMasa!==-1?String(r[cMasa]||'').trim():'',jenis:jenis,kategori:kat,fail:'Google Sheet KKOM_SYNC',jantina:jantina,umur:fmtUmur(umurVal)};
     keluar.push(cuciRekodRosak(rec));
   }
   return keluar;
@@ -483,7 +485,7 @@ function pilihPesakitLama(i){
   if(jenisSemasa==='Darah'){ setTick('darahChk','nDarahLain', d.spesimen||d.diagnosis||''); }
   else { setTick('diagChk','nDiagLain', d.diagnosis||''); }
   kiraUmurDariKP();
-  document.getElementById('msgTambah').innerHTML='<div class="ok">✨ Auto-filled from last record <b>'+d.nama+'</b> ('+d.tarikh+'). Cuma isi <b>Date + Time</b> je, ubah diagnosis kalau perlu, lepas tu SAVE.</div>';
+  document.getElementById('msgTambah').innerHTML='<div class="ok">✨ Auto-filled from last record <b>'+d.nama+'</b> ('+d.tarikh+'). Just fill in <b>Date + Time</b>, change diagnosis if needed, then SAVE.</div>';
   let masaEl=document.getElementById('nMasa'); if(masaEl) masaEl.focus();
 }
 document.addEventListener('click',function(e){ let w=document.querySelector('.auto-wrap'); if(w && !w.contains(e.target)){ let b=document.getElementById('autoPesakit'); if(b) b.classList.remove('tunjuk'); } });
@@ -632,7 +634,7 @@ function buatTable(arr, tunjukKat){
   if(!arr.length) return 'No data.';
   let h='<table><tr><th>Date</th><th>Name</th><th>IC No.</th><th>Gender</th><th>Age</th><th>Phone</th><th>Diagnosis / Specimen</th>'+(tunjukKat?'<th>Category</th>':'')+'<th>Address / Notes</th><th>No. of Days :</th><th>✏️ / 🗑️</th></tr>';
   arr.forEach(r=>{let ri=data.indexOf(r);
-    h+='<tr><td>'+r.tarikh+'</td><td><b>'+r.nama+'</b></td><td>'+r.kp+'</td><td>'+(normalJantina(r.jantina||'')||'-')+'</td><td>'+(r.umur||'-')+'</td><td>'+r.tel+'</td><td>'+(r.diagnosis||r.spesimen||'')+'</td>'+(tunjukKat?'<td>'+kategoriPapar(r)+'</td>':'')+'<td>'+[r.alamat,r.catat].filter(Boolean).join(' | ')+'</td><td>'+hariLagi(r.iso)+'</td><td><button class="mini edit" title="Edit '+r.nama+'" onclick="editRekod('+ri+')">✏️</button><button class="mini" title="Delete '+r.nama+'" onclick="padam('+ri+')">🗑️</button></td></tr>'});
+    h+='<tr><td>'+r.tarikh+'</td><td><b>'+r.nama+'</b></td><td>'+r.kp+'</td><td>'+(normalJantina(r.jantina||'')||'-')+'</td><td>'+fmtUmur(r.umur||'-')+'</td><td>'+r.tel+'</td><td>'+(r.diagnosis||r.spesimen||'')+'</td>'+(tunjukKat?'<td>'+kategoriPapar(r)+'</td>':'')+'<td>'+[r.alamat,r.catat].filter(Boolean).join(' | ')+'</td><td>'+hariLagi(r.iso)+'</td><td><button class="mini edit" title="Edit '+r.nama+'" onclick="editRekod('+ri+')">✏️</button><button class="mini" title="Delete '+r.nama+'" onclick="padam('+ri+')">🗑️</button></td></tr>'});
   return h+'</table>';
 }
 function renderAll(){
@@ -668,7 +670,7 @@ function cari(){
 function exportExcel(){
   if(!data.length) return alert('No data');
   let rows=[['Date','Name','IC No.','Gender','Age','Phone','Diagnosis','Specimen','Follow-up Category','Address','Notes','Time','No. of Days :','Type']];
-  [...data].sort((a,b)=>a.iso.localeCompare(b.iso)).forEach(d=>rows.push([d.tarikh,d.nama,d.kp,normalJantina(d.jantina||''),d.umur||'',d.tel,d.diagnosis,d.spesimen,kategoriPapar(d),d.alamat,d.catat,d.masa,bezaHari(d.iso),jenisShow(d.jenis)]));
+  [...data].sort((a,b)=>a.iso.localeCompare(b.iso)).forEach(d=>rows.push([d.tarikh,d.nama,d.kp,normalJantina(d.jantina||''),fmtUmur(d.umur||''),d.tel,d.diagnosis,d.spesimen,kategoriPapar(d),d.alamat,d.catat,d.masa,bezaHari(d.iso),jenisShow(d.jenis)]));
   let ws=XLSX.utils.aoa_to_sheet(rows); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'List'); XLSX.writeFile(wb,'KKOM_TULAI_New.xlsx');
 }
 function handleFile(e,label){let f=e.target.files[0];if(!f)return;document.getElementById('importStatus').innerHTML='⏳ Reading '+label+'...';let rd=new FileReader();rd.onload=function(){try{let wb=XLSX.read(rd.result,{type:'array'});let baris=parseSatuFail(wb,label);let r=tambahData(baris);let hapusDup=bersihkanDuplikat();let hapusLama=bersihkanRekodLama();save();kira();cari();renderAll();kemaskiniRingkasanTarikh();kemaskiniStatistik();document.getElementById('importStatus').innerHTML+='<br>✅ '+label+': Added new '+'<b>'+r.tambah+'</b>, replaced date '+'<b>'+r.ganti+'</b>, duplicate skipped '+'<b>'+r.duplikat+'</b>. Current total: '+'<b>'+data.length+'</b>'+(hapusDup>0?'<br>🧹 Removed '+hapusDup+' duplicate(s).':'')+(hapusLama>0?'<br>🧹 Auto-deleted '+hapusLama+' old records (>4 months).':'')}catch(err){document.getElementById('importStatus').innerHTML+='<br>❌ Failed '+label+': '+err.message}};rd.readAsArrayBuffer(f)}
