@@ -131,6 +131,7 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <button onclick="show('hari',this)">📅 Today</button>
 <button onclick="show('statistik',this)">📊 Statistics</button>
 <button onclick="show('ncd',this)">💙 NCD Register</button>
+<button onclick="show('ncdstat',this)">📊 NCD Registration Statistics</button>
 <button onclick="show('import',this)">📥 Import / Sync</button>
 <button onclick="show('tetapan',this)">⚙️ Owner Settings</button>
 <button class="kunci" onclick="kunciApp()">🔒 Lock App</button>
@@ -215,6 +216,11 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <br><button class="btn" onclick="simpanNCD()" style="padding:14px 24px">💾 SAVE NCD PATIENT</button> <button class="btn" style="background:#666" onclick="kosongNCD()">🧹 Clear</button><div id="msgNCD"></div>
 <div class="row" style="margin-top:12px"><div><label>Search</label><input id="cariNCD" placeholder="Type name / IC / phone / diagnosis / bangsa..." oninput="renderNCD()"></div><div><label>Filter by Area</label><select id="ncdKawasanFilter" onchange="renderNCD()"><option value="">All Areas</option></select></div></div>
 <p id="infoNCD"></p><div id="listNCD" class="scroll"></div>
+</div></div>
+<div id="ncdstat" class="hide"><div class="box"><b>📊 NCD Registration Statistics</b>
+<p style="color:#666;font-size:13px">Auto counted from NCD Register data.</p>
+<button class="btn" onclick="renderStatNCD()">🔄 REFRESH STATISTICS</button>
+<div id="statNCD" style="margin-top:14px"></div>
 </div></div>
 <div id="import" class="hide"><div class="box"><b>📥 Import / Sync Google Sheet</b>
 <p>Sync from Google Sheet (KKOM_SYNC) - 1 sheet only.</p>
@@ -530,6 +536,20 @@ function renderNCD(){
   let h='<table><tr><th>No</th><th>Name</th><th>IC No.</th><th>Gender</th><th>Age</th><th>Bangsa</th><th>Area</th><th>Address</th><th>Phone</th><th>NCD Diagnosis</th><th>Register Date</th><th>Notes</th><th>✏️ / 🗑️</th></tr>';
   tapis.forEach((d,i)=>{ let ri=ncdData.indexOf(d); h+='<tr><td>'+(i+1)+'</td><td><b>'+d.nama+'</b></td><td>'+fmtKP(d.kp)+'</td><td>'+(d.jantina||'-')+'</td><td>'+fmtUmur(d.umur||'-')+'</td><td>'+(d.bangsa||cariBangsaPesakit(d.kp,d.nama)||'-')+'</td><td><b>'+(d.kawasan||'-')+'</b></td><td>'+(d.alamat||'')+'</td><td>'+(d.tel||'')+'</td><td>'+(d.diagnosis||'')+'</td><td>'+(d.tarikh||'')+'</td><td>'+(d.catatan||'')+'</td><td><button class="mini edit" onclick="editNCD('+ri+')">✏️</button><button class="mini" onclick="padamNCD('+ri+')">🗑️</button></td></tr>'; });
   el.innerHTML=h+'</table>';
+}
+function renderStatNCD(){
+ let el=document.getElementById('statNCD'); if(!el) return;
+ if(!ncdData.length){ el.innerHTML='No NCD data. Press SYNC NCD_REGISTER first.'; return; }
+ let kira=(fn)=>{ let m={}; ncdData.forEach(d=>{ let k=fn(d); if(!k) k='(Blank)'; m[k]=(m[k]||0)+1; }); return m; };
+ let jadual=(tajuk,m)=>{ let rows=Object.keys(m).sort((a,b)=>m[b]-m[a]).map(k=>'<tr><td>'+k+'</td><td><b>'+m[k]+'</b></td><td>'+(m[k]/ncdData.length*100).toFixed(1)+'%</td></tr>').join(''); return '<h3>'+tajuk+'</h3><table><tr><th>Category</th><th>Total</th><th>%</th></tr>'+rows+'</table>'; };
+ let diag={}; ncdData.forEach(d=>{ String(d.diagnosis||'').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean).forEach(p=>{ let k=p.includes('HYPERTENSION')?'HYPERTENSION':p.includes('DIABETES')?'DIABETES MELLITUS':p.includes('HYPERLIPID')?'HYPERLIPIDEMIA':p.includes('ASTHMA')?'ASTHMA':p; diag[k]=(diag[k]||0)+1; }); });
+ let umurKira=d=>{ let u=parseInt(d.umur); if(isNaN(u)) return '(Blank)'; if(u>1900) u=new Date().getFullYear()-u; return u<20?'<20 Years':u<=35?'20 - 35 Years':u<=59?'36 - 59 Years':u<=74?'60 - 74 Years':'75 Years and Above'; };
+ el.innerHTML='<p style="font-size:18px">Total Patients: <b>'+ncdData.length+'</b></p>'
+ +jadual('By Gender',kira(d=>String(d.jantina||'').toUpperCase()))
+ +jadual('By Diagnosis',diag)
+ +jadual('By Area',kira(d=>String(d.kawasan||'').toUpperCase()))
+ +jadual('By Bangsa',kira(d=>String(d.bangsa||'').toUpperCase()))
+ +jadual('By Age Group',kira(umurKira));
 }
 function kumpulNCDDiag(){
   let p=[]; document.querySelectorAll('input[name="ncdDiagChk"]:checked').forEach(c=>{ if(c.value!=='LAIN-LAIN') p.push(c.value); });
