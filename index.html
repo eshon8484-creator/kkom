@@ -158,7 +158,7 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <label style="display:inline">Appointment Date:</label> <input id="fTarikh" type="date" onchange="cari()"> <button class="btn" onclick="document.getElementById('q').value='';document.getElementById('fTarikh').value='';cari()">🧹 Clear</button>
 <p id="hasilCari">Type to search...</p><div id="listCari" class="scroll"></div></div></div>
 <div id="tambah" class="hide"><div class="box"><b>➕ New Appointment</b><p style="color:#666">Fill in for the next appointment. <br><small>⌨️ Move: <b>Tab</b> = next box &nbsp;|&nbsp; <b>← → ↑ ↓</b> = move left / right / up / down</small><br><small>✨ Type previous name → tap their name → IC, Phone, Bangsa, Diagnosis & Address auto-filled! IC can be typed with or without dash, it will auto format.</small></p>
-<div id="editBanner" class="edit-banner">✏️ <b>EDIT MODE</b> — You are editing the record for <b id="editNamaLabel"></b>. Press <b>UPDATE</b> to save. Edit once will update <b>Appointment + NCD Register</b>. <button class="btn" onclick="batalEdit()" style="background:#dc2626;padding:8px 12px;font-size:13px;margin-left:6px">❌ Cancel Edit</button> <button class="btn" onclick="padamPesakitDariEdit()" style="background:#7f1d1d;padding:8px 12px;font-size:13px;margin-left:6px">🗑️ Delete Patient</button></div>
+<div id="editBanner" class="edit-banner">✏️ <b>EDIT MODE</b> — You are editing the record for <b id="editNamaLabel"></b>. Press <b>UPDATE</b> to save. Edit once will update <b>Appointment + NCD Register</b>. <button class="btn" onclick="batalEdit()" style="background:#dc2626;padding:8px 12px;font-size:13px;margin-left:6px">❌ Cancel Edit</button> <button class="btn" onclick="padamPesakitDariEdit()" style="background:#7f1d1d;padding:8px 12px;font-size:13px;margin-left:6px">🗑️ Delete Appointment</button></div>
 <div style="background:#eff6ff;padding:12px;border-radius:12px;font-size:13px">📌 <b>Date Change Rule:</b> If same patient, same list, same category - but different date, old date will be replaced with new date.</div>
 <div class="row"><div><label>Appointment Date *</label><input id="nTarikh" type="date" onchange="kiraHariBorang()" oninput="kiraHariBorang()">
 <div id="boxHariBorang" class="hari-box">No. of Days : <span id="teksHariBorang"></span></div>
@@ -203,7 +203,7 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 <div class="box"><b>5. NCD Diagnosis Breakdown (NCD Patients Only - Follow-up)</b><canvas id="chartNCD" height="200"></canvas><p id="teksNCD"></p><p style="font-size:12px;color:#666">Priority: Diabetes &gt; Hypertension &gt; Hyperlipidemia &gt; Asthma &gt; Others. Each patient counted once only.<br>Example: Hypertension + Hyperlipidemia = Hypertension. Hypertension + Diabetes + Hyperlipidemia = Diabetes.</p></div>
 </div>
 </div></div>
-<div id="ncd" class="hide"><div class="box"><b>💙 NCD Register - Permanent</b><span style="float:right"><button class="btn" onclick="cetakPilih('portrait')" style="padding:8px 12px;font-size:13px">🖨️ Portrait</button> <button class="btn" onclick="exportNCD()" style="padding:8px 12px;font-size:13px">📤 Export</button></span><p style="color:#666">One person = one row (key = IC No.). Permanent data - never auto-deleted. Filter by Area to print by area. Edit here also updates Appointment. Delete here deletes patient from both lists.</p>
+<div id="ncd" class="hide"><div class="box"><b>💙 NCD Register - Permanent</b><span style="float:right"><button class="btn" onclick="cetakPilih('portrait')" style="padding:8px 12px;font-size:13px">🖨️ Portrait</button> <button class="btn" onclick="exportNCD()" style="padding:8px 12px;font-size:13px">📤 Export</button></span><p style="color:#666">One person = one row (key = IC No.). Permanent data - never auto-deleted. Filter by Area to print by area. Edit here also updates Appointment. Delete here deletes NCD Register only, Appointment stays.</p>
 <button class="btn" onclick="syncNCD(true)" style="padding:12px 18px">🔄 SYNC NCD_REGISTER</button> <button class="btn" onclick="tarikDariAppointment()" style="padding:12px 18px;background:#7c3aed">⬇️ Pull from Appointment</button> <span id="ncdSyncStatus" style="font-size:13px;color:#666"></span>
 <div class="row" style="margin-top:12px"><div><label>Search</label><input id="cariNCD" placeholder="Type name / IC / phone / diagnosis / bangsa..." oninput="renderNCD()"></div><div><label>Filter by Area</label><select id="ncdKawasanFilter" onchange="renderNCD()"><option value="">All Areas</option></select></div></div>
 <p id="infoNCD"></p><div id="listNCD" class="scroll"></div>
@@ -431,24 +431,52 @@ function kemaskiniPesakitDuaSenarai(oldKp,oldNama,baru){
   });
   save(); saveNCD(); renderNCD();
 }
-function padamPesakitSepenuhnya(kp,nama){
+function layakAutoNCD(r){
+  if(!r || !r.kp) return false;
+  if(r.jenis==='F/UP' && r.kategori==='Pesakit NCD') return true;
+  if(r.jenis==='MO'){
+    let u=' '+String(r.diagnosis||'').toUpperCase()+' ';
+    return u.includes('HYPERTENSION')||u.includes('DIABETES')||u.includes('HYPERLIPIDEMIA')||u.includes('ASTHMA');
+  }
+  return false;
+}
+function autoRegisterNCD(r){
+  if(!layakAutoNCD(r)) return '';
+  let kp=fmtKP(r.kp);
+  let sedia=ncdData.find(d=>fmtKP(d.kp)===kp);
+  if(sedia) return 'already';
+  let rec={nama:r.nama,kp:kp,jantina:r.jantina||jantinaDariKPString(kp)||'',umur:r.umur||'',bangsa:r.bangsa||'',alamat:r.alamat||'',kawasan:kawasanAuto(r.alamat||'',''),tel:r.tel||'',diagnosis:r.diagnosis||'',tarikh:r.tarikh||fmtTarikh(new Date()),catatan:'Auto register from '+(r.jenis==='MO'?'Medical Officer Appointment':'Follow-up NCD')};
+  ncdData.push(rec);
+  ncdData.sort((a,b)=>a.nama.localeCompare(b.nama));
+  saveNCD(); renderNCD();
+  hantarKeSheet({action:'simpanNCD',oldKp:kp,oldNama:rec.nama,nama:rec.nama,kp:rec.kp,tel:rec.tel,alamat:rec.alamat,kawasan:rec.kawasan,jantina:rec.jantina,umur:rec.umur,bangsa:rec.bangsa,diagnosis:rec.diagnosis,tarikh:rec.tarikh,catatan:rec.catatan});
+  return 'new';
+}
+function padamAppointmentSaja(kp,nama){
   kp=fmtKP(kp||'');
-  if(!confirm('Delete patient completely?\n\n'+nama+'\nIC: '+(kp||'-')+'\n\nAll Appointment records and NCD Register record will be deleted permanently. No record will be kept.')) return false;
+  if(!confirm('Delete Appointment records only?\n\n'+nama+'\nIC: '+(kp||'-')+'\n\nNCD Register will NOT be deleted.')) return false;
   data=data.filter(d=>!samaPesakit(d,kp,nama));
-  ncdData=ncdData.filter(d=>!samaPesakit(d,kp,nama));
   editIndex=-1;
   let b=document.getElementById('editBanner'); if(b) b.classList.remove('tunjuk');
   let btn=document.getElementById('btnSimpan'); if(btn) btn.textContent='💾 SAVE APPOINTMENT';
-  save(); saveNCD(); kira(); cari(); renderAll(); renderNCD();
-  kemaskiniRingkasanTarikh(); kemaskiniStatistik();
-  hantarKeSheet({action:'padamPesakit',kp:kp,nama:nama});
-  alert('✅ Deleted: '+nama+'\nAppointment and NCD Register records removed.');
+  save(); kira(); cari(); renderAll(); kemaskiniRingkasanTarikh(); kemaskiniStatistik();
+  hantarKeSheet({action:'padamAppointment',kp:kp,nama:nama});
+  alert('✅ Appointment deleted: '+nama+'\nNCD Register kept.');
+  return true;
+}
+function padamNCDSaja(kp,nama){
+  kp=fmtKP(kp||'');
+  if(!confirm('Delete NCD Register record only?\n\n'+nama+'\nIC: '+(kp||'-')+'\n\nAppointment records will NOT be deleted.')) return false;
+  ncdData=ncdData.filter(d=>!samaPesakit(d,kp,nama));
+  saveNCD(); renderNCD();
+  hantarKeSheet({action:'padamNCD',kp:kp,nama:nama});
+  alert('✅ NCD Register deleted: '+nama+'\nAppointment kept.');
   return true;
 }
 function padamPesakitDariEdit(){
   if(editIndex<0 || !data[editIndex]) return;
   let r=data[editIndex];
-  if(padamPesakitSepenuhnya(r.kp,r.nama)) kosongBorang();
+  if(padamAppointmentSaja(r.kp,r.nama)) kosongBorang();
 }
 function parseNCDRows(rows){
   let out=[]; if(!rows||rows.length<1) return out;
@@ -536,7 +564,7 @@ function simpanNCD(){
 }
 function kosongNCD(keepMsg){ ['ncdNama','ncdKp','ncdTel','ncdKawasan','ncdAlamat','ncdCatatan','ncdDiagLain','ncdUmur'].forEach(id=>{let e=document.getElementById(id); if(e) e.value=''}); document.getElementById('ncdJantina').value=''; document.getElementById('ncdBangsa').value=''; document.getElementById('ncdTarikh').value=''; document.querySelectorAll('input[name="ncdDiagChk"]').forEach(c=>c.checked=false); ncdEditKp=''; if(!keepMsg) document.getElementById('msgNCD').innerHTML=''; }
 function editNCD(i){ let r=ncdData[i]; if(!r) return; document.getElementById('ncdNama').value=r.nama; document.getElementById('ncdKp').value=fmtKP(r.kp); document.getElementById('ncdJantina').value=r.jantina||''; document.getElementById('ncdUmur').value=fmtUmur(r.umur||''); document.getElementById('ncdBangsa').value=r.bangsa||cariBangsaPesakit(r.kp,r.nama)||''; document.getElementById('ncdTel').value=r.tel||''; document.getElementById('ncdKawasan').value=r.kawasan||''; document.getElementById('ncdAlamat').value=r.alamat||''; document.getElementById('ncdCatatan').value=r.catatan||''; setNCDDiag(r.diagnosis||''); document.getElementById('msgNCD').innerHTML='<div class="warn">✏️ Editing <b>'+r.nama+'</b> - press SAVE to update NCD + Appointment.</div>'; window.scrollTo(0,document.body.scrollHeight); }
-function padamNCD(i){ let r=ncdData[i]; if(!r) return; padamPesakitSepenuhnya(r.kp,r.nama); }
+function padamNCD(i){ let r=ncdData[i]; if(!r) return; padamNCDSaja(r.kp,r.nama); }
 function kawasanAuto(alamat,asal){
   let bersih=s=>String(s||'').toUpperCase()
     .replace(/\bSUNGAI\b/g,'SG').replace(/\bKAMPUNG\b/g,'KG')
@@ -763,9 +791,10 @@ function simpanBaru(){
     cuciRekodRosak(dikemaskini);
     data[editIndex]=dikemaskini;
     kemaskiniPesakitDuaSenarai(oldKp,oldNama,dikemaskini);
+    let autoEdit=autoRegisterNCD(dikemaskini);
     data.sort((a,b)=>a.iso.localeCompare(b.iso));save(); kira(); cari(); renderAll(); kemaskiniStatistik();
     hantarKeSheet({action:'editPesakit',oldKp:oldKp,oldNama:oldNama,tarikh:dikemaskini.tarikh,nama:dikemaskini.nama,kp:dikemaskini.kp,tel:dikemaskini.tel,masa:dikemaskini.masa,jenis:jenis==='MO'?'Medical Officer Appointment':dikemaskini.jenis,kategori:kategoriPapar(dikemaskini),diagnosis:dikemaskini.diagnosis,spesimen:dikemaskini.spesimen,alamat:dikemaskini.alamat,jantina:dikemaskini.jantina,umur:dikemaskini.umur,bangsa:dikemaskini.bangsa});
-    document.getElementById('msgTambah').innerHTML='<div class="ok">✅ Updated: <b>'+nama+'</b> - '+paparanDariIso(iso)+' ('+jenisShow(jenis)+'). IC: '+(kp||'-')+' • Phone: '+(tel||'-')+' • Bangsa: '+(bangsa||'-')+'<br>Appointment + NCD Register updated. 📤 Sending update to Google Sheet...</div>';
+    document.getElementById('msgTambah').innerHTML='<div class="ok">✅ Updated: <b>'+nama+'</b> - '+paparanDariIso(iso)+' ('+jenisShow(jenis)+'). IC: '+(kp||'-')+' • Phone: '+(tel||'-')+' • Bangsa: '+(bangsa||'-')+(autoEdit==='new'?'<br>💙 Auto registered to NCD Register.':'')+'<br>Appointment + NCD Register updated. 📤 Sending update to Google Sheet...</div>';
     let namaEdit=nama; editIndex=-1; document.getElementById('editBanner').classList.remove('tunjuk'); document.getElementById('btnSimpan').textContent='💾 SAVE APPOINTMENT';
     setTimeout(()=>{ show('carian', document.querySelectorAll('.sidebar button')[1]); document.getElementById('q').value=namaEdit; cari(); },800);
     return;
@@ -777,15 +806,16 @@ function simpanBaru(){
   if(lama.length){teksLama=' Old date '+lama.map(x=>x.tarikh).join(', ')+' deleted & replaced.';data=data.filter(d=>!(samaTemujanji(d,baru)&&d.iso!==iso))}
   data.push(baru);
   kemaskiniPesakitDuaSenarai(kp,nama,baru);
+  let autoNCD=autoRegisterNCD(baru);
   data.sort((a,b)=>a.iso.localeCompare(b.iso));save(); kira(); cari(); renderAll(); kemaskiniStatistik();
   hantarKeSheet({action:'tambahAppointment',tarikh:baru.tarikh,nama:baru.nama,kp:baru.kp,tel:baru.tel,masa:baru.masa,jenis:jenis==='MO'?'Medical Officer Appointment':baru.jenis,kategori:kategoriPapar(baru),diagnosis:baru.diagnosis,spesimen:baru.spesimen,alamat:baru.alamat,jantina:baru.jantina,umur:baru.umur,bangsa:baru.bangsa});
-  document.getElementById('msgTambah').innerHTML='<div class="ok">✅ Saved: '+'<b>'+nama+'</b> - '+paparanDariIso(iso)+' ('+jenisShow(jenis)+' - '+diag+') - IC: '+(kp||'-')+' - Age: '+(umur||'-')+' - Bangsa: '+(bangsa||'-')+' - '+'No. of Days : '+teksHari(iso)+'.'+teksLama+' Current total: '+'<b>'+data.length+'</b><br>📤 Sending to Google Sheet...</div>';
+  document.getElementById('msgTambah').innerHTML='<div class="ok">✅ Saved: '+'<b>'+nama+'</b> - '+paparanDariIso(iso)+' ('+jenisShow(jenis)+' - '+diag+') - IC: '+(kp||'-')+' - Age: '+(umur||'-')+' - Bangsa: '+(bangsa||'-')+' - '+'No. of Days : '+teksHari(iso)+'.'+teksLama+' Current total: '+'<b>'+data.length+'</b>'+(autoNCD==='new'?'<br>💙 Auto registered to NCD Register (new patient).':autoNCD==='already'?'<br>💙 Already in NCD Register - no duplicate.':'')+'<br>📤 Sending to Google Sheet...</div>';
   let tarikhSimpan=iso;
   ['nNama','nKp','nTel','nAlamat','nDiagLain','nDarahLain','nUmur'].forEach(id=>{let e=document.getElementById(id); if(e) e.value=''});document.getElementById('nJantina').value='';document.getElementById('nBangsa').value='';document.querySelectorAll('input[type=checkbox][name=diagChk],input[type=checkbox][name=darahChk]').forEach(c=>c.checked=false);document.getElementById('nMasa').value='';document.getElementById('nTarikh').value=tarikhSimpan;document.getElementById('boxHariBorang').classList.remove('tunjuk');kiraHariBorang();
 }
 function teksHari(iso){let b=bezaHari(iso);if(b===0)return 'Today';if(b===1)return 'Tomorrow';if(b>1)return b+' days left';return 'Past '+Math.abs(b)+' days'}
 function tapFup(kat,btn){tapisFup=kat;document.querySelectorAll('#fup .chip').forEach(c=>c.classList.remove('on'));if(btn)btn.classList.add('on');renderAll()}
-function padam(i){let r=data[i]; if(!r) return; padamPesakitSepenuhnya(r.kp,r.nama);}
+function padam(i){let r=data[i]; if(!r) return; padamAppointmentSaja(r.kp,r.nama);}
 function classifyNCD(diagRaw){
   let s=' '+(diagRaw||'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ')+' ';
   if(s.includes(' DIABET')||s.includes(' DM ')||s.includes(' DM,')||/\bDM\b/.test(s)) return 'Diabetes';
@@ -845,7 +875,8 @@ function parseSatuFail(wb, asalFail){
     let tarikhSemasa='';
     for(let i=idxHeader+1;i<rows.length;i++){let r=rows[i];if(!r)continue;let c0=r[colTarikh];if(String(c0||'').toUpperCase().trim()==='TARIKH')continue;if(c0!==''&&c0!=null){let f=fmtTarikh(c0);if(f&&f!=='TARIKH')tarikhSemasa=f}
       let nama=String(r[colNama]||'').trim();if(!nama||namaRosak(nama))continue;if(!tarikhSemasa)continue;let iso=isoDariPaparan(tarikhSemasa);
-      let diag=colDiag!==-1?String(r[colDiag]||'').trim():''; let catat=colCatat!==-1?String(r[colCatat]||'').trim():'';
+      let diag=colDiag!==-1?String(r[colDiag]||'').trim():'';
+      let catat=colCatat!==-1?String(r[colCatat]||'').trim():'';
       let kpVal=fmtKP(r[colKP]); let u=umurDariKPString(kpVal); let jantinaExcel=jantinaDariKPString(kpVal);
       keluar.push(cuciRekodRosak({tarikh:tarikhSemasa,iso:iso,nama:nama.toUpperCase(),kp:kpVal,tel:colTel!==-1?fmtTel(r[colTel]):'',alamat:colAlamat!==-1?String(r[colAlamat]||'').trim():'',diagnosis:diag,spesimen:colSpes!==-1?String(r[colSpes]||'').trim():'',catatan:catat,masa:colMasa!==-1?String(r[colMasa]||'').trim():'',jenis:jenis,kategori:jenis==='F/UP'?tekaKategori(diag,catat):'',fail:asalFail,jantina:jantinaExcel,umur:u===''?'':String(u),bangsa:colBangsa!==-1?normalBangsa(r[colBangsa]):''}));
     }
@@ -871,7 +902,7 @@ function buatTable(arr, tunjukKat){
   if(!arr.length) return 'No data.';
   let h='<table><tr><th>Date</th><th>Name</th><th>IC No.</th><th>Gender</th><th>Age</th><th>Bangsa</th><th>Phone</th><th>Diagnosis / Specimen</th>'+(tunjukKat?'<th>Category</th>':'')+'<th>Address / Notes</th><th>No. of Days :</th><th>✏️ / 🗑️</th></tr>';
   arr.forEach(r=>{let ri=data.indexOf(r);
-    h+='<tr><td>'+r.tarikh+'</td><td><b>'+r.nama+'</b></td><td>'+fmtKP(r.kp)+'</td><td>'+(normalJantina(r.jantina||'')||'-')+'</td><td>'+fmtUmur(r.umur||'-')+'</td><td>'+(r.bangsa||cariBangsaPesakit(r.kp,r.nama)||'-')+'</td><td>'+r.tel+'</td><td>'+(r.diagnosis||r.spesimen||'')+'</td>'+(tunjukKat?'<td>'+kategoriPapar(r)+'</td>':'')+'<td>'+[r.alamat,r.catat].filter(Boolean).join(' | ')+'</td><td>'+hariLagi(r.iso)+'</td><td><button class="mini edit" title="Edit '+r.nama+'" onclick="editRekod('+ri+')">✏️</button><button class="mini" title="Delete patient '+r.nama+'" onclick="padam('+ri+')">🗑️</button></td></tr>'});
+    h+='<tr><td>'+r.tarikh+'</td><td><b>'+r.nama+'</b></td><td>'+fmtKP(r.kp)+'</td><td>'+(normalJantina(r.jantina||'')||'-')+'</td><td>'+fmtUmur(r.umur||'-')+'</td><td>'+(r.bangsa||cariBangsaPesakit(r.kp,r.nama)||'-')+'</td><td>'+r.tel+'</td><td>'+(r.diagnosis||r.spesimen||'')+'</td>'+(tunjukKat?'<td>'+kategoriPapar(r)+'</td>':'')+'<td>'+[r.alamat,r.catat].filter(Boolean).join(' | ')+'</td><td>'+hariLagi(r.iso)+'</td><td><button class="mini edit" title="Edit '+r.nama+'" onclick="editRekod('+ri+')">✏️</button><button class="mini" title="Delete appointment '+r.nama+'" onclick="padam('+ri+')">🗑️</button></td></tr>'});
   return h+'</table>';
 }
 function renderAll(){
