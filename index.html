@@ -204,7 +204,7 @@ tr:nth-child(even) td{background:#f0fdfa}td:last-child{text-align:center;white-s
 </div>
 </div></div>
 <div id="ncd" class="hide"><div class="box"><b>💙 NCD Register - Permanent</b><span style="float:right"><button class="btn" onclick="cetakPilih('portrait')" style="padding:8px 12px;font-size:13px">🖨️ Portrait</button> <button class="btn" onclick="exportNCD()" style="padding:8px 12px;font-size:13px">📤 Export</button></span><p style="color:#666">One person = one row (key = IC No.). Permanent data - never auto-deleted. Filter by Area to print by area. Edit here also updates Appointment. Delete here deletes NCD Register only, Appointment stays.</p>
-<button class="btn" onclick="syncNCD(true)" style="padding:12px 18px">🔄 SYNC NCD_REGISTER</button> <button class="btn" onclick="tarikDariAppointment()" style="padding:12px 18px;background:#7c3aed">⬇️ Pull from Appointment</button> <span id="ncdSyncStatus" style="font-size:13px;color:#666"></span>
+<button class="btn" onclick="syncNCD(true)" style="padding:12px 18px">🔄 SYNC NCD_REGISTER</button>  <span id="ncdSyncStatus" style="font-size:13px;color:#666"></span>
 <div class="row" style="margin-top:12px"><div><label>Search</label><input id="cariNCD" placeholder="Type name / IC / phone / diagnosis / bangsa..." oninput="renderNCD()"></div><div><label>Filter by Area</label><select id="ncdKawasanFilter" onchange="renderNCD()"><option value="">All Areas</option></select></div></div>
 <p id="infoNCD"></p><div id="listNCD" class="scroll"></div>
 <hr><b>➕ Add / Update NCD Patient</b><p style="color:#666;font-size:13px">If IC already exists, it will UPDATE the same row - no duplicate. Update also syncs to Appointment records with same IC. IC can be typed with or without dash.</p>
