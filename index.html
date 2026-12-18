@@ -389,8 +389,8 @@ async function syncGoogle(manual){
     let url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/export?format=csv&gid=0&cache='+Date.now();
     let res=await fetch(url); if(!res.ok) throw new Error('Sheet cannot be read - make sure Share Anyone can view');
     let teks=await res.text(); let rows=parseCSVteks(teks); let semua=parseRowsBaru(rows);
-    data.forEach(d=>cuciRekodRosak(d));
-    let r1=tambahData(semua); let hapusDup=bersihkanDuplikat(); let hapusLama=bersihkanRekodLama(); save(); kira(); cari(); renderAll(); kemaskiniRingkasanTarikh(); kemaskiniStatistik();
+    semua.forEach(d=>cuciRekodRosak(d));
+    let r1={tambah:0,ganti:0}; if(semua.length>0){data=semua;} let hapusDup=bersihkanDuplikat(); let hapusLama=bersihkanRekodLama(); save(); kira(); cari(); renderAll(); kemaskiniRingkasanTarikh(); kemaskiniStatistik();
     let now=new Date().toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'});
     let done='✅ Done! Pulled: '+semua.length+' (new '+r1.tambah+', replaced '+r1.ganti+') • Total: '+data.length+' • '+now;
     if(hapusDup>0) done+='<br>🧹 Removed '+hapusDup+' duplicate(s).';
@@ -508,7 +508,7 @@ async function syncNCD(manual){
     let res=await fetch(url); if(!res.ok) throw new Error('NCD_REGISTER tab not found. Create tab named exactly NCD_REGISTER');
     let teks=await res.text(); let rows=parseCSVteks(teks); let baru=parseNCDRows(rows);
     if(!baru.length && rows.length>1) throw new Error('NCD_REGISTER read but 0 valid rows. Check header: Nama | No KP');
-    let map={}; ncdData.forEach(d=>{ d.kp=fmtKP(d.kp||''); if(d.kp) map[d.kp]=d; });
+    let map={}; if(!baru.length){ ncdData.forEach(d=>{ d.kp=fmtKP(d.kp||''); if(d.kp) map[d.kp]=d; }); }
     baru.forEach(d=>{ map[d.kp]=d; });
     ncdData=Object.values(map).sort((a,b)=>a.nama.localeCompare(b.nama));
     ncdLoaded=true; saveNCD(); renderNCD();
@@ -949,5 +949,8 @@ document.getElementById('pinBaru').addEventListener('keydown',function(e){ if(e.
 document.getElementById('pinBaru2').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tukarPin(); } });
 let nD=new Date(); let statBulanEl=document.getElementById('statBulan'); if(statBulanEl) statBulanEl.value=nD.getFullYear()+'-'+String(nD.getMonth()+1).padStart(2,'0');
 semakKunciAwal(); load(); loadNCDCache(); kira(); cari(); renderAll(); tukarJenis(); kemaskiniStatistik();
+function autoSync(){ if(document.hidden) return; syncGoogle(false); syncNCD(false); }
+setTimeout(autoSync,2000);
+setInterval(autoSync,60000);
 </script>
 </html>
