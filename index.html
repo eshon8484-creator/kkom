@@ -995,5 +995,6 @@ semakKunciAwal(); load(); loadNCDCache(); kira(); cari(); renderAll(); tukarJeni
 function autoSync(){ if(document.hidden) return; syncGoogle(false); syncNCD(false); }
 setTimeout(autoSync,2000);
 setInterval(autoSync,60000);
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}
 </script>
 </html>
