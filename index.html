@@ -318,7 +318,26 @@ function kategoriPapar(r){ if(r.jenis==='Darah') return 'Blood Taking Appointmen
 function jenisShow(j){if(j==='MO') return 'Medical Officer Appointment'; if(j==='Darah') return 'Blood Taking Appointment'; return 'Follow-up Appointment';}
 const SHEET_ID='1zNDJ4N71hNv1dES2pW5IeUUHUK1tubINg0nl7MV8JDs';
 const APPS_URL='https://script.google.com/macros/s/AKfycbxdcSwCSbAsz4KD8sBQcRQkLLgEsJsq9P1mHE4aJtpwHoRkvW9IEoMZ1gn6XzYs_Qhm/exec';
-function hantarKeSheet(obj){ if(!APPS_URL) return; try{ fetch(APPS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(obj)}).catch(()=>{}); }catch(e){} }
+function hantarKeSheet(obj){
+  let q=[]; try{ q=JSON.parse(localStorage.getItem('kkom_pending_v1')||'[]'); }catch(e){}
+  q.push(obj); localStorage.setItem('kkom_pending_v1',JSON.stringify(q));
+  hantarPending();
+}
+let pendingJalan=false;
+async function hantarPending(){
+  if(pendingJalan||!APPS_URL||!navigator.onLine) return;
+  pendingJalan=true;
+  try{
+    let q=[]; try{ q=JSON.parse(localStorage.getItem('kkom_pending_v1')||'[]'); }catch(e){}
+    while(q.length){
+      await fetch(APPS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(q[0])});
+      q.shift(); localStorage.setItem('kkom_pending_v1',JSON.stringify(q));
+    }
+  }catch(e){}
+  pendingJalan=false;
+}
+window.addEventListener('online',()=>{ hantarPending(); });
+hantarPending();
 function umurDariKPString(kpRaw){
   let s=String(kpRaw||'').replace(/[^0-9]/g,''); if(s.length<6) return '';
   let yy=parseInt(s.slice(0,2),10), mm=parseInt(s.slice(2,4),10), dd=parseInt(s.slice(4,6),10);
