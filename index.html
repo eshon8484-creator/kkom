@@ -426,7 +426,7 @@ async function syncGoogle(manual){
     localStorage.setItem('kkom_last_sync',now);
   }catch(e){ let err='❌ Sync failed: '+e.message; if(st)st.innerHTML='<div class="warn">'+err+'</div>'; if(side)side.textContent=err; }
   syncJalan=false;
-}function saveNCD(){ try{ localStorage.setItem('kkom_ncd_v1', JSON.stringify(ncdData)); }catch(e){} }
+function save
 function loadNCDCache(){ try{ let s=JSON.parse(localStorage.getItem('kkom_ncd_v1')); if(s&&s.length){ ncdData=s; ncdData.forEach(d=>{d.bangsa=normalBangsa(d.bangsa||'');d.kp=fmtKP(d.kp||'');}); } }catch(e){} }
 function samaPesakit(d,kp,nama){
   if(kp && d.kp) return fmtKP(d.kp)===fmtKP(kp);
@@ -699,6 +699,7 @@ function kunciApp(){document.getElementById('kunci').style.display='flex';semakK
 function tukarPin(){ let lama=document.getElementById('pinLama').value.trim(); let baru=document.getElementById('pinBaru2').value.trim(); if(lama!==getPin()){document.getElementById('msgPin').innerHTML='<p style="color:red">❌ Old PIN wrong.</p>';return} if(baru.length<4){document.getElementById('msgPin').innerHTML='<p style="color:red">❌ New PIN must be 4-6 digits.</p>';return} localStorage.setItem('kkom_pin',baru); document.getElementById('msgPin').innerHTML='<div class="ok">✅ PIN changed.</div>'; document.getElementById('pinLama').value=''; document.getElementById('pinBaru2').value=''; }
 function show(id,btn){['utama','carian','tambah','darah','fup','mo','semua','hari','statistik','ncd','ncdstat','import','tetapan'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==id));document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');renderAll(); if(id==='statistik') kemaskiniStatistik(); if(id==='ncdstat'){ loadNCDCache(); renderStatNCD(); if(!ncdLoaded){ syncNCD(false); } } if(id==='ncd'){ loadNCDCache(); renderNCD(); if(!ncdLoaded){ syncNCD(false); } }}
 function save(){try{localStorage.setItem('kkom_baru_v1',JSON.stringify(data))}catch(e){alert('Data too large. Export to Excel for backup.')}}
+function saveData(){ save(); }
 function namaRosak(n){let u=n.trim().toUpperCase();return u===''||u==='PH'||u==='BLOOD TAKING'||u.startsWith('PH -')||u.startsWith('PH-')||u==='NAMA PESAKIT'||u==='NAMA'}
 function bezaHari(iso){let hariIni=new Date(); hariIni.setHours(0,0,0,0);let t=new Date(iso+'T00:00:00'); if(isNaN(t)) return 9999;return Math.round((t-hariIni)/86400000)}
 function bersihkanRekodLama(){ let sebelum=data.length; data=data.filter(d=>bezaHari(d.iso)>=-SIMPAN_HARI); return sebelum-data.length; }
