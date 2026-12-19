@@ -426,7 +426,8 @@ async function syncGoogle(manual){
     localStorage.setItem('kkom_last_sync',now);
   }catch(e){ let err='❌ Sync failed: '+e.message; if(st)st.innerHTML='<div class="warn">'+err+'</div>'; if(side)side.textContent=err; }
   syncJalan=false;
-function save
+}
+function saveNCD(){ try{ localStorage.setItem('kkom_ncd_v1', JSON.stringify(ncdData)); }catch(e){} }
 function loadNCDCache(){ try{ let s=JSON.parse(localStorage.getItem('kkom_ncd_v1')); if(s&&s.length){ ncdData=s; ncdData.forEach(d=>{d.bangsa=normalBangsa(d.bangsa||'');d.kp=fmtKP(d.kp||'');}); } }catch(e){} }
 function samaPesakit(d,kp,nama){
   if(kp && d.kp) return fmtKP(d.kp)===fmtKP(kp);
