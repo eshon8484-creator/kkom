@@ -1,0 +1,16 @@
+{
+  "name": "KKOM Sungai Tulai",
+  "short_name": "KKOM",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0d746e",
+  "theme_color": "#0d746e",
+  "icons": [
+    {
+      "src": "file.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
