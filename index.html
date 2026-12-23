@@ -1553,4 +1553,33 @@ function tambahButangStaff(){
 tambahButangStaff();
 setInterval(tambahButangStaff,1000);
 </script>
+<script>
+function kemasSkrinLogin(){
+  let btns=[...document.querySelectorAll('button')];
+  let setBtn=btns.find(b=>b.textContent.toUpperCase().includes('SET PIN'));
+  let staffBtn=document.getElementById('btnStaffLogin');
+  if(!setBtn||!staffBtn)return;
+  if(setBtn.dataset.sorok)return;
+  setBtn.dataset.sorok='1';
+  setBtn.style.display='none';
+  let inp=setBtn.parentElement.querySelector('input[type="password"],input');
+  if(inp)inp.style.display='none';
+  [...setBtn.parentElement.querySelectorAll('*')].forEach(el=>{
+    let t=el.textContent.trim();
+    if(t==='Set PIN (first time)'||t==='Only you know this PIN.')el.style.display='none';
+  });
+  staffBtn.style.background='#0284c7';
+  staffBtn.style.color='#fff';
+  let link=document.createElement('div');
+  link.textContent='Admin saja: Set PIN';
+  link.style.cssText='margin-top:12px;font-size:12px;color:#999;cursor:pointer;text-decoration:underline';
+  link.onclick=function(){
+    setBtn.style.display='';
+    if(inp)inp.style.display='';
+    link.remove();
+  };
+  staffBtn.insertAdjacentElement('afterend',link);
+}
+setInterval(kemasSkrinLogin,1000);
+</script>
 </html>
