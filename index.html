@@ -1582,4 +1582,79 @@ function kemasSkrinLogin(){
 }
 setInterval(kemasSkrinLogin,1000);
 </script>
+<script>
+(function(){
+  const tukar = [
+    ["User Management (maksimum 10 user)", "User Management (maximum 10 users)"],
+    ["Nama User", "User Name"],
+    ["Nama staf", "Staff name"],
+    ["Tambah User", "Add User"],
+    ["Total user", "Total users"],
+    ["Belum tukar PIN sementara", "Temporary PIN not changed"],
+    ["Login terakhir", "Last login"],
+    ["Belum pernah login", "Never logged in"],
+    ["Sudah aktif", "Active"],
+    ["Blok", "Block"],
+    ["Staff Login (PIN dari Admin)", "Staff Login (PIN from Admin)"],
+    ["Admin saja: Set PIN", "Admin only: Set PIN"],
+    ["PIN awak dah ditukar. Login semula guna PIN baru awak.", "Your PIN has been changed successfully."],
+    ["PIN awak dah ditukar", "Your PIN has been changed successfully"],
+    ["Hai ", "Hi "],
+    ["Ini login pertama awak. Sila buat PIN baru awak sendiri (4-6 digit):", "First login. Please create your new PIN (4-6 digits):"],
+    ["Masukkan PIN baru yang sama sekali lagi untuk sahkan:", "Re-enter your new PIN to confirm:"],
+    ["PIN tak sama. Cuba lagi.", "PINs do not match. Please try again."],
+    ["PIN mesti 4-6 digit nombor saja.", "PIN must be 4-6 digits."],
+    ["PIN baru tak boleh sama dengan PIN sementara.", "New PIN cannot be the same as the temporary PIN."],
+    ["PIN ni dah digunakan user lain. Pilih PIN lain.", "This PIN is already in use. Please choose another PIN."],
+    ["Masukkan PIN sementara baru untuk ", "Enter a new temporary PIN for "],
+    ["PIN sementara baru mesti 4-6 digit.", "New temporary PIN must be 4-6 digits."],
+    ["PIN sementara dah direset dan sync. Bagi PIN baru tu kat staf.", "Temporary PIN has been reset and synced."],
+    ["Wrong PIN. Cuba lagi.", "Wrong PIN. Please try again."]
+  ];
+
+  function terjemahAyat(s){
+    if(typeof s !== "string") return s;
+    let hasil = s;
+    tukar.forEach(function(p){
+      hasil = hasil.split(p[0]).join(p[1]);
+    });
+    return hasil;
+  }
+
+  const alertAsal = window.alert;
+  const promptAsal = window.prompt;
+  const confirmAsal = window.confirm;
+
+  window.alert = function(m){ return alertAsal.call(window, terjemahAyat(m)); };
+  window.prompt = function(m, d){ return promptAsal.call(window, terjemahAyat(m), d); };
+  window.confirm = function(m){ return confirmAsal.call(window, terjemahAyat(m)); };
+
+  function terjemahSkrin(){
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while(node = walker.nextNode()){
+      const baru = terjemahAyat(node.nodeValue);
+      if(baru !== node.nodeValue) node.nodeValue = baru;
+    }
+    document.querySelectorAll("[placeholder]").forEach(function(el){
+      el.placeholder = terjemahAyat(el.placeholder);
+    });
+  }
+
+  let timer;
+  const observer = new MutationObserver(function(){
+    clearTimeout(timer);
+    timer = setTimeout(function(){
+      observer.disconnect();
+      terjemahSkrin();
+      observer.observe(document.body, {childList:true, subtree:true, characterData:true});
+    }, 100);
+  });
+
+  document.addEventListener("DOMContentLoaded", function(){
+    terjemahSkrin();
+    observer.observe(document.body, {childList:true, subtree:true, characterData:true});
+  });
+})();
+</script>
 </html>
