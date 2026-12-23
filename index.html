@@ -1520,4 +1520,37 @@ renderUsersAdmin=async function(){
   ).join(''):'<p style="color:#666">Belum ada user sync.</p>');
 };
 </script>
+<script>
+function tambahButangStaff(){
+  if(document.getElementById('btnStaffLogin'))return;
+  let btns=[...document.querySelectorAll('button')];
+  let setBtn=btns.find(b=>b.textContent.toUpperCase().includes('SET PIN'));
+  if(!setBtn)return;
+  let b=document.createElement('button');
+  b.id='btnStaffLogin';
+  b.textContent='👥 Staff Login (PIN dari Admin)';
+  b.style.cssText='width:100%;margin-top:10px;padding:13px;border:2px solid #0284c7;border-radius:10px;background:#fff;color:#0284c7;font-weight:bold;cursor:pointer;font-size:15px';
+  b.onclick=async function(){
+    let p=prompt('👥 Staff Login\n\nMasuk PIN awak (PIN sementara dari Admin, atau PIN sendiri kalau dah tukar):');
+    if(p===null)return;
+    p=p.trim();
+    if(!p)return;
+    b.disabled=true;b.textContent='⏳ Checking PIN...';
+    try{
+      let r=await panggilSync({action:'loginUser',pinHash:await hashPinSync(p)});
+      if(r.blocked){alert('❌ User ini diblok. Jumpa Admin.');return}
+      if(!r.ok){alert('❌ Wrong PIN.');return}
+      if(r.mustChange){
+        let siap=await wajibTukarPin(r.nama,p);
+        if(!siap)return;
+      }
+      masukApp('USER: '+r.nama);
+    }catch(e){alert('❌ '+e.message)}
+    finally{b.disabled=false;b.textContent='👥 Staff Login (PIN dari Admin)'}
+  };
+  setBtn.insertAdjacentElement('afterend',b);
+}
+tambahButangStaff();
+setInterval(tambahButangStaff,1000);
+</script>
 </html>
