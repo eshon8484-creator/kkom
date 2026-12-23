@@ -1449,4 +1449,75 @@ tukarPin=function(){
   if(baru&&getAdminPin()===baru) syncTukarAdmin(lama,baru);
 };
 </script>
+<script>
+async function wajibTukarPin(nama,pinSementara){
+  while(true){
+    let baru=prompt('👋 Hai '+nama+'\n\nIni login pertama. PIN yang Admin bagi ialah PIN sementara.\nMasuk PIN baru awak sendiri (4-6 digit angka):');
+    if(baru===null){alert('Login dibatalkan. Awak mesti tukar PIN dulu.');return false}
+    baru=baru.trim();
+    if(!/^\d{4,6}$/.test(baru)){alert('PIN mesti 4-6 digit angka saja.');continue}
+    if(baru===pinSementara){alert('PIN baru tak boleh sama dengan PIN sementara.');continue}
+    if(baru===getAdminPin()||baru===getPin()){alert('PIN ini dah digunakan. Guna PIN lain.');continue}
+    let sah=prompt('Masuk PIN baru tu sekali lagi untuk sahkan:');
+    if(sah===null)return false;
+    if(sah.trim()!==baru){alert('PIN tak sama. Cuba lagi.');continue}
+    try{
+      let r=await panggilSync({action:'tukarPinSendiri',oldHash:await hashPinSync(pinSementara),newHash:await hashPinSync(baru)});
+      if(!r.ok){alert('❌ '+(r.error||'Gagal tukar PIN'));continue}
+      alert('✅ PIN awak dah ditukar. Lepas ni guna PIN baru ni saja. Admin pun tak tahu PIN ni.');
+      return true;
+    }catch(e){alert('❌ '+e.message);return false}
+  }
+}
+semakPin=async function(){
+  let p=document.getElementById('pinMasuk').value.trim();
+  if(getAdminPin()&&p===getAdminPin()){masukApp('ADMIN');return}
+  let salah=document.getElementById('salahPin');
+  salah.textContent='⏳ Checking PIN...';salah.style.color='#666';salah.style.display='block';
+  try{
+    let r=await panggilSync({action:'loginUser',pinHash:await hashPinSync(p)});
+    if(r.ok){
+      salah.style.display='none';
+      if(r.mustChange){
+        let siap=await wajibTukarPin(r.nama,p);
+        if(!siap){document.getElementById('pinMasuk').value='';return}
+      }
+      masukApp('USER: '+r.nama);return;
+    }
+    if(r.blocked){salah.textContent='❌ User ini diblok. Jumpa Admin.';salah.style.color='red';return}
+  }catch(e){}
+  let u=getUsers().find(x=>x.pin===p);
+  if(u&&u.blocked){salah.textContent='❌ User ini diblok. Jumpa Admin.';salah.style.color='red';return}
+  if(u){salah.style.display='none';masukApp('USER: '+u.nama);return}
+  if(p&&p===getPin()){salah.style.display='none';masukApp(getAdminPin()?'USER':'ADMIN-SETUP');return}
+  salah.textContent='❌ Wrong PIN.';salah.style.color='red';
+  document.getElementById('pinMasuk').select();document.getElementById('pinMasuk').focus();
+};
+renderUsersAdmin=async function(){
+  let el=document.getElementById('listUsersAdmin');if(!el||!isAdmin())return;
+  el.innerHTML='<p>⏳ Loading users dari Google Sheet...</p>';
+  try{
+    await daftarAdminSync();
+    let r=await panggilSync({action:'listUsers',adminHash:await adminHashSemasa()});
+    if(!r.ok) throw new Error(r.error||'Gagal');
+    usersSyncCache=r.users||[];
+  }catch(e){
+    el.innerHTML='<p style="color:red">❌ '+e.message+'</p>';
+    return;
+  }
+  let users=usersSyncCache;
+  el.innerHTML='<p>Total user: <b>'+users.length+' / 10</b> ☁️ Sync</p>'+(users.length?users.map((u,i)=>
+    '<div style="padding:8px 0;border-bottom:1px dashed #e5e7eb">'
+    +'<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'
+    +'<b style="flex:1">'+u.nama.replace(/</g,'&lt;')+(u.blocked?' 🚫 BLOK':'')+'</b>'
+    +'<button class="btn" style="padding:7px 10px;font-size:12px" onclick="blokUser('+i+')">'+(u.blocked?'Buka Blok':'Blok')+'</button>'
+    +'<button class="btn" style="padding:7px 10px;font-size:12px;background:#0284c7" onclick="resetPinUser('+i+')">Reset PIN</button>'
+    +'<button class="btn" style="padding:7px 10px;font-size:12px;background:#dc2626" onclick="buangUser('+i+')">Remove</button></div>'
+    +'<div style="font-size:12px;color:#666;margin-top:4px">'
+    +(u.mustChange?'⏳ Belum tukar PIN sementara':'✅ Sudah aktif')
+    +' • '+(u.lastLogin?'Login terakhir: '+u.lastLogin:'Belum pernah login')
+    +'</div></div>'
+  ).join(''):'<p style="color:#666">Belum ada user sync.</p>');
+};
+</script>
 </html>
