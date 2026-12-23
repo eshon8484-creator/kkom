@@ -415,7 +415,7 @@ async function syncGoogle(manual){
   let msg='⏳ Syncing Google Sheet...';
   if(st)st.innerHTML=msg; if(side)side.textContent=msg;
   try{
-    let url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/export?format=csv&gid=0&cache='+Date.now();
+    let url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&gid=0&cache='+Date.now();
     let res=await fetch(url); if(!res.ok) throw new Error('Sheet cannot be read - make sure Share Anyone can view');
     let teks=await res.text(); let rows=parseCSVteks(teks); let semua=parseRowsBaru(rows);
     semua.forEach(d=>cuciRekodRosak(d));
@@ -700,7 +700,30 @@ function semakKunciAwal(){ if(getPin()){document.getElementById('bahSetPin').cla
 function setPin(){ let p=document.getElementById('pinBaru').value.trim(); if(p.length<4){alert('PIN must be 4-6 digits.');return} localStorage.setItem('kkom_pin',p); document.getElementById('kunci').style.display='none'; }
 function semakPin(){ let p=document.getElementById('pinMasuk').value.trim(); if(p===getPin()&&p!==''){document.getElementById('kunci').style.display='none';document.getElementById('salahPin').style.display='none'} else{document.getElementById('salahPin').style.display='block'; document.getElementById('pinMasuk').select(); document.getElementById('pinMasuk').focus();} }
 function kunciApp(){document.getElementById('kunci').style.display='flex';semakKunciAwal();document.getElementById('pinMasuk').value='';fokusPin();}
-function tukarPin(){ let lama=document.getElementById('pinLama').value.trim(); let baru=document.getElementById('pinBaru2').value.trim(); if(lama!==getPin()){document.getElementById('msgPin').innerHTML='<p style="color:red">❌ Old PIN wrong.</p>';return} if(baru.length<4){document.getElementById('msgPin').innerHTML='<p style="color:red">❌ New PIN must be 4-6 digits.</p>';return} localStorage.setItem('kkom_pin',baru); document.getElementById('msgPin').innerHTML='<div class="ok">✅ PIN changed.</div>'; document.getElementById('pinLama').value=''; document.getElementById('pinBaru2').value=''; }
+function tukarPin(){
+  let lama=document.getElementById('pinLama').value.trim();
+  let baru=document.getElementById('pinBaru2').value.trim();
+  let pinAdminSemasa=getAdminPin()||getPin();
+
+  if(lama!==pinAdminSemasa){
+    document.getElementById('msgPin').innerHTML='<p style="color:red">❌ Old PIN wrong.</p>';
+    return;
+  }
+  if(!/^\d{4,6}$/.test(baru)){
+    document.getElementById('msgPin').innerHTML='<p style="color:red">❌ New PIN must be 4-6 digits.</p>';
+    return;
+  }
+  if(getUsers().some(u=>String(u.pin||'')===baru)){
+    document.getElementById('msgPin').innerHTML='<p style="color:red">❌ PIN already used by a user.</p>';
+    return;
+  }
+
+  localStorage.setItem('kkom_admin_pin',baru);
+  localStorage.setItem('kkom_pin',baru);
+  document.getElementById('msgPin').innerHTML='<div class="ok">✅ PIN changed.</div>';
+  document.getElementById('pinLama').value='';
+  document.getElementById('pinBaru2').value='';
+}
 function show(id,btn){['utama','carian','tambah','darah','fup','mo','semua','hari','statistik','ncd','ncdstat','import','tetapan'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==id));document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');renderAll(); if(id==='statistik') kemaskiniStatistik(); if(id==='ncdstat'){ loadNCDCache(); renderStatNCD(); if(!ncdLoaded){ syncNCD(false); } } if(id==='ncd'){ loadNCDCache(); renderNCD(); if(!ncdLoaded){ syncNCD(false); } }}
 function save(){try{localStorage.setItem('kkom_baru_v1',JSON.stringify(data))}catch(e){alert('Data too large. Export to Excel for backup.')}}
 function saveData(){ save(); }
@@ -999,5 +1022,294 @@ function autoSync(){ if(document.hidden) return; syncGoogle(false); syncNCD(fals
 setTimeout(autoSync,2000);
 setInterval(autoSync,60000);
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}
+</script>
+<script>
+let perananSemasa='';
+function getAdminPin(){return localStorage.getItem('kkom_admin_pin')||''}
+function getUsers(){try{return JSON.parse(localStorage.getItem('kkom_users_v1')||'[]')}catch(e){return[]}}
+function saveUsers(u){localStorage.setItem('kkom_users_v1',JSON.stringify(u));renderUsersAdmin()}
+function isAdmin(){return perananSemasa==='ADMIN'||perananSemasa==='ADMIN-SETUP'}
+function pakaiPeranan(){
+  let label=document.getElementById('labelPeranan');
+  if(!label){label=document.createElement('p');label.id='labelPeranan';label.style.cssText='font-size:12px;color:#065f46;text-align:center;font-weight:bold';document.querySelector('.sidebar').appendChild(label)}
+  label.textContent=perananSemasa?('Login: '+perananSemasa):'';
+  document.querySelectorAll('.sidebar button').forEach(b=>{
+    if(b.textContent.includes('Owner Settings')) b.style.display=isAdmin()?'':'none';
+  });
+  if(!isAdmin()&&!document.getElementById('tetapan').classList.contains('hide')) show('utama',document.querySelectorAll('.sidebar button')[0]);
+}
+function masukApp(peranan){
+  perananSemasa=peranan;
+  document.getElementById('kunci').style.display='none';
+  document.getElementById('salahPin').style.display='none';
+  binaPanelAdmin();pakaiPeranan();
+  if(peranan==='ADMIN-SETUP'){alert('Set PIN Admin dulu dalam Owner Settings. PIN lama awak akan jadi PIN User.');show('tetapan',null)}
+}
+function semakPin(){
+  let p=document.getElementById('pinMasuk').value.trim();
+  if(getAdminPin()&&p===getAdminPin()){masukApp('ADMIN');return}
+  let u=getUsers().find(x=>x.pin===p);
+  if(u&&u.blocked){document.getElementById('salahPin').textContent='❌ User ini diblok. Jumpa Admin.';document.getElementById('salahPin').style.display='block';return}
+  if(u){masukApp('USER: '+u.nama);return}
+  if(p&&p===getPin()){masukApp(getAdminPin()?'USER':'ADMIN-SETUP');return}
+  document.getElementById('salahPin').textContent='❌ Wrong PIN.';
+  document.getElementById('salahPin').style.display='block';
+  document.getElementById('pinMasuk').select();document.getElementById('pinMasuk').focus();
+}
+function setPin(){
+  let p=document.getElementById('pinBaru').value.trim();
+  if(p.length<4){alert('PIN must be 4-6 digits.');return}
+  localStorage.setItem('kkom_pin',p);masukApp('ADMIN-SETUP');
+}
+function kunciApp(){
+  perananSemasa='';pakaiPeranan();
+  document.getElementById('kunci').style.display='flex';
+  semakKunciAwal();document.getElementById('pinMasuk').value='';fokusPin();
+}
+let showAsal=show;
+show=function(id,btn){
+  if(id==='tetapan'&&!isAdmin()){alert('Owner Settings untuk Admin saja.');return}
+  showAsal(id,btn);
+};
+function binaPanelAdmin(){
+  if(document.getElementById('panelAdmin')){renderUsersAdmin();return}
+  let box=document.querySelector('#tetapan .box');if(!box)return;
+  let d=document.createElement('div');d.id='panelAdmin';
+  d.innerHTML='<hr><b>👑 Admin</b>'
+  +'<label>PIN Admin Baru (4-6 digit, tak boleh sama PIN User)</label>'
+  +'<input id="pinAdminBaru" type="password" inputmode="numeric" maxlength="6" placeholder="PIN Admin">'
+  +'<br><br><button class="btn" onclick="simpanPinAdmin()">🔑 Simpan PIN Admin</button>'
+  +'<hr><b>👥 User Management (maksimum 10 user)</b>'
+  +'<div class="row"><div><label>Nama User</label><input id="userNamaBaru" placeholder="Nama staf"></div>'
+  +'<div><label>PIN User (4-6 digit)</label><input id="userPinBaru" type="password" inputmode="numeric" maxlength="6" placeholder="PIN"></div></div>'
+  +'<br><button class="btn" onclick="tambahUser()">➕ Tambah User</button>'
+  +'<p id="msgUser"></p><div id="listUsersAdmin"></div>';
+  box.appendChild(d);renderUsersAdmin();
+}
+function simpanPinAdmin(){
+  if(!isAdmin())return;
+  let p=document.getElementById('pinAdminBaru').value.trim();
+  if(p.length<4){alert('PIN Admin mesti 4-6 digit.');return}
+  if(p===getPin()||getUsers().some(u=>u.pin===p)){alert('PIN Admin tak boleh sama dengan PIN User.');return}
+  localStorage.setItem('kkom_admin_pin',p);
+  document.getElementById('pinAdminBaru').value='';
+  perananSemasa='ADMIN';pakaiPeranan();
+  alert('✅ PIN Admin disimpan. Lepas ni login guna PIN Admin untuk Admin, PIN lama untuk User.');
+}
+function tambahUser(){
+  if(!isAdmin())return;
+  let nama=document.getElementById('userNamaBaru').value.trim();
+  let pin=document.getElementById('userPinBaru').value.trim();
+  let users=getUsers();
+  if(users.length>=10){alert('Maksimum 10 user saja.');return}
+  if(!nama||pin.length<4){alert('Isi nama dan PIN 4-6 digit.');return}
+  if(pin===getAdminPin()||pin===getPin()||users.some(u=>u.pin===pin)){alert('PIN ini dah digunakan. Guna PIN lain.');return}
+  users.push({nama:nama,pin:pin,blocked:false});saveUsers(users);
+  document.getElementById('userNamaBaru').value='';document.getElementById('userPinBaru').value='';
+}
+function renderUsersAdmin(){
+  let el=document.getElementById('listUsersAdmin');if(!el)return;
+  let users=getUsers();
+  el.innerHTML='<p>Total user: <b>'+users.length+' / 10</b></p>'+(users.length?users.map((u,i)=>
+    '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed #e5e7eb">'
+    +'<b style="flex:1">'+u.nama+(u.blocked?' 🚫 BLOK':'')+'</b>'
+    +'<button class="btn" style="padding:7px 10px;font-size:12px" onclick="blokUser('+i+')">'+(u.blocked?'Buka Blok':'Blok')+'</button>'
+    +'<button class="btn" style="padding:7px 10px;font-size:12px;background:#0284c7" onclick="resetPinUser('+i+')">Reset PIN</button>'
+    +'<button class="btn" style="padding:7px 10px;font-size:12px;background:#dc2626" onclick="buangUser('+i+')">Remove</button></div>'
+  ).join(''):'<p style="color:#666">Belum ada user. PIN lama masih boleh login sebagai User.</p>');
+}
+function blokUser(i){let u=getUsers();u[i].blocked=!u[i].blocked;saveUsers(u)}
+function buangUser(i){let u=getUsers();if(!confirm('Remove user '+u[i].nama+'?'))return;u.splice(i,1);saveUsers(u)}
+function resetPinUser(i){
+  let u=getUsers();let p=prompt('PIN baru untuk '+u[i].nama+' (4-6 digit):');
+  if(p===null)return;p=p.trim();
+  if(p.length<4){alert('PIN mesti 4-6 digit.');return}
+  if(p===getAdminPin()||p===getPin()||u.some((x,j)=>j!==i&&x.pin===p)){alert('PIN ini dah digunakan.');return}
+  u[i].pin=p;saveUsers(u);alert('✅ PIN '+u[i].nama+' dah reset.');
+}
+binaPanelAdmin();pakaiPeranan();
+</script>
+<script>
+function ambilSheetJSONP(param){
+  return new Promise((resolve,reject)=>{
+    let cb='cbSheet'+Date.now()+Math.floor(Math.random()*9999);
+    let s=document.createElement('script');
+    let timer=setTimeout(()=>{cleanup();reject(new Error('Timeout - check internet'));},20000);
+    function cleanup(){clearTimeout(timer);delete window[cb];s.remove();}
+    window[cb]=function(resp){
+      cleanup();
+      try{
+        if(!resp||!resp.table) throw new Error('Sheet cannot be read');
+        let rows=[resp.table.cols.map(c=>c.label||'')];
+        (resp.table.rows||[]).forEach(r=>{
+          rows.push((r.c||[]).map(cell=>!cell?'':(cell.f!=null?cell.f:(cell.v==null?'':cell.v))));
+        });
+        resolve(rows);
+      }catch(e){reject(e);}
+    };
+    s.onerror=function(){cleanup();reject(new Error('Failed to load sheet'));};
+    s.src='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:json;responseHandler:'+cb+'&'+param+'&cache='+Date.now();
+    document.body.appendChild(s);
+  });
+}
+syncGoogle=async function(manual){
+  if(syncJalan) return; syncJalan=true;
+  let st=document.getElementById('syncStatus');let side=document.getElementById('syncStatusSide');
+  if(st)st.innerHTML='⏳ Syncing Google Sheet...';
+  if(side)side.textContent='⏳ Syncing Google Sheet...';
+  try{
+    let rows=await ambilSheetJSONP('gid=0');
+    let semua=parseRowsBaru(rows);
+    semua.forEach(d=>cuciRekodRosak(d));
+    if(semua.length>0) data=semua;
+    bersihkanDuplikat();let hapusLama=bersihkanRekodLama();
+    save();kira();cari();renderAll();kemaskiniRingkasanTarikh();kemaskiniStatistik();
+    let now=new Date().toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'});
+    let done='✅ Done! Pulled: '+semua.length+' • Total: '+data.length+' • '+now;
+    if(hapusLama>0) done+='<br>🧹 Auto-deleted '+hapusLama+' old records.';
+    if(semua.length===0) done+='<br><span style="color:red">⚠️ Sheet read but 0 rows.</span><br>Header: '+(rows[0]||[]).join(' | ');
+    if(st)st.innerHTML='<div class="ok">'+done+'</div>';
+    if(side)side.textContent='Last sync: '+now+' • Total: '+data.length;
+  }catch(e){
+    let err='❌ Sync failed: '+e.message;
+    if(st)st.innerHTML='<div class="warn">'+err+'</div>';
+    if(side)side.textContent=err;
+  }
+  syncJalan=false;
+};
+syncNCD=async function(manual){
+  if(ncdSyncJalan) return; ncdSyncJalan=true;
+  let st=document.getElementById('ncdSyncStatus');
+  if(st) st.textContent='⏳ Syncing NCD_REGISTER...';
+  try{
+    let rows=await ambilSheetJSONP('sheet=NCD_REGISTER');
+    let baru=parseNCDRows(rows);
+    if(!baru.length && rows.length>1) throw new Error('NCD_REGISTER read but 0 valid rows');
+    let map={};
+    if(!baru.length) ncdData.forEach(d=>{d.kp=fmtKP(d.kp||'');if(d.kp)map[d.kp]=d;});
+    baru.forEach(d=>{map[d.kp]=d;});
+    ncdData=Object.values(map).sort((a,b)=>a.nama.localeCompare(b.nama));
+    ncdLoaded=true;saveNCD();renderNCD();
+    if(st) st.textContent='✅ NCD synced: '+ncdData.length+' patients';
+  }catch(e){
+    if(st) st.textContent='❌ '+e.message;
+    loadNCDCache();renderNCD();
+  }
+  ncdSyncJalan=false;
+};
+</script>
+<script>
+let renderNCDAsal=renderNCD;
+renderNCD=function(){
+  renderNCDAsal();
+  if(!isAdmin()){
+    document.querySelectorAll('#listNCD button.mini:not(.edit)')
+      .forEach(b=>b.style.display='none');
+  }
+};
+let padamNCDSajaAsal=padamNCDSaja;
+padamNCDSaja=function(kp,nama){
+  if(!isAdmin()){
+    alert('🚫 User tidak boleh delete NCD Register. Hanya Admin. User cuma boleh edit / update.');
+    return false;
+  }
+  return padamNCDSajaAsal(kp,nama);
+};
+renderNCD();
+</script>
+<script>
+function kawalDeleteAllData(){
+  document.querySelectorAll('#import button').forEach(function(b){
+    if(!b.textContent.includes('Delete All Data')) return;
+    b.style.display=isAdmin()?'':'none';
+    b.onclick=function(){
+      if(!isAdmin()){
+        alert('🚫 Users cannot delete all data. Admin only.');
+        return;
+      }
+      if(confirm('Delete all data?')){
+        localStorage.removeItem('kkom_baru_v1');
+        location.reload();
+      }
+    };
+  });
+}
+let pakaiPerananAsal=pakaiPeranan;
+pakaiPeranan=function(){
+  pakaiPerananAsal();
+  kawalDeleteAllData();
+};
+kawalDeleteAllData();
+</script>
+<script>
+function namaKlinik(){return localStorage.getItem('kkom_nama_klinik')||'KLINIK KOMUNITI SUNGAI TULAI'}
+function pakaiNamaKlinik(){
+  let nama=namaKlinik();
+  document.title=nama+' - Appointment Records';
+  document.querySelectorAll('h1,h2').forEach(function(el){
+    if(el.textContent.toUpperCase().includes('SUNGAI TULAI')||el.dataset.klinik){
+      el.dataset.klinik='1';
+      el.innerHTML=(el.tagName==='H1'?'🏥 ':'')+nama.replace(/ /g,'<br>');
+      if(el.tagName==='H1') el.innerHTML='🏥 '+nama;
+    }
+  });
+  document.querySelectorAll('#utama .box').forEach(function(el){
+    if(el.textContent.includes('Made specially for')||el.dataset.klinikFooter){
+      el.dataset.klinikFooter='1';
+      el.innerHTML='❤️ Made specially for '+nama.toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase()})+' • Thank you for caring for our patients 🌸';
+    }
+  });
+  let inp=document.getElementById('namaKlinikBaru');
+  if(inp) inp.value=nama;
+}
+function simpanNamaKlinik(){
+  if(!isAdmin()){alert('Admin only.');return}
+  let nama=document.getElementById('namaKlinikBaru').value.trim().toUpperCase();
+  if(!nama){alert('Type the new workplace name first.');return}
+  localStorage.setItem('kkom_nama_klinik',nama);
+  pakaiNamaKlinik();
+  alert('✅ Workplace name saved:\n'+nama);
+}
+function kosongkanSemuaData(){
+  if(!isAdmin()){alert('🚫 Admin only.');return}
+  if(!confirm('⚠️ CLEAR ALL DATA?\n\nAppointment: '+data.length+' records\nNCD Register: '+ncdData.length+' records\n\nThis will also send a clear instruction to Google Sheet.\nPIN and Users will NOT be deleted.'))return;
+  if(confirm('Download Excel backup first?\n\nPress OK to download backup, Cancel to skip.')){
+    if(data.length) exportExcel();
+    if(ncdData.length) setTimeout(exportNCD,800);
+    alert('Backup downloaded. Press Clear All Data again to continue.');
+    return;
+  }
+  let taip=prompt('Type PADAM SEMUA to confirm:');
+  if(taip!=='PADAM SEMUA'){alert('Cancelled. Nothing was deleted.');return}
+  hantarKeSheet({action:'kosongkanSemua'});
+  data=[];ncdData=[];editIndex=-1;
+  localStorage.removeItem('kkom_baru_v1');
+  localStorage.removeItem('kkom_ncd_v1');
+  save();saveNCD();kira();cari();renderAll();renderNCD();kemaskiniStatistik();
+  alert('✅ All data cleared in this app.\n\nWait 10 seconds, then press Sync.\nIf data comes back, the Apps Script part is not added yet.');
+}
+function binaPanelKlinik(){
+  if(document.getElementById('panelKlinik'))return;
+  let box=document.querySelector('#tetapan .box');if(!box)return;
+  let d=document.createElement('div');d.id='panelKlinik';
+  d.innerHTML='<hr><b>🏥 Workplace Name</b>'
+  +'<p style="color:#666;font-size:13px">For future transfer. Type the new clinic / workplace name and press Save. Title, PIN screen, header and footer will change.</p>'
+  +'<label>Clinic / Workplace Name</label>'
+  +'<input id="namaKlinikBaru" style="width:100%;text-transform:uppercase" placeholder="EXAMPLE: KLINIK KOMUNITI SUNGAI TULAI">'
+  +'<br><br><button class="btn" onclick="simpanNamaKlinik()">💾 Save Workplace Name</button>'
+  +'<hr><b style="color:#dc2626">🧹 Clear All Data</b>'
+  +'<p style="color:#666;font-size:13px">Admin only. Clears ALL Appointment + NCD Register data to start fresh at a new workplace. PIN and Users are kept.</p>'
+  +'<button class="btn" style="background:#dc2626" onclick="kosongkanSemuaData()">🧹 CLEAR ALL DATA</button>';
+  box.appendChild(d);
+  pakaiNamaKlinik();
+}
+let pakaiPerananKlinikAsal=pakaiPeranan;
+pakaiPeranan=function(){
+  pakaiPerananKlinikAsal();
+  binaPanelKlinik();
+  let p=document.getElementById('panelKlinik');
+  if(p) p.style.display=isAdmin()?'':'none';
+};
+binaPanelKlinik();pakaiNamaKlinik();
 </script>
 </html>
