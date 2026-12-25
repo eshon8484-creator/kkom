@@ -1661,4 +1661,231 @@ setInterval(kemasSkrinLogin,1000);
   });
 })();
 </script>
+<script>
+/* ===== PUBLIC HOLIDAY CALENDAR - SARAWAK ===== */
+let PH_BINAAN={
+"2026-01-01":"New Year's Day","2026-02-17":"Chinese New Year","2026-02-18":"Chinese New Year (Day 2)",
+"2026-03-20":"Additional Hari Raya Aidilfitri Holiday","2026-03-21":"Hari Raya Aidilfitri","2026-03-22":"Hari Raya Aidilfitri (Day 2)","2026-03-23":"Hari Raya Aidilfitri (Replacement)",
+"2026-04-03":"Good Friday","2026-05-01":"Labour Day","2026-05-27":"Hari Raya Aidiladha","2026-05-31":"Wesak Day",
+"2026-06-01":"Gawai Dayak / Agong's Birthday","2026-06-02":"Gawai Dayak (Day 2)","2026-06-03":"Wesak Day (Replacement)","2026-06-04":"Gawai Dayak (Replacement)",
+"2026-06-17":"Awal Muharram","2026-07-22":"Sarawak Day","2026-08-25":"Maulidur Rasul","2026-08-31":"National Day",
+"2026-09-16":"Malaysia Day","2026-10-10":"Sarawak Governor's Birthday","2026-12-25":"Christmas Day",
+"2027-01-01":"New Year's Day","2027-02-06":"Chinese New Year","2027-02-07":"Chinese New Year (Day 2)","2027-02-08":"Chinese New Year (Replacement)",
+"2027-03-10":"Hari Raya Aidilfitri","2027-03-11":"Hari Raya Aidilfitri (Day 2)","2027-03-26":"Good Friday",
+"2027-05-01":"Labour Day","2027-05-17":"Hari Raya Aidiladha","2027-05-20":"Wesak Day",
+"2027-06-01":"Gawai Dayak","2027-06-02":"Gawai Dayak (Day 2)","2027-06-06":"Awal Muharram","2027-06-07":"Agong's Birthday",
+"2027-07-22":"Sarawak Day","2027-08-15":"Maulidur Rasul","2027-08-31":"National Day","2027-09-16":"Malaysia Day",
+"2027-10-09":"Sarawak Governor's Birthday","2027-12-25":"Christmas Day"
+};
+let phTambahan={};
+try{phTambahan=JSON.parse(localStorage.getItem('kkom_ph_v1')||'{}')}catch(e){}
+function namaPH(iso){return phTambahan[iso]||PH_BINAAN[iso]||''}
+function isoPH(y,m,d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+let kalBulan=new Date();kalBulan.setDate(1);
+function binaKalenderPH(){
+ if(document.getElementById('kalPH'))return;
+ let d=document.createElement('div');d.id='kalPH';
+ d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:none;align-items:center;justify-content:center;padding:14px';
+ d.innerHTML='<div style="background:#fff;width:100%;max-width:420px;border-radius:20px;padding:16px;box-shadow:0 20px 50px #0006">'
+ +'<div style="display:flex;align-items:center;gap:8px"><button class="btn" style="padding:8px 14px" onclick="tukarBulanPH(-1)">◀</button>'
+ +'<b id="tajukKalPH" style="flex:1;text-align:center;font-size:17px"></b>'
+ +'<button class="btn" style="padding:8px 14px" onclick="tukarBulanPH(1)">▶</button></div>'
+ +'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;text-align:center;font-size:12px;font-weight:bold;color:#666">'
+ +'<span style="color:#dc2626">SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span style="color:#dc2626">SAT</span></div>'
+ +'<div id="gridKalPH" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px"></div>'
+ +'<p style="font-size:12px;color:#666;margin:12px 0 0"><span style="color:#dc2626;font-weight:bold">PH</span> = Public Holiday, cannot select &nbsp;•&nbsp; <span style="color:#d97706;font-weight:bold">Weekend</span> = Saturday / Sunday</p>'
+ +'<button class="btn" style="width:100%;margin-top:12px;background:#666" onclick="tutupKalenderPH()">Close</button></div>';
+ d.onclick=function(e){if(e.target===d)tutupKalenderPH()};
+ document.body.appendChild(d);
+}
+function lukisKalenderPH(){
+ binaKalenderPH();
+ let y=kalBulan.getFullYear(),m=kalBulan.getMonth();
+ document.getElementById('tajukKalPH').textContent=kalBulan.toLocaleDateString('en-MY',{month:'long',year:'numeric'});
+ let mula=new Date(y,m,1).getDay(),bil=new Date(y,m+1,0).getDate(),pilih=document.getElementById('nTarikh').value;
+ let h='';
+ for(let i=0;i<mula;i++)h+='<span></span>';
+ for(let d=1;d<=bil;d++){
+  let iso=isoPH(y,m,d),ph=namaPH(iso),hari=new Date(y,m,d).getDay(),wk=(hari===0||hari===6);
+  let gaya='border:1px solid #e5e7eb;border-radius:10px;padding:7px 0 5px;background:#fff;cursor:pointer;font-size:15px;line-height:1.15';
+  if(iso===pilih)gaya+=';outline:3px solid #0b6e4f';
+  if(ph)gaya='border:1px solid #fecaca;border-radius:10px;padding:7px 0 5px;background:#fef2f2;color:#dc2626;font-weight:bold;cursor:not-allowed;font-size:15px;line-height:1.15';
+  else if(wk)gaya+=';background:#fffbeb;color:#d97706;font-weight:bold';
+  h+='<button type="button" title="'+(ph||'')+'" style="'+gaya+'" onclick="pilihTarikhPH(\''+iso+'\')">'+d+(ph?'<br><small style="font-size:9px">PH</small>':'')+'</button>';
+ }
+ document.getElementById('gridKalPH').innerHTML=h;
+}
+function tukarBulanPH(n){kalBulan.setMonth(kalBulan.getMonth()+n);lukisKalenderPH()}
+function tutupKalenderPH(){let d=document.getElementById('kalPH');if(d)d.style.display='none'}
+function bukaKalenderPH(){
+ let v=document.getElementById('nTarikh').value;
+ kalBulan=v?new Date(v+'T00:00:00'):new Date();kalBulan.setDate(1);
+ lukisKalenderPH();document.getElementById('kalPH').style.display='flex';
+}
+function pilihTarikhPH(iso){
+ let ph=namaPH(iso);
+ if(ph){alert('🚫 '+paparanDariIso(iso)+' is a Public Holiday:\n'+ph+'\n\nPlease choose another date.');return}
+ let hari=new Date(iso+'T00:00:00').getDay();
+ if(hari===0||hari===6){
+  if(!confirm('⚠️ '+paparanDariIso(iso)+' is a '+(hari===0?'Sunday':'Saturday')+' (weekend).\n\nContinue with this date?'))return;
+ }
+ document.getElementById('nTarikh').value=iso;
+ tutupKalenderPH();kiraHariBorang();
+}
+let simpanBaruAsalPH=simpanBaru;
+simpanBaru=function(){
+ let iso=document.getElementById('nTarikh').value;
+ if(iso&&namaPH(iso)){
+  document.getElementById('msgTambah').innerHTML='<p style="color:red">🚫 '+paparanDariIso(iso)+' is a Public Holiday: <b>'+namaPH(iso)+'</b>. Please choose another date.</p>';
+  return;
+ }
+ simpanBaruAsalPH();
+};
+async function syncPH(){
+ try{
+  let rows=await ambilSheetJSONP('sheet=PUBLIC_HOLIDAYS');
+  let baru={};
+  rows.slice(1).forEach(function(r){
+   let t=fmtTarikh(r[0]),iso=isoDariPaparan(t);
+   if(iso)baru[iso]=String(r[1]||'Public Holiday').trim();
+  });
+  phTambahan=baru;
+  localStorage.setItem('kkom_ph_v1',JSON.stringify(phTambahan));
+  renderSenaraiPH();
+ }catch(e){}
+}
+function renderSenaraiPH(){
+ let el=document.getElementById('listPHAdmin');if(!el)return;
+ let kunci=Object.keys(phTambahan).sort();
+ el.innerHTML=kunci.length?kunci.map(function(iso){
+  return '<div style="display:flex;gap:6px;align-items:center;padding:7px 0;border-bottom:1px dashed #e5e7eb"><b style="flex:1">'+paparanDariIso(iso)+' — '+String(phTambahan[iso]).replace(/</g,'&lt;')+'</b>'
+  +'<button class="btn" style="padding:6px 10px;font-size:12px;background:#dc2626" onclick="padamPHAdmin(\''+iso+'\')">Remove</button></div>';
+ }).join(''):'<p style="color:#666;font-size:13px">No extra holidays added yet. Built-in Sarawak PH are already active.</p>';
+}
+function tambahPHAdmin(){
+ if(!isAdmin()){alert('Admin only.');return}
+ let iso=document.getElementById('phTarikhBaru').value;
+ let nama=document.getElementById('phNamaBaru').value.trim();
+ if(!iso||!nama){alert('Fill date and holiday name first.');return}
+ phTambahan[iso]=nama;
+ localStorage.setItem('kkom_ph_v1',JSON.stringify(phTambahan));
+ hantarKeSheet({action:'tambahPH',tarikh:paparanDariIso(iso),nama:nama});
+ document.getElementById('phTarikhBaru').value='';document.getElementById('phNamaBaru').value='';
+ renderSenaraiPH();
+ alert('✅ Public Holiday added: '+paparanDariIso(iso)+' — '+nama+'\nSending to Google Sheet PUBLIC_HOLIDAYS...');
+}
+function padamPHAdmin(iso){
+ if(!isAdmin())return;
+ if(!confirm('Remove '+paparanDariIso(iso)+' — '+phTambahan[iso]+'?'))return;
+ delete phTambahan[iso];
+ localStorage.setItem('kkom_ph_v1',JSON.stringify(phTambahan));
+ hantarKeSheet({action:'padamPH',tarikh:paparanDariIso(iso)});
+ renderSenaraiPH();
+}
+function binaPanelPH(){
+ if(document.getElementById('panelPH'))return;
+ let box=document.querySelector('#tetapan .box');if(!box)return;
+ let d=document.createElement('div');d.id='panelPH';
+ d.innerHTML='<hr><b>🔴 Public Holidays (Admin)</b>'
+ +'<p style="color:#666;font-size:13px">Sarawak PH 2026-2027 already built in. Add extra / special holidays here, for example clinic closure or announced holiday. It will sync to Google Sheet tab <b>PUBLIC_HOLIDAYS</b> for all devices.</p>'
+ +'<div class="row"><div><label>Holiday Date</label><input id="phTarikhBaru" type="date"></div>'
+ +'<div><label>Holiday Name</label><input id="phNamaBaru" placeholder="e.g. Clinic Closure"></div></div>'
+ +'<br><button class="btn" onclick="tambahPHAdmin()">➕ Add Public Holiday</button>'
+ +'<div id="listPHAdmin" style="margin-top:10px"></div>';
+ box.appendChild(d);renderSenaraiPH();
+}
+let pakaiPerananAsalPH=pakaiPeranan;
+pakaiPeranan=function(){
+ pakaiPerananAsalPH();binaPanelPH();
+ let p=document.getElementById('panelPH');
+ if(p)p.style.display=isAdmin()?'':'none';
+};
+(function(){
+ let inp=document.getElementById('nTarikh');
+ if(inp){
+  inp.readOnly=true;
+  inp.style.cursor='pointer';inp.style.background='#f0fdf4';inp.style.fontWeight='bold';
+  inp.addEventListener('click',function(e){e.preventDefault();bukaKalenderPH()});
+  inp.addEventListener('focus',function(){inp.blur();bukaKalenderPH()});
+ }
+ binaKalenderPH();binaPanelPH();syncPH();
+ setInterval(syncPH,60000);
+})();
+</script>
+<script>
+/* ===== FIX PH: jangan baca sheet appointment ===== */
+phTambahan={};
+localStorage.removeItem('kkom_ph_v1');
+renderSenaraiPH();
+syncPH=async function(){
+ try{
+  let rows=await ambilSheetJSONP('sheet=PUBLIC_HOLIDAYS');
+  let header=(rows[0]||[]).map(function(x){return String(x||'').toUpperCase().trim()});
+  /* Tab belum wujud = Google bagi sheet appointment.
+     Header dia ada NAMA / KP, bukan TARIKH + NAMA CUTI. Abaikan. */
+  if(header[0]!=='TARIKH'||header[1]!=='NAMA CUTI')return;
+  let baru={};
+  rows.slice(1).forEach(function(r){
+   let iso=isoDariPaparan(fmtTarikh(r[0]));
+   if(iso)baru[iso]=String(r[1]||'Public Holiday').trim();
+  });
+  phTambahan=baru;
+  localStorage.setItem('kkom_ph_v1',JSON.stringify(phTambahan));
+  renderSenaraiPH();
+ }catch(e){}
+};
+syncPH();
+</script>
+<script>
+/* ===== FIX PH 2: abaikan data dari sync lama ===== */
+let phSah=false;
+namaPH=function(iso){
+ return (phSah?(phTambahan[iso]||''):'')||PH_BINAAN[iso]||'';
+};
+let renderSenaraiPHAsal=renderSenaraiPH;
+renderSenaraiPH=function(){
+ if(!phSah){phTambahan={};localStorage.removeItem('kkom_ph_v1');}
+ renderSenaraiPHAsal();
+};
+syncPH=async function(){
+ try{
+  let rows=await ambilSheetJSONP('sheet=PUBLIC_HOLIDAYS');
+  let header=(rows[0]||[]).map(function(x){return String(x||'').toUpperCase().trim()});
+  if(header[0]!=='TARIKH'||header[1]!=='NAMA CUTI')return;
+  let baru={};
+  rows.slice(1).forEach(function(r){
+   let iso=isoDariPaparan(fmtTarikh(r[0]));
+   if(iso)baru[iso]=String(r[1]||'Public Holiday').trim();
+  });
+  phTambahan=baru;phSah=true;
+  localStorage.setItem('kkom_ph_v1',JSON.stringify(phTambahan));
+  renderSenaraiPH();
+ }catch(e){}
+};
+syncPH();
+</script>
+<script>
+/* ===== FIX PH 3: baca PUBLIC_HOLIDAYS tanpa bergantung header gviz ===== */
+syncPH=async function(){
+ try{
+  let rows=await ambilSheetJSONP('sheet=PUBLIC_HOLIDAYS');
+  let baru={};let jumpa=false;
+  (rows||[]).forEach(function(r){
+   if(!r)return;
+   let a=String(r[0]||'').trim();
+   let b=String(r[1]||'').trim();
+   if(a.toUpperCase()==='TARIKH'&&b.toUpperCase()==='NAMA CUTI'){jumpa=true;return;}
+   let iso=isoDariPaparan(fmtTarikh(a));
+   if(iso&&b){baru[iso]=b;jumpa=true;}
+  });
+  if(!jumpa)return;
+  phTambahan=baru;phSah=true;
+  localStorage.setItem('kkom_ph_v1',JSON.stringify(phTambahan));
+  renderSenaraiPH();
+ }catch(e){}
+};
+let tambahPHAdminAsal3=tambahPHAdmin;
+tambahPHAdmin=function(){phSah=true;tambahPHAdminAsal3();setTimeout(syncPH,3000);};
+syncPH();
+</script>
 </html>
